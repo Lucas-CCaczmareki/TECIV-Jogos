@@ -80,4 +80,6 @@ func _decay_knockback(delta: float) -> void:
 	# quer ir pro 0,0 por que é um empurrao que para em algum momento
 	# delta faz isso ser por frames.
 	knockback_velocity = knockback_velocity.move_toward(Vector2.ZERO, knockback_friction * delta)
-	
+
+func _update_animation() -> void:
+	push_error("animation method must be overwritten on enemy")

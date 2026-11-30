@@ -87,7 +87,7 @@ func _update_movement(delta: float) -> void:
 				_has_path_target = false
 				state = State.CHASE
 		
-		_: # ATTACK e STUN: ATTACK entra no L6 (alcance muda por tipo), STUN no passo 5
+		_: # ATTACK: ATTACK entra no L6 (alcance muda por tipo)
 			move_velocity = Vector2.ZERO
 	
 func _pick_target() -> Node2D:
@@ -123,7 +123,7 @@ func _can_see(t: Node2D) -> bool:
 	
 # vai até pos seguindo a rota da malha. Cada tipo de inimigo só escolhe o destino
 func _move_toward(pos: Vector2) -> void:
-	# 1o frame: o mapa de navegação ainda não sincronizou, vai em linha reta
+	# 1o frame: o mapa de navegação ainda não sincronizou, fica parado.
 	if NavigationServer2D.map_get_iteration_id(nav_agent.get_navigation_map()) == 0:
 		move_velocity = Vector2.ZERO
 		return

@@ -15,7 +15,7 @@ reload_cooldown = 0.85
 atk_scene = ExtResource("2_n4pqw")
 tip = NodePath("Tip")
 atk_cooldown = 0.25
-damage = 3.0
+damage = 25.0
 knockback_force = 100.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=429493222]

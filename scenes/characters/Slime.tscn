@@ -109,9 +109,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_e0xxw")
 }],
-"loop": 1,
-"name": &"attack_1",
-"speed": 8.0
+"loop": 0,
+"name": &"attack",
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -126,7 +126,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_bm3o6")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"hurt",
 "speed": 6.0
 }, {
@@ -157,43 +157,60 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_x5nvu"]
 size = Vector2(15, 4)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lw7xb"]
+size = Vector2(27, 26)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ucufk"]
-size = Vector2(13.516193, 13.423239)
+size = Vector2(31.537783, 35.795303)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0a554"]
 size = Vector2(15, 12)
 
 [node name="Slime" type="CharacterBody2D" unique_id=922654796]
 z_index = -1
+scale = Vector2(1.45, 1.45)
 collision_layer = 32
 collision_mask = 11
 script = ExtResource("1_ug2gy")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1772174946]
 sprite_frames = SubResource("SpriteFrames_ucufk")
-animation = &"idle"
-frame_progress = 0.2350872
+animation = &"attack"
+frame = 7
+frame_progress = 1.0
 
 [node name="FeetShape" type="CollisionShape2D" parent="." unique_id=120788809]
-position = Vector2(0.5, 11)
+position = Vector2(-0.68965507, 7.5862064)
 shape = SubResource("RectangleShape2D_x5nvu")
 debug_color = Color(0.56768215, 0.5475027, 0.3000727, 0.41960785)
 
+[node name="AttackRange" type="Area2D" parent="." unique_id=1912799334]
+visible = false
+collision_layer = 128
+collision_mask = 1536
+monitorable = false
+
+[node name="AttackShape" type="CollisionShape2D" parent="AttackRange" unique_id=370456065]
+position = Vector2(0.5, 7)
+shape = SubResource("RectangleShape2D_lw7xb")
+
 [node name="Hitbox" type="Area2D" parent="." unique_id=93427339]
+visible = false
 collision_layer = 128
 collision_mask = 1536
 monitorable = false
 script = ExtResource("5_i8ngh")
-knockback = 1000.0
+knockback = 600.0
 metadata/_custom_type_script = "uid://cgnm36qyuwdbe"
 
 [node name="HitShape" type="CollisionShape2D" parent="Hitbox" unique_id=1649589463]
-position = Vector2(0.49999985, 7)
+position = Vector2(0.49999928, 7.000001)
 scale = Vector2(1.10978, 0.8939721)
 shape = SubResource("RectangleShape2D_ucufk")
 debug_color = Color(0.90132564, 0.00016691744, 0.7615076, 0.41960785)
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=127829584]
+visible = false
 collision_layer = 2048
 collision_mask = 0
 monitoring = false
@@ -214,4 +231,4 @@ script = ExtResource("7_88ehi")
 metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
 
 [node name="EnemyHealthBar" parent="." unique_id=778909008 instance=ExtResource("8_al217")]
-position = Vector2(-22, -4)
+position = Vector2(-24.827585, -4.137931)
