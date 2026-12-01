@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://oifveveyrf4t" path="res://assets/sprites/weapons/sniper.png" id="1_bah1b"]
 [ext_resource type="Script" uid="uid://cga2rg6488hdb" path="res://scripts/weapons/ranged_weapon.gd" id="1_r552j"]
-[ext_resource type="PackedScene" uid="uid://hjmt6h4aab6w" path="res://scenes/atk_scenes/bullets/Laser.tscn" id="2_wxktd"]
+[ext_resource type="PackedScene" uid="uid://hjmt6h4aab6w" path="res://scenes/atk_scenes/Laser.tscn" id="2_wxktd"]
 
 [node name="Sniper" type="Node2D" unique_id=1187860261 node_paths=PackedStringArray("tip")]
 script = ExtResource("1_r552j")
@@ -19,7 +19,6 @@ automatic = false
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1010061817]
 position = Vector2(9, 0)
-scale = Vector2(0.3, 0.3)
 texture = ExtResource("1_bah1b")
 offset = Vector2(2, 0)
 

@@ -98,7 +98,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_rngcu")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"slash_1",
 "speed": 12.0
 }, {
@@ -121,7 +121,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_vb6h8")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"slash_2",
 "speed": 12.0
 }, {
@@ -144,27 +144,27 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_jt0d8")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"slash_3",
 "speed": 12.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_siilp"]
-size = Vector2(19.166668, 30.5)
+size = Vector2(22.666666, 36.666668)
 
 [node name="Slash" type="Node2D" unique_id=635863675]
+scale = Vector2(8, 8)
 script = ExtResource("1_j3rhl")
 
 [node name="Area2D" type="Area2D" parent="." unique_id=1660634727]
-scale = Vector2(3, 3)
-collision_layer = 4
-collision_mask = 33
+monitoring = false
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Area2D" unique_id=454343543]
 sprite_frames = SubResource("SpriteFrames_yfrmw")
 animation = &"slash_3"
-frame_progress = 0.06709399
+frame = 5
+frame_progress = 1.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=762002825]
-position = Vector2(3.75, 0.6666666)
+position = Vector2(1.6666664, 0.66666573)
 shape = SubResource("RectangleShape2D_siilp")

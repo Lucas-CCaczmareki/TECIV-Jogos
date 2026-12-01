@@ -10,9 +10,10 @@ var knockback_force: float
 
 @onready var direction: Vector2 = transform.x # me retorna um vetor normalizado na mesma direção do eixo x da bullet em relação ao mundo
 @onready var collision: Area2D = $Area2D
-@onready var sprite: Sprite2D = $Area2D/Sprite2D
+@onready var sprite: Sprite2D = get_node_or_null("Area2D/Sprite2D") as Sprite2D
 @onready var col_shape: CollisionShape2D = $Area2D/CollisionShape2D
 
+var _hit_targets: Array[Node2D] = []
 var target_mask: int = 0
 var aim_point: Vector2 = Vector2.ZERO
 
@@ -39,6 +40,11 @@ func _ready() -> void:
 # it's necessary to receive the node as a parameter because is sent by the signal
 # if not received, it will launch an error. It sends the body/area you collided
 func _process_collision(target: Node2D) -> void:
+	# Cada alvo só pode ser atingido uma vez pela mesma AtkScene
+	if target in _hit_targets:
+		return
+	_hit_targets.append(target)
+	
 	#hit.emit()
 	_apply_effects(target)
 	_on_hit(target)

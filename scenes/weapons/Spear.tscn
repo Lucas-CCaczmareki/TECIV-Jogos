@@ -10,3 +10,4 @@ rotation = 0.7853982
 texture = ExtResource("1_ayolc")
 
 [node name="Tip" type="Marker2D" parent="." unique_id=938623604]
+position = Vector2(51, -1)

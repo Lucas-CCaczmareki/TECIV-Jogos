@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://btk3rkclx26b1"]
+
+[ext_resource type="Texture2D" uid="uid://bvp5ex2lcp4w6" path="res://assets/sprites/weapons/hammer.png" id="1_lrtp3"]
+
+[node name="Hammer" type="Node2D" unique_id=1159419623]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=101175230]
+position = Vector2(17, -9.536743e-07)
+rotation = 0.7853982
+texture = ExtResource("1_lrtp3")
+
+[node name="Tip" type="Marker2D" parent="." unique_id=1012932566]
+position = Vector2(40, 0)

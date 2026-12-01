@@ -16,9 +16,9 @@ func _process(delta: float) -> void:
 	# inverte o pivot no eixo y (vertical) pro sprite apontar pro lugar certo
 	# TODO: não tenho a mínima ideia de pq -3, mas se trocar quebra. Arrumar depois
 	if target.x < pivot_pos.x:
-		scale.y = -3
+		scale.y = -1
 	else:
-		scale.y = 3
+		scale.y = 1
 
 func set_aim(point: Vector2) -> void:
 	target = point
