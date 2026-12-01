@@ -1,17 +1,70 @@
 extends Node2D
 
 @export var slime_scene: PackedScene
+@export var companion_scene: PackedScene
 @export var nav_agent_radius_px: float = 12.0 # folga das paredes, em pixels do mundo
 
 func _ready() -> void:
-	# TODO: no futuro, agrupar todos os markers sobre um nó
-	# pra organizar melhor. Se achar necessário (ai muda o jeito q esse for funciona)
-	for child in get_children():
-		if child.name.begins_with("SlimePosition"):
-			var slime: Node2D = slime_scene.instantiate()
-			add_child(slime)
-			slime.global_position = child.global_position
+	var slime_spawn := get_node_or_null("SlimePosition1") as Marker2D
+	if slime_spawn != null:
+		var slime := slime_scene.instantiate() as Node2D
+		add_child(slime)
+		slime.global_position = slime_spawn.global_position
+
+	var companion_encounter := get_node_or_null("Puzzle_2/CompanionEncounter") as Area2D
+	if companion_encounter != null:
+		companion_encounter.body_entered.connect(_on_companion_encounter_body_entered)
+
+	var puzzle_controller := get_node_or_null("Puzzle_2/Puzzle_2_controler") as PuzzleController
+	if puzzle_controller == null:
+		push_error("Chunk_1_1 precisa de Puzzle_2/Puzzle_2_controler.")
+	else:
+		puzzle_controller.solved.connect(_on_puzzle_2_solved)
+
+	var reward_chest := get_node_or_null("Chest") as Chest
+	if reward_chest == null:
+		push_error("Chunk_1_1 precisa de um Chest para a recompensa do Puzzle 2.")
+	else:
+		reward_chest.collected.connect(_on_puzzle_2_chest_collected)
+
 	_setup_navigation()
+
+func _on_companion_encounter_body_entered(body: Node2D) -> void:
+	if not body.is_in_group("player") or Game.companion_met:
+		return
+	if companion_scene == null:
+		push_error("Chunk_1_1 não tem uma cena configurada para o Companion.")
+		return
+
+	var companion_spawn := get_node_or_null("Puzzle_2/CompanionSpawnPoint") as Marker2D
+	if companion_spawn == null:
+		push_error("Chunk_1_1 precisa de Puzzle_2/CompanionSpawnPoint.")
+		return
+
+	var companion := companion_scene.instantiate() as Node2D
+	var scene_root := get_tree().current_scene
+	if scene_root == null:
+		push_error("Chunk_1_1 não encontrou a cena principal para adicionar o Companion.")
+		return
+	scene_root.add_child(companion)
+	companion.global_position = companion_spawn.global_position
+	Game.companion_met = true
+	(get_node("Puzzle_2/CompanionEncounter") as Area2D).set_deferred("monitoring", false)
+
+func _on_puzzle_2_solved() -> void:
+	if Game.puzzle_2_completed:
+		return
+	Game.puzzle_2_completed = true
+
+func _on_puzzle_2_chest_collected(actor: Node, reward_type: int, _reward_id: StringName, _amount: float) -> void:
+	if reward_type != Chest.RewardType.WEAPON:
+		return
+
+	var weapon_manager := actor.get_node_or_null("WeaponManager") as WeaponManager
+	if weapon_manager == null:
+		push_error("Não foi possível desbloquear as armas: WeaponManager não encontrado no ator.")
+		return
+	weapon_manager.unlock_configured_weapons()
 
 func _setup_navigation() -> void:
 	var ground: TileMapLayer = $Ground

@@ -19,7 +19,9 @@
 [ext_resource type="Script" uid="uid://gprravw3kflc" path="res://scripts/puzzles/room_spawn.gd" id="12_7kpyh"]
 [ext_resource type="Script" uid="uid://diilqg8oy5og7" path="res://scripts/puzzles/puzzle_controller.gd" id="12_yc7dj"]
 [ext_resource type="SpriteFrames" uid="uid://ce7w4viy7jy10" path="res://assets/sprites/tiles/door_grade_sprite_frames.tres" id="13_cvk0h"]
-[ext_resource type="PackedScene" path="res://scenes/puzzles/SpikeBarrier.tscn" id="14_spike"]
+[ext_resource type="PackedScene" uid="uid://eoaepsylx87k" path="res://scenes/puzzles/SpikeBarrier.tscn" id="14_spike"]
+[ext_resource type="PackedScene" uid="uid://beeoyhqq0de8s" path="res://scenes/characters/Companion.tscn" id="15_companion"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/WeaponPickup.tscn" id="16_pickup"]
 
 [sub_resource type="Curve2D" id="Curve2D_o1xfg"]
 _data = {
@@ -32,6 +34,9 @@ _data = {
 "points": PackedVector2Array(0, 0, 0, 0, -108, 0, 0, 0, 0, 0, 100, 0)
 }
 point_count = 2
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_companion_encounter"]
+size = Vector2(36, 36)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8lefu"]
 size = Vector2(22.981308, 60.77308)
@@ -4514,10 +4519,10 @@ sources/2 = SubResource("TileSetAtlasSource_sro54")
 
 [node name="Node2D" type="Node2D" unique_id=880528380]
 y_sort_enabled = true
-position = Vector2(-1118.0001, 384.9999)
 scale = Vector2(5, 5)
 script = ExtResource("1_lm2ja")
 slime_scene = ExtResource("2_tbnbh")
+companion_scene = ExtResource("15_companion")
 nav_agent_radius_px = 70.0
 
 [node name="Puzzle_1" type="Node2D" parent="." unique_id=1351486474]
@@ -4570,6 +4575,17 @@ position = Vector2(-81.40001, 85.19999)
 position = Vector2(134.79999, 50.39998)
 pressure_plate = NodePath("../../PressurePlate")
 
+[node name="CompanionSpawnPoint" type="Marker2D" parent="Puzzle_2" unique_id=638802815]
+position = Vector2(-73.00011, -19.000042)
+
+[node name="CompanionEncounter" type="Area2D" parent="Puzzle_2" unique_id=1999293625]
+position = Vector2(-6.000096, -65.60005)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Puzzle_2/CompanionEncounter" unique_id=1196152749]
+shape = SubResource("RectangleShape2D_companion_encounter")
+
 [node name="Puzzle_2_controler" type="Node" parent="Puzzle_2" unique_id=603630751 node_paths=PackedStringArray("elements", "doors")]
 script = ExtResource("12_yc7dj")
 elements = [NodePath("../PressurePlate")]
@@ -4592,6 +4608,7 @@ position = Vector2(-6.2000365, 24.8)
 scale = Vector2(0.95521957, 1.099171)
 room_id = &"chunk_1_1_coliseum"
 activate_on_return = true
+requires_puzzle_2_completion = true
 return_entry = NodePath("entryColiseum")
 enemy_container = NodePath("../Enemies")
 exit_doors = [NodePath("../../Door3"), NodePath("../../Door")]
@@ -4695,7 +4712,7 @@ position = Vector2(602, 228.79999)
 player_can_open = false
 
 [node name="Lever" parent="." unique_id=970431175 instance=ExtResource("8_vjxk6")]
-position = Vector2(379.80002, -183.20001)
+position = Vector2(378.8, -183.2)
 
 [node name="Chest" parent="." unique_id=571007979 instance=ExtResource("9_d6rck")]
 position = Vector2(180.00003, -179.2)
@@ -4703,5 +4720,11 @@ reward_id = &"w"
 
 [node name="Test" parent="." unique_id=1338832582 instance=ExtResource("10_fo6r2")]
 position = Vector2(520, 574.1999)
+
+[node name="PlayerSpawnPoint" type="Marker2D" parent="." unique_id=144060010]
+position = Vector2(-468.59998, 124)
+
+[node name="RevolverPickup" parent="." unique_id=2143415303 instance=ExtResource("16_pickup")]
+position = Vector2(-270.19998, 108.8)
 
 [connection signal="player_fell" from="Puzzle_1/SewerHazard" to="Puzzle_1/Node" method="_on_player_fell"]

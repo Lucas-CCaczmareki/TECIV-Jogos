@@ -7,7 +7,7 @@
 size = Vector2(48, 32)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ride"]
-size = Vector2(44, 28)
+size = Vector2(50, 34)
 
 [node name="MovingPlatform" type="Path2D" unique_id=583342612]
 script = ExtResource("1_platform")

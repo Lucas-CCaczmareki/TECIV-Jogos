@@ -5,6 +5,7 @@ class_name SpikeBarrier
 @export var collision_shape: CollisionShape2D
 @export var animated_sprite: AnimatedSprite2D
 @export var lower_when_plate_pressed := true
+@export var disable_collision_for_test := false
 @export var raised_animation: StringName = &"raised"
 @export var lowered_animation: StringName = &"lowered"
 
@@ -30,7 +31,7 @@ func _on_pressure_plate_toggled(is_pressed: bool) -> void:
 func _set_raised(value: bool) -> void:
 	is_raised = value
 	if collision_shape != null:
-		collision_shape.set_deferred("disabled", not is_raised)
+		collision_shape.set_deferred("disabled", not is_raised or disable_collision_for_test)
 
 	if animated_sprite == null or animated_sprite.sprite_frames == null:
 		return

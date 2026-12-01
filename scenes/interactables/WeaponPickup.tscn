@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/weapon_pickup.gd" id="1_pickup"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/revolver.png" id="2_revolver"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/Revolver.tscn" id="3_weapon"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pickup"]
+radius = 8.0
+
+[node name="RevolverPickup" type="Area2D"]
+collision_layer = 256
+collision_mask = 2
+script = ExtResource("1_pickup")
+weapon_scene = ExtResource("3_weapon")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_revolver")
+scale = Vector2(1.5, 1.5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_pickup")

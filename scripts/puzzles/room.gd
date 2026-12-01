@@ -15,9 +15,11 @@ enum State { IDLE, ACTIVE, CLEARED }
 @export var room_id: StringName
 ## Esta sala só inicia ao retornar pelo sensor, depois de uma primeira travessia.
 @export var activate_on_return := false
+@export var requires_puzzle_2_completion := false
 ## Ponto de referência do bloqueador que marca a entrada de retorno.
 @export var return_entry: Node2D
 @export_range(1.0, 1000.0, 1.0) var return_entry_radius := 256.0
+@export_range(0.0, 1000.0, 1.0) var start_after_entry_distance := 320.0
 @export var enemy_container: Node2D
 ## Portas controladas pelo encontro; seus estados iniciais ficam configurados na cena.
 @export var entry_doors: Array[Door] = []
@@ -35,10 +37,12 @@ var _alive := 0   # inimigos vivos da onda
 var _pending := 0 # inimigos da onda que ainda não nasceram (têm delay)
 var _tracked_enemies: Dictionary = {}
 var _wave_advance_queued := false
+var _pending_entry_player: Node2D
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+	set_physics_process(false)
 
 	if activate_on_return and return_entry == null:
 		push_error("Room '%s' exige return_entry para ativar no retorno." % name)
@@ -71,20 +75,41 @@ func restore_as_cleared() -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if state != State.IDLE or not body.is_in_group("player"):
 		return
+	if requires_puzzle_2_completion and not Game.puzzle_2_completed:
+		return
 	if activate_on_return:
 		if not Game.has_room_been_traversed(room_id) or not _entered_at_return_entry(body):
+			return
+		if body.global_position.distance_to(return_entry.global_position) < start_after_entry_distance:
+			_pending_entry_player = body
+			set_physics_process(true)
 			return
 	_activate()
 
 func _on_body_exited(body: Node2D) -> void:
+	if body == _pending_entry_player:
+		_pending_entry_player = null
+		set_physics_process(false)
 	if state == State.IDLE and activate_on_return and body.is_in_group("player"):
 		Game.mark_room_traversed(room_id)
+
+func _physics_process(_delta: float) -> void:
+	if not is_instance_valid(_pending_entry_player):
+		_pending_entry_player = null
+		set_physics_process(false)
+		return
+	if _pending_entry_player.global_position.distance_to(return_entry.global_position) >= start_after_entry_distance:
+		_pending_entry_player = null
+		set_physics_process(false)
+		_activate()
 
 func _entered_at_return_entry(body: Node2D) -> bool:
 	return is_instance_valid(return_entry) \
 		and body.global_position.distance_to(return_entry.global_position) <= return_entry_radius
 
 func _activate() -> void:
+	_pending_entry_player = null
+	set_physics_process(false)
 	state = State.ACTIVE
 	# o signal chega durante o flush de física; mexer em corpos aqui dá erro
 	_start.call_deferred()
