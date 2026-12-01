@@ -1,0 +1,30 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://ce7w4viy7jy10"]
+
+[ext_resource type="Texture2D" uid="uid://cc1xxlgi1k24v" path="res://assets/sprites/tiles/walls_floor_grades.png" id="1_pibys"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dre8q"]
+atlas = ExtResource("1_pibys")
+region = Rect2(224, 400, 32, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ltr7k"]
+atlas = ExtResource("1_pibys")
+region = Rect2(96, 400, 32, 48)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dre8q")
+}],
+"loop": 1,
+"name": &"closed",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ltr7k")
+}],
+"loop": 0,
+"name": &"open",
+"speed": 5.0
+}]

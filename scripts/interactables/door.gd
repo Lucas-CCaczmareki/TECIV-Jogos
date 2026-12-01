@@ -5,10 +5,10 @@ signal opened
 signal closed
 
 @export var blocking_body_path: NodePath = ^"BlockingBody"
-
 @export var blocking_body: StaticBody2D
 @export var open_animation: StringName = &"open"
 @export var closed_animation: StringName = &"closed"
+@export var sprite_frames: SpriteFrames
 
 ## true: o jogador abre com a tecla de interação (comportamento original).
 ## false: começa trancada; só permite interação do jogador depois de unlock().
@@ -27,6 +27,9 @@ var _body_mask := 0
 @onready var _interaction_prompt: Label = $InteractionPrompt
 
 func _ready() -> void:
+	if sprite_frames:
+		_animated_sprite.sprite_frames = sprite_frames
+
 	blocking_body = get_node_or_null(blocking_body_path) as StaticBody2D
 	if blocking_body == null:
 		push_error("Door '%s' precisa de um blocking_body." % name)
