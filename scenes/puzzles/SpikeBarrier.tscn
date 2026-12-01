@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://eoaepsylx87k"]
 
-[ext_resource type="Script" path="res://scripts/puzzles/spike_barrier.gd" id="1_spike_barrier"]
+[ext_resource type="Script" uid="uid://dngtsdjk7lrty" path="res://scripts/puzzles/spike_barrier.gd" id="1_spike_barrier"]
 [ext_resource type="Texture2D" uid="uid://crqnse4dtsrr8" path="res://assets/sprites/tiles/trap_animation.png" id="2_trap"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_lowered"]
@@ -33,12 +33,13 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_spikes"]
 size = Vector2(28, 32)
 
-[node name="SpikeBarrier" type="Node2D" node_paths=PackedStringArray("collision_shape", "animated_sprite")]
+[node name="SpikeBarrier" type="Node2D" unique_id=1025317288 node_paths=PackedStringArray("collision_shape", "animated_sprite")]
 script = ExtResource("1_spike_barrier")
 collision_shape = NodePath("StaticBody2D/CollisionShape2D")
 animated_sprite = NodePath("AnimatedSprite2D")
+disable_collision_for_test = true
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=365168680]
 z_index = -1
 y_sort_enabled = true
 position = Vector2(0, -13)
@@ -46,9 +47,8 @@ scale = Vector2(1.5, 1.5)
 sprite_frames = SubResource("SpriteFrames_spikes")
 animation = &"raised"
 
-[node name="StaticBody2D" type="StaticBody2D" parent="."]
-collision_layer = 1
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=728971672]
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1466444936]
 shape = SubResource("RectangleShape2D_spikes")

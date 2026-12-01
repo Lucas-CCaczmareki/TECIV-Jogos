@@ -4,6 +4,7 @@ extends Character
 # AJUSTES (editáveis no Inspector)
 # ==============================================================================
 @export var follow_distance: float = 120.0
+@export_range(0.5, 3.0, 0.1) var teleport_distance_screens: float = 1.0
 
 # estados do TDD (08). Por enquanto só FOLLOW, HOLD e DEAD têm comportamento:
 # ATTACK entra no L8 (golpe com Hitbox) e COMMANDED no L9 (menu do lobo).
@@ -25,6 +26,8 @@ enum State { FOLLOW, COMMANDED, ATTACK, HOLD, DEAD }
 # ==============================================================================
 func _ready() -> void:
 	super() # conecta o signal do died no método
+	if not Events.room_started.is_connected(_on_room_started):
+		Events.room_started.connect(_on_room_started)
 	# TODO: não tá funcionando, vou ter que arrumar. Enfim, ver oq tem que fazer agr
 	# acho que o principal é começar a focar nos scripts dos personagens ou das atk scenes
 	# e fazer as classes separadinhas direito
@@ -62,12 +65,36 @@ func _follow_player() -> void:
 	# dá um Vector2 apontando pra direção do player
 	var distance: float = global_position.distance_to(player.global_position)
 	
+	if distance > _teleport_distance():
+		summon_to_player()
+		return
+
 	if distance > follow_distance:
 		# var direction = (player.global_position - global_position).normalized()
 		var direction: Vector2 = global_position.direction_to(player.global_position)
 		move_velocity = direction * get_speed()
 	else:
 		move_velocity = Vector2.ZERO # para de se mover
+
+func _teleport_distance() -> float:
+	var screen_size := get_viewport_rect().size
+	var camera := player.get_node_or_null("Camera2D") as Camera2D
+	if camera != null and camera.zoom.x > 0.0 and camera.zoom.y > 0.0:
+		screen_size /= camera.zoom
+	return screen_size.length() * teleport_distance_screens
+
+func summon_to_player() -> void:
+	if not is_instance_valid(player) or state == State.DEAD:
+		return
+
+	var direction := player.velocity.normalized()
+	if direction == Vector2.ZERO:
+		direction = Vector2.RIGHT
+	global_position = player.global_position + direction * minf(follow_distance * 0.5, 64.0)
+	move_velocity = Vector2.ZERO
+
+func _on_room_started(_room_id: StringName) -> void:
+	summon_to_player()
 
 # ==============================================================================
 # MORTE

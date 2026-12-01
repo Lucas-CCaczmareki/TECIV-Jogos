@@ -2,6 +2,8 @@ extends Node
 
 var cleared_rooms: Dictionary = {}
 var traversed_rooms: Dictionary = {}
+var companion_met := false
+var puzzle_2_completed := false
 
 func _ready() -> void:
 	Events.room_cleared.connect(_on_room_cleared)

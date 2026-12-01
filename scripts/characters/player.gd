@@ -64,16 +64,11 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	super() # conecta o signal do died no método
-	
-	for w in weapon_manager.weapons:
-		w.reload_started.connect(_reload_started)
-		w.reload_finished.connect(_hide_reload_bar)
-	
 	weapon_manager.weapon_changed.connect(_on_weapon_changed)
-	
+	_on_weapon_changed(weapon_manager.get_weapon())
 	
 func _process(delta: float) -> void:
-	if not is_dead:
+	if not is_dead and weapon_manager.get_weapon() != null:
 		weapon_manager.aim_at(get_global_mouse_position())
 	
 	_handle_weapon_input()
@@ -180,6 +175,8 @@ func _handle_weapon_input() -> void:
 	if is_dead or is_dodging or not can_move: # not can move garante q o player n atira enquanto o menu lobo estiver aberto
 		return
 	var weapon := weapon_manager.get_weapon()
+	if weapon == null:
+		return
 	var wants_attack := Input.is_action_pressed("fire") if weapon.automatic else Input.is_action_just_pressed("fire")
 	if wants_attack:
 		weapon.try_attack()
@@ -187,8 +184,14 @@ func _handle_weapon_input() -> void:
 		weapon.try_reload()
 
 # marca _w como privado pq n vai usar o atributo aqui
-func _on_weapon_changed(_w: Weapon) -> void:
+func _on_weapon_changed(w: Weapon) -> void:
 	_hide_reload_bar()
+	if w == null:
+		return
+	if not w.reload_started.is_connected(_reload_started):
+		w.reload_started.connect(_reload_started)
+	if not w.reload_finished.is_connected(_hide_reload_bar):
+		w.reload_finished.connect(_hide_reload_bar)
 
 # TODO (L2): a barra conta o tempo por conta própria. Se a recarga for cancelada
 # (troca de arma), barra e arma dessincronizam. Quando a arma emitir um signal de
