@@ -2152,6 +2152,20 @@
         As ondas são definidas no Inspector (lista de cena, ponto de spawn e atraso), sem código por sala. Uma sala já
         limpa não reativa ao voltar.
       </p>
+      <p>
+        A <code>Room</code> pode controlar portas visuais (<code>Door</code>) e bloqueadores invisíveis por
+        <code>CollisionShape2D</code>. Ao entrar, bloqueia entrada e saída; ao concluir a última onda, libera ambas.
+        O estado de salas limpas é mantido pelo <code>Game</code> durante a partida e restaurado ao recarregar a chunk.
+      </p>
+      <p>
+        Salas com <code>activate_on_return</code> deixam o jogador atravessar uma vez sem combate. A primeira saída
+        registra a travessia; só o retorno próximo ao ponto <code>return_entry</code> inicia as ondas e bloqueia as
+        passagens. A Room não altera os estados iniciais das portas ao carregar; cada chunk define abertura e trava no Inspector.
+      </p>
+      <p>
+        Inimigos da Room e seus descendentes ficam no mesmo container. A próxima onda só começa quando não há inimigos
+        vivos nem spawns pendentes, incluindo Slimes gerados por divisão.
+      </p>
       <h3>Troca de chunk</h3>
       <div class="fx" id="d16"></div>
       <script>
