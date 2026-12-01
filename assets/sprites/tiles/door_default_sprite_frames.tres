@@ -1,0 +1,51 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://c5nojluenr0vt"]
+
+[ext_resource type="Texture2D" uid="uid://2nsgr54p5kqr" path="res://assets/sprites/tiles/doors_lever_chest_animation.png" id="1_nc1q1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lwuoo"]
+atlas = ExtResource("1_nc1q1")
+region = Rect2(96, 0, 32, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8q377"]
+atlas = ExtResource("1_nc1q1")
+region = Rect2(96, 48, 32, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vml38"]
+atlas = ExtResource("1_nc1q1")
+region = Rect2(96, 96, 32, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ffm35"]
+atlas = ExtResource("1_nc1q1")
+region = Rect2(96, 144, 32, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x04xi"]
+atlas = ExtResource("1_nc1q1")
+region = Rect2(96, 192, 32, 48)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lwuoo")
+}],
+"loop": 1,
+"name": &"closed",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8q377")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vml38")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ffm35")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x04xi")
+}],
+"loop": 0,
+"name": &"open",
+"speed": 5.0
+}]

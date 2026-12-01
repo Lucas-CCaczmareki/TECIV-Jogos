@@ -1,55 +1,7 @@
 [gd_scene format=3 uid="uid://dwh7o3l2ka04t"]
 
 [ext_resource type="Script" uid="uid://ch8mxashy7nj2" path="res://scripts/interactables/door.gd" id="1_door"]
-[ext_resource type="Texture2D" uid="uid://2nsgr54p5kqr" path="res://assets/sprites/tiles/doors_lever_chest_animation.png" id="2_lwuoo"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_lwuoo"]
-atlas = ExtResource("2_lwuoo")
-region = Rect2(96, 0, 32, 48)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_8q377"]
-atlas = ExtResource("2_lwuoo")
-region = Rect2(96, 48, 32, 48)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_vml38"]
-atlas = ExtResource("2_lwuoo")
-region = Rect2(96, 96, 32, 48)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ffm35"]
-atlas = ExtResource("2_lwuoo")
-region = Rect2(96, 144, 32, 48)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_x04xi"]
-atlas = ExtResource("2_lwuoo")
-region = Rect2(96, 192, 32, 48)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_63kva"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_lwuoo")
-}],
-"loop": 1,
-"name": &"closed",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_8q377")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_vml38")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_ffm35")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_x04xi")
-}],
-"loop": 0,
-"name": &"open",
-"speed": 5.0
-}]
+[ext_resource type="SpriteFrames" uid="uid://c5nojluenr0vt" path="res://assets/sprites/tiles/door_default_sprite_frames.tres" id="2_lwuoo"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8lefu"]
 size = Vector2(7.125, 20)
@@ -67,8 +19,9 @@ collision_mask = 6
 script = ExtResource("1_door")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1264180357]
+y_sort_enabled = true
 position = Vector2(0, -16)
-sprite_frames = SubResource("SpriteFrames_63kva")
+sprite_frames = ExtResource("2_lwuoo")
 animation = &"open"
 
 [node name="InteractionPrompt" type="Label" parent="." unique_id=1141267317]
