@@ -13,10 +13,18 @@ signal cleared
 enum State { IDLE, ACTIVE, CLEARED }
 
 @export var room_id: StringName
-## Portas abertas por padrão que fecham quando a sala começa (Door.start_open = true)
+## Esta sala só inicia ao retornar pelo sensor, depois de uma primeira travessia.
+@export var activate_on_return := false
+## Ponto de referência do bloqueador que marca a entrada de retorno.
+@export var return_entry: Node2D
+@export_range(1.0, 1000.0, 1.0) var return_entry_radius := 256.0
+@export var enemy_container: Node2D
+## Portas controladas pelo encontro; seus estados iniciais ficam configurados na cena.
 @export var entry_doors: Array[Door] = []
-## Portas fechadas que abrem quando a sala é limpa
 @export var exit_doors: Array[Door] = []
+## CollisionShapes sem porta visual, habilitados enquanto a sala estiver bloqueada.
+@export var entry_blockers: Array[CollisionShape2D] = []
+@export var exit_blockers: Array[CollisionShape2D] = []
 
 var state: State = State.IDLE
 
@@ -25,9 +33,23 @@ var _wave := -1
 var _wave_count := 0
 var _alive := 0   # inimigos vivos da onda
 var _pending := 0 # inimigos da onda que ainda não nasceram (têm delay)
+var _tracked_enemies: Dictionary = {}
+var _wave_advance_queued := false
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+
+	if activate_on_return and return_entry == null:
+		push_error("Room '%s' exige return_entry para ativar no retorno." % name)
+
+	if enemy_container == null:
+		enemy_container = Node2D.new()
+		enemy_container.name = "%sEnemies" % name
+		get_parent().add_child(enemy_container)
+	enemy_container.child_entered_tree.connect(_on_enemy_entered)
+	for enemy in enemy_container.get_children():
+		_on_enemy_entered(enemy)
 
 	for node in find_children("*", "RoomSpawn", true, false):
 		var spawn := node as RoomSpawn
@@ -37,23 +59,39 @@ func _ready() -> void:
 	if _spawns.is_empty():
 		push_warning("Room '%s' sem RoomSpawn." % name)
 
+	if Game.is_room_cleared(room_id):
+		restore_as_cleared()
+
 # Pro Game (G2): ao recarregar a chunk, salas já limpas voltam abertas e sem inimigos
 func restore_as_cleared() -> void:
 	state = State.CLEARED
 	set_deferred("monitoring", false)
-	_set_doors(entry_doors, true)
-	_set_doors(exit_doors, true)
+	_set_all_gates.call_deferred(true)
 
 func _on_body_entered(body: Node2D) -> void:
 	if state != State.IDLE or not body.is_in_group("player"):
 		return
+	if activate_on_return:
+		if not Game.has_room_been_traversed(room_id) or not _entered_at_return_entry(body):
+			return
+	_activate()
+
+func _on_body_exited(body: Node2D) -> void:
+	if state == State.IDLE and activate_on_return and body.is_in_group("player"):
+		Game.mark_room_traversed(room_id)
+
+func _entered_at_return_entry(body: Node2D) -> bool:
+	return is_instance_valid(return_entry) \
+		and body.global_position.distance_to(return_entry.global_position) <= return_entry_radius
+
+func _activate() -> void:
 	state = State.ACTIVE
 	# o signal chega durante o flush de física; mexer em corpos aqui dá erro
 	_start.call_deferred()
 
 func _start() -> void:
 	set_deferred("monitoring", false)
-	_set_doors(entry_doors, false)
+	_set_all_gates(false)
 	started.emit()
 	Events.room_started.emit(room_id)
 	_next_wave()
@@ -92,33 +130,65 @@ func _spawn_enemy(spawn: RoomSpawn) -> void:
 		return
 
 	var enemy: Node2D = spawn.scene.instantiate()
-	get_parent().add_child(enemy) # filho da chunk, não da Room (a Room é só uma área)
+	enemy_container.add_child(enemy)
 	enemy.global_position = spawn.global_position
-	_alive += 1
-	enemy.tree_exited.connect(_on_enemy_gone, CONNECT_ONE_SHOT)
 
-func _on_enemy_gone() -> void:
+func _on_enemy_entered(node: Node) -> void:
+	if not node is Enemy:
+		return
+	var enemy := node as Enemy
+	var instance_id := enemy.get_instance_id()
+	if _tracked_enemies.has(instance_id):
+		return
+	_tracked_enemies[instance_id] = true
+	_alive += 1
+	enemy.tree_exited.connect(_on_enemy_gone.bind(instance_id), CONNECT_ONE_SHOT)
+
+func _on_enemy_gone(instance_id: int) -> void:
+	if not _tracked_enemies.has(instance_id):
+		return
+	_tracked_enemies.erase(instance_id)
+	_alive = maxi(_alive - 1, 0)
 	if state != State.ACTIVE or not is_inside_tree():
 		return
-	_alive -= 1
 	_check_wave_done()
 
 func _check_wave_done() -> void:
-	if _alive <= 0 and _pending <= 0:
-		_next_wave.call_deferred()
+	if _alive > 0 or _pending > 0 or _wave_advance_queued:
+		return
+	_wave_advance_queued = true
+	_advance_wave_if_empty.call_deferred()
+
+func _advance_wave_if_empty() -> void:
+	await get_tree().process_frame
+	_wave_advance_queued = false
+	if state == State.ACTIVE and is_inside_tree() and _alive == 0 and _pending == 0:
+		_next_wave()
 
 func _clear() -> void:
 	state = State.CLEARED
-	_set_doors(entry_doors, true)
-	_set_doors(exit_doors, true)
+	_set_all_gates(true)
 	cleared.emit()
 	Events.room_cleared.emit(room_id)
+
+func _set_all_gates(open: bool) -> void:
+	_set_doors(entry_doors, open)
+	_set_doors(exit_doors, open)
+	_set_blockers(entry_blockers, not open)
+	_set_blockers(exit_blockers, not open)
 
 func _set_doors(doors: Array[Door], open: bool) -> void:
 	for door in doors:
 		if not is_instance_valid(door):
 			continue
 		if open:
+			door.unlock()
 			door.open()
 		else:
 			door.close()
+			door.lock()
+
+func _set_blockers(blockers: Array[CollisionShape2D], blocked: bool) -> void:
+	for blocker in blockers:
+		if is_instance_valid(blocker):
+			blocker.set_deferred("disabled", not blocked)

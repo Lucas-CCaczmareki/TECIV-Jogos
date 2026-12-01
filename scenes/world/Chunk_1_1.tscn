@@ -12,9 +12,11 @@
 [ext_resource type="PackedScene" uid="uid://c2dww0l1seve8" path="res://scenes/interactables/Chest.tscn" id="9_d6rck"]
 [ext_resource type="Texture2D" uid="uid://cc1xxlgi1k24v" path="res://assets/sprites/tiles/walls_floor_grades.png" id="10_cbnva"]
 [ext_resource type="PackedScene" uid="uid://duyoh6tx7sqi0" path="res://scenes/characters/Test.tscn" id="10_fo6r2"]
+[ext_resource type="PackedScene" path="res://scenes/puzzles/Room.tscn" id="11_ghal5"]
 [ext_resource type="PackedScene" uid="uid://cdt6jbivtus2x" path="res://scenes/puzzles/MovingPlatform.tscn" id="11_o1xfg"]
 [ext_resource type="PackedScene" path="res://scenes/puzzles/SewerHazard.tscn" id="11_qt03r"]
 [ext_resource type="PackedScene" uid="uid://dnscayfl8rr3b" path="res://scenes/puzzles/PuzzleKey.tscn" id="11_yc7dj"]
+[ext_resource type="Script" uid="uid://gprravw3kflc" path="res://scripts/puzzles/room_spawn.gd" id="12_7kpyh"]
 [ext_resource type="Script" uid="uid://diilqg8oy5og7" path="res://scripts/puzzles/puzzle_controller.gd" id="12_yc7dj"]
 [ext_resource type="SpriteFrames" uid="uid://ce7w4viy7jy10" path="res://assets/sprites/tiles/door_grade_sprite_frames.tres" id="13_cvk0h"]
 [ext_resource type="PackedScene" path="res://scenes/puzzles/SpikeBarrier.tscn" id="14_spike"]
@@ -30,6 +32,9 @@ _data = {
 "points": PackedVector2Array(0, 0, 0, 0, -108, 0, 0, 0, 0, 0, 100, 0)
 }
 point_count = 2
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8lefu"]
+size = Vector2(22.981308, 60.77308)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_w7vle"]
 texture = ExtResource("2_lm2ja")
@@ -4509,7 +4514,7 @@ sources/2 = SubResource("TileSetAtlasSource_sro54")
 
 [node name="Node2D" type="Node2D" unique_id=880528380]
 y_sort_enabled = true
-position = Vector2(-702, 1995.0004)
+position = Vector2(-1118.0001, 384.9999)
 scale = Vector2(5, 5)
 script = ExtResource("1_lm2ja")
 slime_scene = ExtResource("2_tbnbh")
@@ -4561,22 +4566,79 @@ position = Vector2(-81.40001, 85.19999)
 
 [node name="Espinhos" type="Node2D" parent="Puzzle_2" unique_id=1951968438]
 
-[node name="SpikeBarrier" parent="Puzzle_2/Espinhos" node_paths=PackedStringArray("pressure_plate") instance=ExtResource("14_spike")]
+[node name="SpikeBarrier" parent="Puzzle_2/Espinhos" unique_id=2134173350 node_paths=PackedStringArray("pressure_plate") instance=ExtResource("14_spike")]
 position = Vector2(134.79999, 50.39998)
 pressure_plate = NodePath("../../PressurePlate")
 
 [node name="Puzzle_2_controler" type="Node" parent="Puzzle_2" unique_id=603630751 node_paths=PackedStringArray("elements", "doors")]
 script = ExtResource("12_yc7dj")
 elements = [NodePath("../PressurePlate")]
-doors = [null]
+doors = [NodePath("../Door2")]
 
 [node name="puzzle_2_restart" type="Marker2D" parent="Puzzle_2" unique_id=1006654884]
 position = Vector2(-7.4000006, -85.00003)
 
-[node name="Door2" parent="." unique_id=503182356 instance=ExtResource("4_door_scene")]
-position = Vector2(378, -219.19997)
-scale = Vector2(0.99999976, 0.99999976)
+[node name="Door2" parent="Puzzle_2" unique_id=503182356 instance=ExtResource("4_door_scene")]
+position = Vector2(214.99992, 162.4)
+scale = Vector2(0.9999999, 0.9999999)
 sprite_frames = ExtResource("13_cvk0h")
+
+[node name="coliseum" type="Node2D" parent="." unique_id=1252303230]
+position = Vector2(599.60004, 32.39993)
+scale = Vector2(0.99999994, 0.99999994)
+
+[node name="Room" parent="coliseum" unique_id=291404227 node_paths=PackedStringArray("return_entry", "enemy_container", "exit_doors", "entry_blockers", "exit_blockers") instance=ExtResource("11_ghal5")]
+position = Vector2(-6.2000365, 24.8)
+scale = Vector2(0.95521957, 1.099171)
+room_id = &"chunk_1_1_coliseum"
+activate_on_return = true
+return_entry = NodePath("entryColiseum")
+enemy_container = NodePath("../Enemies")
+exit_doors = [NodePath("../../Door3"), NodePath("../../Door")]
+entry_blockers = [NodePath("entryColiseum/CollisionShape2D")]
+exit_blockers = [NodePath("StaticBody2D2/CollisionShape2D")]
+
+[node name="RoomSpawn" type="Marker2D" parent="coliseum/Room" unique_id=558652575]
+position = Vector2(72.6535, -10.007459)
+script = ExtResource("12_7kpyh")
+scene = ExtResource("2_tbnbh")
+delay = 6.0
+
+[node name="RoomSpawn2" type="Marker2D" parent="coliseum/Room" unique_id=578207834]
+position = Vector2(-80, -55)
+script = ExtResource("12_7kpyh")
+scene = ExtResource("2_tbnbh")
+
+[node name="RoomSpawn3" type="Marker2D" parent="coliseum/Room" unique_id=1193298821]
+position = Vector2(80, -55)
+script = ExtResource("12_7kpyh")
+scene = ExtResource("2_tbnbh")
+wave = 1
+
+[node name="RoomSpawn4" type="Marker2D" parent="coliseum/Room" unique_id=77878331]
+position = Vector2(0, 65)
+script = ExtResource("12_7kpyh")
+scene = ExtResource("2_tbnbh")
+wave = 1
+delay = 1.5
+
+[node name="entryColiseum" type="StaticBody2D" parent="coliseum/Room" unique_id=399015080]
+position = Vector2(-170.01328, -76.60311)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="coliseum/Room/entryColiseum" unique_id=1358683875]
+position = Vector2(0, 5.8263474)
+shape = SubResource("RectangleShape2D_8lefu")
+disabled = true
+
+[node name="StaticBody2D2" type="StaticBody2D" parent="coliseum/Room" unique_id=834454177]
+position = Vector2(-170.01329, 34.571583)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="coliseum/Room/StaticBody2D2" unique_id=642327194]
+position = Vector2(1.4906616, 6.7323465)
+shape = SubResource("RectangleShape2D_8lefu")
+disabled = true
+
+[node name="Enemies" type="Node2D" parent="coliseum" unique_id=2012405118]
 
 [node name="Water" type="TileMapLayer" parent="." unique_id=1070055698]
 z_index = -3
@@ -4630,6 +4692,7 @@ position = Vector2(594.0001, -75.19823)
 
 [node name="Door3" parent="." unique_id=1788886484 instance=ExtResource("4_door_scene")]
 position = Vector2(602, 228.79999)
+player_can_open = false
 
 [node name="Lever" parent="." unique_id=970431175 instance=ExtResource("8_vjxk6")]
 position = Vector2(379.80002, -183.20001)
@@ -4639,6 +4702,6 @@ position = Vector2(180.00003, -179.2)
 reward_id = &"w"
 
 [node name="Test" parent="." unique_id=1338832582 instance=ExtResource("10_fo6r2")]
-position = Vector2(604.60004, 128)
+position = Vector2(520, 574.1999)
 
 [connection signal="player_fell" from="Puzzle_1/SewerHazard" to="Puzzle_1/Node" method="_on_player_fell"]
