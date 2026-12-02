@@ -4645,7 +4645,8 @@ wave = 1
 delay = 1.5
 
 [node name="entryColiseum" type="StaticBody2D" parent="coliseum/Room" unique_id=399015080]
-position = Vector2(-170.01328, -76.60311)
+position = Vector2(-174.82892, -76.60312)
+scale = Vector2(0.50682616, 1.1058708)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="coliseum/Room/entryColiseum" unique_id=1358683875]
 position = Vector2(0, 5.8263474)
@@ -4653,7 +4654,8 @@ shape = SubResource("RectangleShape2D_8lefu")
 disabled = true
 
 [node name="StaticBody2D2" type="StaticBody2D" parent="coliseum/Room" unique_id=834454177]
-position = Vector2(-170.01329, 34.571583)
+position = Vector2(-177.55083, 28.749006)
+scale = Vector2(0.55013937, 1.5153719)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="coliseum/Room/StaticBody2D2" unique_id=642327194]
 position = Vector2(1.4906616, 6.7323465)
@@ -4930,6 +4932,7 @@ reward_id = &"w"
 
 [node name="Test2" parent="." unique_id=2131319230 instance=ExtResource("10_fo6r2")]
 position = Vector2(535.6, 528)
+
 [node name="Test" parent="." unique_id=1338832582 instance=ExtResource("10_fo6r2")]
 position = Vector2(823.2, -405.19998)
 
@@ -4944,6 +4947,5 @@ position = Vector2(395.99997, -21.199999)
 
 [node name="SoldierA2" parent="." unique_id=1649920626 instance=ExtResource("23_b4fnh")]
 position = Vector2(247.2, -23.599998)
-attack_range = 220.0
 
 [connection signal="player_fell" from="Puzzle_1/SewerHazard" to="Puzzle_1/Node" method="_on_player_fell"]

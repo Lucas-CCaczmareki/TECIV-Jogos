@@ -4,6 +4,8 @@ extends Node2D
 @export var companion_scene: PackedScene
 @export var nav_agent_radius_px: float = 12.0 # folga das paredes, em pixels do mundo
 
+var _companion_spawn_pending := false
+
 func _ready() -> void:
 	var slime_spawn := get_node_or_null("SlimePosition1") as Marker2D
 	if slime_spawn != null:
@@ -30,7 +32,7 @@ func _ready() -> void:
 	_setup_navigation()
 
 func _on_companion_encounter_body_entered(body: Node2D) -> void:
-	if not body.is_in_group("player") or Game.companion_met:
+	if not body.is_in_group("player") or Game.companion_met or _companion_spawn_pending:
 		return
 	if companion_scene == null:
 		push_error("Chunk_1_1 não tem uma cena configurada para o Companion.")
@@ -41,15 +43,20 @@ func _on_companion_encounter_body_entered(body: Node2D) -> void:
 		push_error("Chunk_1_1 precisa de Puzzle_2/CompanionSpawnPoint.")
 		return
 
-	var companion := companion_scene.instantiate() as Node2D
 	var scene_root := get_tree().current_scene
 	if scene_root == null:
 		push_error("Chunk_1_1 não encontrou a cena principal para adicionar o Companion.")
 		return
-	scene_root.add_child(companion)
-	companion.global_position = companion_spawn.global_position
-	Game.companion_met = true
+
+	_companion_spawn_pending = true
 	(get_node("Puzzle_2/CompanionEncounter") as Area2D).set_deferred("monitoring", false)
+	_spawn_companion.call_deferred(scene_root, companion_spawn.global_position)
+
+func _spawn_companion(scene_root: Node, spawn_position: Vector2) -> void:
+	var companion := companion_scene.instantiate() as Node2D
+	scene_root.add_child(companion)
+	companion.global_position = spawn_position
+	Game.companion_met = true
 
 func _on_puzzle_2_solved() -> void:
 	if Game.puzzle_2_completed:
