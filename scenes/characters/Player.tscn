@@ -17,6 +17,7 @@
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/health_component.gd" id="13_bpxo2"]
 [ext_resource type="Script" uid="uid://cntwy5yvxihmq" path="res://scripts/camera_2d.gd" id="13_m0xnk"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/stamina_component.gd" id="14_bb7xv"]
+[ext_resource type="PackedScene" uid="uid://bf5fyup8ubnlk" path="res://scenes/huds/PlayerHUD.tscn" id="18_8el8x"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lm3tt"]
 shader = ExtResource("2_q4687")
@@ -600,16 +601,16 @@ scale = Vector2(1.2, 1.2)
 collision_layer = 2
 collision_mask = 33
 script = ExtResource("1_rpfb3")
-sprint_mult = 5.0
-dodge_cost = 0.0
-sprint_cost = 0.0
+sprint_mult = 1.8
+dodge_cost = 40.0
+sprint_cost = 15.0
 iframe_start = 0.1
 iframe_end = 0.8
 dodge_phase_mask = 40
 dodge_phase_self_layer = 2
+base_speed = 300.0
 damage_flash_target = NodePath("Sprite")
 damage_flash_duration = 0.6
-base_speed = 240.0
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=864927634]
 material = SubResource("ShaderMaterial_lm3tt")
@@ -644,6 +645,24 @@ start_with_configured_weapons = false
 position = Vector2(23.333336, -5.4999905)
 script = ExtResource("4_oihyf")
 
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1274320752]
+position = Vector2(2.3333359, -48.499996)
+zoom = Vector2(0.5, 0.5)
+position_smoothing_enabled = true
+position_smoothing_speed = 2.0
+script = ExtResource("13_m0xnk")
+
+[node name="HealthComponent" type="Node" parent="." unique_id=1998743649]
+script = ExtResource("13_bpxo2")
+max_health = 300
+metadata/_custom_type_script = "uid://80wd66fc28hx"
+
+[node name="StaminaComponent" type="Node" parent="." unique_id=534057046]
+script = ExtResource("14_bb7xv")
+max_stamina = 200.0
+regen_rate = 40.0
+metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
+
 [node name="ReloadBar" type="TextureProgressBar" parent="." unique_id=955479209]
 visible = false
 offset_left = -31.666666
@@ -655,19 +674,4 @@ step = 0.0
 texture_under = ExtResource("6_miirx")
 texture_progress = ExtResource("6_rpfb3")
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1274320752]
-position = Vector2(2.3333359, -48.499996)
-zoom = Vector2(0.5, 0.5)
-position_smoothing_enabled = true
-position_smoothing_speed = 2.0
-script = ExtResource("13_m0xnk")
-
-[node name="HealthComponent" type="Node" parent="." unique_id=1998743649]
-script = ExtResource("13_bpxo2")
-max_health = 50
-metadata/_custom_type_script = "uid://80wd66fc28hx"
-
-[node name="StaminaComponent" type="Node" parent="." unique_id=534057046]
-script = ExtResource("14_bb7xv")
-max_stamina = 180.0
-metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
+[node name="PlayerHUD" parent="." unique_id=1823237218 instance=ExtResource("18_8el8x")]

@@ -4738,7 +4738,7 @@ delay = 6.0
 [node name="RoomSpawn2" type="Marker2D" parent="coliseum3/Room" unique_id=1037211813]
 position = Vector2(-45.87966, 82.86388)
 script = ExtResource("12_7kpyh")
-scene = ExtResource("2_tbnbh")
+scene = ExtResource("23_oq1sa")
 
 [node name="RoomSpawn3" type="Marker2D" parent="coliseum3/Room" unique_id=1071194909]
 position = Vector2(14.179966, -97.94922)
@@ -4749,7 +4749,7 @@ wave = 1
 [node name="RoomSpawn4" type="Marker2D" parent="coliseum3/Room" unique_id=65428600]
 position = Vector2(120.5832, -89.57288)
 script = ExtResource("12_7kpyh")
-scene = ExtResource("2_tbnbh")
+scene = ExtResource("24_083sh")
 wave = 1
 delay = 1.5
 
@@ -4794,7 +4794,7 @@ delay = 6.0
 [node name="RoomSpawn2" type="Marker2D" parent="coliseum4/Room" unique_id=2136118551]
 position = Vector2(79.34898, 54.735416)
 script = ExtResource("12_7kpyh")
-scene = ExtResource("2_tbnbh")
+scene = ExtResource("25_n765f")
 
 [node name="RoomSpawn3" type="Marker2D" parent="coliseum4/Room" unique_id=856159683]
 position = Vector2(101.410065, -60.9535)
@@ -4805,7 +4805,7 @@ wave = 1
 [node name="RoomSpawn4" type="Marker2D" parent="coliseum4/Room" unique_id=195836168]
 position = Vector2(-36.063076, -87.27005)
 script = ExtResource("12_7kpyh")
-scene = ExtResource("2_tbnbh")
+scene = ExtResource("23_oq1sa")
 wave = 1
 delay = 1.5
 
@@ -4847,12 +4847,12 @@ delay = 6.0
 [node name="RoomSpawn2" type="Marker2D" parent="coliseum5/Room" unique_id=2052177375]
 position = Vector2(-81.11218, -32.150078)
 script = ExtResource("12_7kpyh")
-scene = ExtResource("2_tbnbh")
+scene = ExtResource("25_n765f")
 
 [node name="RoomSpawn3" type="Marker2D" parent="coliseum5/Room" unique_id=302669088]
 position = Vector2(-1.9266586, -86.09679)
 script = ExtResource("12_7kpyh")
-scene = ExtResource("2_tbnbh")
+scene = ExtResource("24_083sh")
 wave = 1
 
 [node name="RoomSpawn4" type="Marker2D" parent="coliseum5/Room" unique_id=969285021]

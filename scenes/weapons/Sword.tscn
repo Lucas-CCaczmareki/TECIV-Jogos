@@ -13,7 +13,7 @@ combo_stun_mult = Array[float]([1.0, 1.0, 3.0])
 atk_scene = ExtResource("2_x6a7j")
 tip = NodePath("Tip")
 atk_cooldown = 0.65
-damage = 1.0
+damage = 20.0
 knockback_force = 250.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1908554355]

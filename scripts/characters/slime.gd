@@ -8,6 +8,7 @@ class_name Slime
 @export var split_count: int = 2 # em quantos slimes ele se divide
 @export var split_speed_by_generation: Array[float] = [1.0, 1.4, 1.8] # multiplicador de speed por geração
 @export var split_health_by_generation: Array[float] = [1.0, 0.5, 0.25] # multiplicador de vida por geração
+@export var split_damage_by_generation: Array[float] = [1.0, 0.6, 0.35] # multiplicador de dano por geração
 @export var split_scale_mult: float = 0.75 # multiplicador de tamanho por geração
 @export var split_spread: float = 24.0 # distância entre os filhos ao nascer
 @export var drop_only_on_last_split: bool = false # se true, só a última geração dropa loot
@@ -46,7 +47,9 @@ func _ready() -> void:
 	health.max_health = maxi(1, roundi(health.max_health * _gen_value(split_health_by_generation)))
 	health.health = health.max_health
 	health.health_changed.emit(health.health, health.max_health) # avisa a barra de vida
-	
+	# Dano da geração: reduz a força da hitbox nos slimes menores
+	hitbox.damage = maxi(1, roundi(hitbox.damage * _gen_value(split_damage_by_generation)))
+		
 	_update_animation()
 
 func _update_movement(delta: float) -> void:

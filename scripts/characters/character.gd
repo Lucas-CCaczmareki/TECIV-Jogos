@@ -5,6 +5,7 @@ class_name Character
 @onready var stamina: StaminaComponent = $StaminaComponent
 @onready var hurtbox: Hurtbox = get_node_or_null("Hurtbox") # opcional: o Slime (script antigo) ainda não tem. Quem tem precisa chamar o nó de "Hurtbox"
 
+@export var base_speed: float = 200.0
 @export_group("Damage Flash")
 @export var damage_flash_target: CanvasItem
 @export var damage_flash_duration: float = 0.4
@@ -12,12 +13,11 @@ class_name Character
 @export var stun_fade_duration: float = 0.2
 var _stun_visual_tween: Tween
 
-
 var _last_health: int = 0
 var _damage_flash_tween: Tween
 var _normal_sprite_color: Color = Color.WHITE
 
-@export var base_speed: float = 200.0
+
 var move_velocity: Vector2 = Vector2.ZERO # por padrão, vem sem movimento. Ai a classe especializada sobreescreve
 
 var modifiers: Dictionary = {
