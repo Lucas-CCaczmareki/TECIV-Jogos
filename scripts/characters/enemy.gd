@@ -10,12 +10,24 @@ var state: State = State.IDLE # variavel state inicia idle
 @export var repath_distance: float = 8.0
 @export var drop_table: DropTable
 
+# Avanço (lunge) do ataque. Todo inimigo tem, mas o padrão é 0 = sem avanço.
+# Ranged (ou quem não quer lunge) simplesmente não mexe nesses valores.
+@export_group("Avanço do ataque")
+@export var lunge_distance: float = 0.0 # distância que avança a cada golpe (0 = desligado)
+@export var lunge_delay: float = 0.12 # tempo entre começar o ataque e iniciar o avanço
+@export var lunge_duration: float = 0.15 # duração do movimento de avanço
+
 @onready var health_bar: EnemyHealthBar = get_node_or_null("EnemyHealthBar")
 
 var _has_path_target: bool = false
 var _path_timer: float = 0.0
 var _stun_timer: float = 0.0
 var _freeze_timer: float = 0.0
+
+# nomes com "lunge" de propósito: o Slime já tem o seu próprio _attack_direction
+var _lunge_direction: Vector2 = Vector2.RIGHT
+var _lunge_delay_timer: float = 0.0
+var _lunge_remaining: float = 0.0
 
 var nav_agent: NavigationAgent2D
 var taunt_target: Node2D = null # skill Atrair do lobo seta isso
@@ -40,15 +52,11 @@ func _ready() -> void:
 	nav_agent.path_desired_distance = 3.0 # diz o quao perto do ponto da rota conta como ter chegado
 	nav_agent.target_desired_distance = 8.0
 	
-	nav_agent.debug_enabled = true
+	#nav_agent.debug_enabled = true
 	add_child(nav_agent)
 	
 	
 func _update_movement(delta: float) -> void:
-	
-	#if Engine.get_physics_frames() % 30 == 0: # ~2x por segundo
-		#print("state=", state, " target=", target, " finished=", nav_agent.is_navigation_finished(), " path_pts=", nav_agent.get_current_navigation_path().size())
-		
 	_path_timer -= delta
 	# se tá morto n se move
 	if state == State.DEAD:
@@ -71,6 +79,10 @@ func _update_movement(delta: float) -> void:
 				_has_path_target = false
 				return
 			_move_toward(target.global_position)
+		State.ATTACK:
+			# parado, a não ser pelo avanço (lunge). Quem decide QUANDO entrar/sair
+			# do ATTACK é a classe filha (_enter_attack_state / _exit_attack_state)
+			_update_lunge(delta)
 		State.STUN:
 			move_velocity = Vector2.ZERO
 			_stun_timer -= delta
@@ -86,9 +98,6 @@ func _update_movement(delta: float) -> void:
 			if _freeze_timer <= 0.0:
 				_has_path_target = false
 				state = State.CHASE
-		
-		_: # ATTACK: ATTACK entra no L6 (alcance muda por tipo)
-			move_velocity = Vector2.ZERO
 	
 func _pick_target() -> Node2D:
 	# se ta com taunt, retorna ele de alvo
@@ -147,10 +156,74 @@ func _move_toward(pos: Vector2) -> void:
 
 	move_velocity = (offset / delta).limit_length(get_speed())
 
+### Ataque / Lunge
+# Helpers pra inimigos que atacam com arma (a arma avisa início e fim por signal).
+# O Slime não usa isso (ataca por colisão, tem o lunge dele baseado em velocidade).
+
+# Entra no estado ATTACK e trava a direção do avanço no início do golpe.
+# Se o alvo se mover, o inimigo não muda o rumo no meio do golpe.
+func _enter_attack_state() -> void:
+	if state != State.CHASE:
+		return
+
+	state = State.ATTACK
+	move_velocity = Vector2.ZERO
+
+	if is_instance_valid(target):
+		_lunge_direction = global_position.direction_to(target.global_position)
+
+	_lunge_delay_timer = lunge_delay
+	_lunge_remaining = lunge_distance
+
+# Volta a perseguir quando o golpe termina.
+func _exit_attack_state() -> void:
+	_reset_lunge()
+
+	if state == State.ATTACK:
+		state = State.CHASE
+
+		# Força atualização da navegação ao voltar a perseguir.
+		_has_path_target = false
+		_path_timer = 0.0
+
+# Converte a distância desejada em velocidade. O movimento real continua
+# sendo aplicado pelo Character.move_and_slide().
+func _update_lunge(delta: float) -> void:
+	move_velocity = Vector2.ZERO
+
+	# sem lunge configurado (ex: ranged): não faz nada
+	if lunge_distance <= 0.0 or lunge_duration <= 0.0 or delta <= 0.0:
+		return
+
+	# Aguarda um pouco antes do avanço, deixando o início do golpe visível
+	if _lunge_delay_timer > 0.0:
+		_lunge_delay_timer = maxf(_lunge_delay_timer - delta, 0.0)
+		return
+
+	if _lunge_remaining <= 0.0:
+		return
+
+	var lunge_speed := lunge_distance / lunge_duration
+	var step := minf(lunge_speed * delta, _lunge_remaining)
+	_lunge_remaining -= step
+
+	move_velocity = _lunge_direction * (step / delta)
+
+func _reset_lunge() -> void:
+	_lunge_delay_timer = 0.0
+	_lunge_remaining = 0.0
+	move_velocity = Vector2.ZERO
+
+# método virtual: interrompe qualquer ataque em andamento (stun, freeze, morte...).
+# Quem tem arma/hitbox sobrescreve, chama super() e cancela o que for dele.
+func _cancel_attack() -> void:
+	_reset_lunge()
+
 func stun(duration: float) -> void:
 	if state == State.DEAD:
 		return
 
+	_cancel_attack() # tem que vir ANTES de mudar o state (o cancel pode emitir attack_finished)
 	_stun_timer = maxf(_stun_timer, duration)
 	state = State.STUN
 	move_velocity = Vector2.ZERO
@@ -159,6 +232,7 @@ func freeze(duration: float) -> void:
 	if state == State.DEAD:
 		return
 
+	_cancel_attack()
 	_freeze_timer = maxf(_freeze_timer, duration)
 	state = State.FREEZE
 	move_velocity = Vector2.ZERO
@@ -180,6 +254,7 @@ func _drop_loot() -> void:
 	pickup.set_deferred("global_position", global_position)
 
 func _on_died() -> void:
+	_cancel_attack() # antes do DEAD, pelo mesmo motivo do stun
 	state = State.DEAD
 	_drop_loot()
 	queue_free() # placeholder por enquanto, n droppa item e etc. Dps adiciona aq

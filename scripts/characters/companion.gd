@@ -44,6 +44,11 @@ func _ready() -> void:
 # TODO: collision shape should change depending on which animation the companion is having
 # TODO: o weapon pivot também vai ter que mudar dependendo de pra que lado o companion tá
 func _update_movement(_delta: float) -> void:
+	if is_stunned():
+		move_velocity = Vector2.ZERO
+		sprite.pause()
+		return
+	
 	match state:
 		State.FOLLOW:
 			_follow_player()

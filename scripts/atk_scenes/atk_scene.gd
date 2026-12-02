@@ -7,6 +7,7 @@ class_name AtkScene
 @export var lifetime: float = 2.0
 var damage: float
 var knockback_force: float
+var stun_duration: float = 0.0
 
 @onready var direction: Vector2 = transform.x # me retorna um vetor normalizado na mesma direção do eixo x da bullet em relação ao mundo
 @onready var collision: Area2D = $Area2D
@@ -57,6 +58,10 @@ func _apply_effects(target: Node2D) -> void:
 	if target.has_method("apply_knockback"):
 		# simplesmente multiplica a direção (1,0) pela força (200) -> (200,0)
 		target.apply_knockback(direction * knockback_force)
+		
+	# Só aplica stun em alvos atingidos que suportam esse efeito
+	if stun_duration > 0.0 and target.has_method("take_damage") and target.has_method("stun"):
+		target.stun(stun_duration)
 
 # hurtboxes são Area2D. Outras áreas (baú, alavanca, pickup) não têm take_damage
 # e são ignoradas, senão a bala sumiria em cima delas
@@ -69,6 +74,9 @@ func _on_hit(_target: Node2D) -> void:
 
 func set_damage(dmg: float) -> void:
 	damage = dmg
+
+func set_stun_duration(duration: float) -> void:
+	stun_duration = maxf(duration, 0.0)
 
 func set_target_mask(mask: int) -> void:
 	target_mask = mask

@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" uid="uid://eoaepsylx87k" path="res://scenes/puzzles/SpikeBarrier.tscn" id="14_spike"]
 [ext_resource type="PackedScene" uid="uid://beeoyhqq0de8s" path="res://scenes/characters/Companion.tscn" id="15_companion"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/WeaponPickup.tscn" id="16_pickup"]
+[ext_resource type="PackedScene" uid="uid://bgrmt1mho4hrj" path="res://scenes/characters/SoldierA.tscn" id="23_b4fnh"]
 
 [sub_resource type="Curve2D" id="Curve2D_o1xfg"]
 _data = {
@@ -4718,13 +4719,24 @@ position = Vector2(378.8, -183.2)
 position = Vector2(180.00003, -179.2)
 reward_id = &"w"
 
-[node name="Test" parent="." unique_id=1338832582 instance=ExtResource("10_fo6r2")]
-position = Vector2(520, 574.1999)
+[node name="Test2" parent="." unique_id=1338832582 instance=ExtResource("10_fo6r2")]
+position = Vector2(257.40002, 100.200005)
+scale = Vector2(0.99999994, 0.99999994)
+
+[node name="Test" parent="." unique_id=2131319230 instance=ExtResource("10_fo6r2")]
+position = Vector2(535.6, 528)
 
 [node name="PlayerSpawnPoint" type="Marker2D" parent="." unique_id=144060010]
 position = Vector2(-468.59998, 124)
 
 [node name="RevolverPickup" parent="." unique_id=2143415303 instance=ExtResource("16_pickup")]
 position = Vector2(-270.19998, 108.8)
+
+[node name="SoldierA" parent="." unique_id=1776296723 instance=ExtResource("23_b4fnh")]
+position = Vector2(395.99997, -21.199999)
+
+[node name="SoldierA2" parent="." unique_id=1649920626 instance=ExtResource("23_b4fnh")]
+position = Vector2(247.2, -23.599998)
+attack_range = 220.0
 
 [connection signal="player_fell" from="Puzzle_1/SewerHazard" to="Puzzle_1/Node" method="_on_player_fell"]

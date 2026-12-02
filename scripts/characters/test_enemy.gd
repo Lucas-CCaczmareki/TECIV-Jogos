@@ -1,6 +1,6 @@
 extends Enemy
 
-@export var attack_range: float = 80.0
+@export var attack_range: float = 100.0
 
 @onready var weapon_manager: WeaponManager = $WeaponManager
 

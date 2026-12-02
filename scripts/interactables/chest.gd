@@ -33,14 +33,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		_input_down = false
 
 func _collect() -> void:
+	if not is_instance_valid(_player):
+		return
+
+	var actor := _player # guarda a referência antes de desativar a colisão
+
 	is_collected = true
-	monitoring = false
 	_prompt.hide()
-	collected.emit(_player, reward_type, reward_id, amount)
+
+	collected.emit(actor, reward_type, reward_id, amount)
+	set_deferred("monitoring", false)
 
 	if _animated_sprite.sprite_frames.has_animation(open_animation):
 		_animated_sprite.play(open_animation)
 		await _animated_sprite.animation_finished
+
 	queue_free()
 
 func _on_body_entered(body: Node2D) -> void:

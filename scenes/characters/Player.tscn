@@ -590,7 +590,7 @@ size = Vector2(55, 101)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0a554"]
 size = Vector2(49.166664, 20)
 
-[node name="Player" type="CharacterBody2D" unique_id=1201743444]
+[node name="Player" type="CharacterBody2D" unique_id=1201743444 node_paths=PackedStringArray("damage_flash_target")]
 y_sort_enabled = true
 scale = Vector2(1.2, 1.2)
 collision_layer = 2
@@ -599,13 +599,19 @@ script = ExtResource("1_rpfb3")
 sprint_mult = 5.0
 dodge_cost = 0.0
 sprint_cost = 0.0
+iframe_start = 0.1
+iframe_end = 0.8
+dodge_phase_mask = 40
+dodge_phase_self_layer = 2
+damage_flash_target = NodePath("Sprite")
+damage_flash_duration = 0.6
 base_speed = 240.0
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=864927634]
 position = Vector2(2.3333359, -48.499996)
 scale = Vector2(4, 4)
 sprite_frames = SubResource("SpriteFrames_ucufk")
-animation = &"walk_up"
+animation = &"dodge_left"
 script = ExtResource("4_cro7t")
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=2078741148]
@@ -625,9 +631,9 @@ shape = SubResource("RectangleShape2D_0a554")
 position = Vector2(2.3333359, -48.499996)
 script = ExtResource("4_rpfb3")
 target_mask = 2305
-start_with_configured_weapons = false
-weapon_scenes = Array[PackedScene]([ExtResource("5_gj1sn"), ExtResource("6_ufbvs"), ExtResource("5_miirx"), ExtResource("6_7lms1")])
+weapon_scenes = Array[PackedScene]([ExtResource("5_gj1sn"), ExtResource("5_miirx"), ExtResource("6_7lms1"), ExtResource("6_ufbvs")])
 weapon_pivot = NodePath("../WeaponPivot")
+start_with_configured_weapons = false
 
 [node name="WeaponPivot" type="Node2D" parent="." unique_id=108244274]
 position = Vector2(23.333336, -5.4999905)

@@ -150,7 +150,7 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_siilp"]
-size = Vector2(22.666666, 36.666668)
+size = Vector2(14.307205, 32)
 
 [node name="Slash" type="Node2D" unique_id=635863675]
 scale = Vector2(8, 8)
@@ -160,11 +160,11 @@ script = ExtResource("1_j3rhl")
 monitoring = false
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Area2D" unique_id=454343543]
+scale = Vector2(1, 1.0292751)
 sprite_frames = SubResource("SpriteFrames_yfrmw")
-animation = &"slash_3"
-frame = 5
-frame_progress = 1.0
+animation = &"slash_1"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=762002825]
-position = Vector2(1.6666664, 0.66666573)
+position = Vector2(0.0625, -2.3841858e-07)
+scale = Vector2(0.88242257, 1)
 shape = SubResource("RectangleShape2D_siilp")

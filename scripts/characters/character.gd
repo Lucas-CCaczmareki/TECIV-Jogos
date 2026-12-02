@@ -5,6 +5,18 @@ class_name Character
 @onready var stamina: StaminaComponent = $StaminaComponent
 @onready var hurtbox: Hurtbox = get_node_or_null("Hurtbox") # opcional: o Slime (script antigo) ainda não tem. Quem tem precisa chamar o nó de "Hurtbox"
 
+@export_group("Damage Flash")
+@export var damage_flash_target: CanvasItem
+@export var damage_flash_duration: float = 0.4
+@export var damage_flash_color: Color = Color(1.0, 0.15, 0.15)
+@export var stun_flash_color: Color = Color(1.0, 1.0, 0.2)
+@export var stun_fade_duration: float = 0.2
+
+
+var _last_health: int = 0
+var _damage_flash_tween: Tween
+var _normal_sprite_color: Color = Color.WHITE
+
 @export var base_speed: float = 200.0
 var move_velocity: Vector2 = Vector2.ZERO # por padrão, vem sem movimento. Ai a classe especializada sobreescreve
 
@@ -21,6 +33,8 @@ var knockback_velocity: Vector2 = Vector2.ZERO
 @export var knockback_friction: float = 600.0 # atrito c/ o chao. pesado move -, leve move +
 @export_range (0.0, 1.0) var knockback_resistance: float = 0.0   # 0 = 0% = normal, 1 = 100% = imune (bosses).
 
+var _character_stun_timer: float = 0.0
+
 func _ready() -> void:
 	# os filhos vão ser obrigados a chamar o super() aqui
 	health.died.connect(_on_died)
@@ -29,9 +43,17 @@ func _ready() -> void:
 	if hurtbox:
 		hurtbox.damaged.connect(take_damage)
 		hurtbox.knockback_requested.connect(apply_knockback)
+		hurtbox.stun_requested.connect(stun)
 	pass
+	
+	_last_health = health.health
+	health.health_changed.connect(_on_health_changed)
+
+	if damage_flash_target:
+		_normal_sprite_color = damage_flash_target.modulate
 
 func _physics_process(delta: float) -> void:
+	_character_stun_timer = maxf(_character_stun_timer - delta, 0.0)
 	_update_movement(delta) # filhos usam isso pra definir move_velocity
 	_decay_knockback(delta)
 	velocity = move_velocity + knockback_velocity # combina direçãos do vet de movimento e knockback (podem se anular ou somar)
@@ -81,5 +103,47 @@ func _decay_knockback(delta: float) -> void:
 	# delta faz isso ser por frames.
 	knockback_velocity = knockback_velocity.move_toward(Vector2.ZERO, knockback_friction * delta)
 
+func stun(duration: float) -> void:
+	if duration <= 0.0:
+		return
+	_character_stun_timer = maxf(_character_stun_timer, duration)
+
+	# Só inicia o efeito visual quando entra em Stun
+	if not (is_stunned()):
+		_start_stun_visual()
+
+func is_stunned() -> bool:
+	return _character_stun_timer > 0.0
+
+# continuar implementando o fade do stun
+
 func _update_animation() -> void:
 	push_error("animation method must be overwritten on enemy")
+
+func _on_health_changed(current: int, _maximum: int) -> void:
+	# Só aplica o efeito quando a vida diminui
+	if current < _last_health:
+		_flash_damage()
+
+	_last_health = current
+
+
+func _flash_damage() -> void:
+	if not is_instance_valid(damage_flash_target):
+		return
+
+	# Cancela o tween anterior caso receba outro dano
+	if _damage_flash_tween and _damage_flash_tween.is_valid():
+		_damage_flash_tween.kill()
+
+	# Aplica o vermelho imediatamente
+	damage_flash_target.modulate = damage_flash_color
+
+	# Retorna gradualmente à cor original
+	_damage_flash_tween = create_tween()
+	_damage_flash_tween.tween_property(
+		damage_flash_target,
+		"modulate",
+		_normal_sprite_color,
+		damage_flash_duration
+	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
