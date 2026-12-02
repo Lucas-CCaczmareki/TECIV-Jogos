@@ -125,7 +125,10 @@ func _can_see(t: Node2D) -> bool:
 	var to := t.global_position - global_position
 	if to.length() > detection_range:
 		return false
-		
+
+	return _has_clear_line_of_sight(t)
+
+func _has_clear_line_of_sight(t: Node2D) -> bool:
 	vision_ray.target_position = vision_ray.to_local(t.global_position)
 	vision_ray.force_raycast_update() # atualiza o raio agora, não no próximo frame de física
 	return not vision_ray.is_colliding() # se colide c/ parede no caminho, retorna false

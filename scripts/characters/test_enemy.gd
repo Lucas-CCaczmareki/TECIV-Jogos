@@ -12,6 +12,12 @@ func _ready() -> void:
 
 func _update_movement(delta: float) -> void:
 	super(delta)
+	if state == State.CHASE and is_instance_valid(target) and not _has_clear_line_of_sight(target):
+		state = State.IDLE
+		move_velocity = Vector2.ZERO
+		_has_path_target = false
+		return
+
 	if not is_instance_valid(target):
 		return
 
