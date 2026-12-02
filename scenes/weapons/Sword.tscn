@@ -8,12 +8,14 @@
 script = ExtResource("1_feku7")
 slight_mov = 10.0
 max_combo = 3
+combo_window = 0.85
 attack_duration = 0.5
+stun_duration = 0.4
 atk_scene = ExtResource("2_x6a7j")
 tip = NodePath("Tip")
-atk_cooldown = 0.35
+atk_cooldown = 0.7
 damage = 1.0
-knockback_force = 150.0
+knockback_force = 250.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1908554355]
 position = Vector2(7, 0)

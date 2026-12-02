@@ -1,4 +1,3 @@
-
 extends MeleeWeapon
 
 @export var slight_mov: float # avanço leve por golpe, será aplicado pelo dono
@@ -40,6 +39,7 @@ func atk() -> void:
 	slash.set_knockback_force(knockback_force)
 	slash.set_target_mask(target_mask)
 	slash.set_aim_point(aim_point)
+	slash.set_stun_duration(stun_duration)
 
 	# A posição da tip já é rotacionada pelo weapon pivot
 	var spawn_position := tip.global_position

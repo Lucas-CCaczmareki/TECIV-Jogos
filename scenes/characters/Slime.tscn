@@ -166,12 +166,13 @@ size = Vector2(31.537783, 35.795303)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0a554"]
 size = Vector2(15, 12)
 
-[node name="Slime" type="CharacterBody2D" unique_id=922654796]
+[node name="Slime" type="CharacterBody2D" unique_id=922654796 node_paths=PackedStringArray("damage_flash_target")]
 z_index = -1
 scale = Vector2(1.45, 1.45)
 collision_layer = 32
 collision_mask = 11
 script = ExtResource("1_ug2gy")
+damage_flash_target = NodePath("AnimatedSprite2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1772174946]
 sprite_frames = SubResource("SpriteFrames_ucufk")
@@ -231,4 +232,5 @@ script = ExtResource("7_88ehi")
 metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
 
 [node name="EnemyHealthBar" parent="." unique_id=778909008 instance=ExtResource("8_al217")]
-position = Vector2(-24.827585, -4.137931)
+visible = false
+position = Vector2(-14.4827585, -3.4482758)

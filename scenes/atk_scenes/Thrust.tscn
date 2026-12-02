@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://chs2iopghxhg"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_0a554"]
+animations = [{
+"frames": [],
+"loop": 0,
+"name": &"thrust_1",
+"speed": 12.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ucufk"]
+
+[node name="Thrust" type="Node2D" unique_id=175544425]
+
+[node name="Area2D" type="Area2D" parent="." unique_id=1658789639]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Area2D" unique_id=315424255]
+sprite_frames = SubResource("SpriteFrames_0a554")
+animation = &"thrust_1"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1518413728]
+shape = SubResource("RectangleShape2D_ucufk")

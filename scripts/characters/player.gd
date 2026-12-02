@@ -11,15 +11,30 @@ extends Character
 @export var dodge_cost: float = 60.0
 @export var sprint_cost: float = 35.0
 
+# Janela de invencibilidade, em % do progresso da rolagem (0.0 = início, 1.0 = fim).
+# Com 8 frames, cada frame vale 0.125:
+#   4 frames do meio (2 a 5): 0.25 → 0.75
+#   5 frames do meio:         0.1875 → 0.8125
+@export_range(0.0, 1.0) var iframe_start: float
+@export_range(0.0, 1.0) var iframe_end: float
+
 # se true, a rolagem é imune a empurrão (zera o knockback ao começar e ignora novos durante a rolagem)
 @export var dodge_ignores_knockback: bool = true
 
+# layers que o player atravessa durante a rolagem (layer dos corpos dos inimigos)
+@export_flags_2d_physics var dodge_phase_mask: int = 0
+# layer(s) em que o player está: removida durante a rolagem pra os inimigos não o empurrarem
+@export_flags_2d_physics var dodge_phase_self_layer: int = 0
 # ==============================================================================
 # ESTADO
 # ==============================================================================
 # estados. ("Travado" continua sendo a flag can_move)
 enum State { MOVE, SPRINT, DODGE, DEAD }
 var state: State = State.MOVE # variavel
+var is_invincible: bool = false # usado pro dodge
+var _phasing: bool = false
+var _saved_mask: int = 0
+var _saved_layer: int = 0
 
 # somente leitura: derivados do estado, então não existe a chance de ficarem dessincronizados
 var is_dodging: bool:
@@ -74,10 +89,35 @@ func _process(delta: float) -> void:
 	_handle_weapon_input()
 	_update_reloadBar(delta)
 
+
+# ==============================================================================
+# Dano
+# ==============================================================================
+# sobrescreve o do Character: sem dano durante as i-frames
+func take_damage(amount: int) -> void:
+	if is_invincible:
+		return
+	super(amount)
+	
+func _set_invincible(value: bool) -> void:
+	if is_invincible == value: # evita um set_deferred por frame
+		return
+	is_invincible = value
+	
+	if hurtbox:
+		hurtbox.set_detectable(not value)
+
 # ==============================================================================
 # MOVIMENTO
 # ==============================================================================
 func _update_movement(delta: float) -> void:
+	if is_stunned(): # respeita o invencibility frame pq nunca é setado se ta invencível
+		if is_dodging:
+			_end_dodge()
+		move_velocity = Vector2.ZERO
+		sprite.pause()
+		return
+		
 	if is_dead or not can_move:
 		move_velocity = Vector2.ZERO
 		sprite.pause()
@@ -123,6 +163,7 @@ func _process_dodge(delta: float) -> void:
 	if is_dodging:
 		# fica imune ao hazard durante um momento do roll. Vai precisar de ajuste
 		var progress := 1.0 - (dodge_timer / dodge_duration)   # 0.0 no início, 1.0 no fim
+		_set_invincible(progress >= iframe_start and progress < iframe_end)
 		airborne = progress > 0 and progress < 1           # quadros centrais
 
 		dodge_timer -= delta
@@ -144,18 +185,42 @@ func _start_dodge() -> void:
 	dodge_started.emit()
 	can_dodge = false
 	weapon_manager.set_weapon_visibility(false)
-	
+	_set_dodge_phasing(true)	
+		
 	if dodge_ignores_knockback:
 		knockback_velocity = Vector2.ZERO
 	
 	state = State.DODGE
 	sprite.facing = _get_dodge_animation_direction(input_vector)
+	
+	# estica/encolhe a animação pra caber exatamente no dodge_duration
+	var anim := "dodge_" + sprite.facing
+	if sprite.sprite_frames.has_animation(anim):
+		var anim_length := sprite.sprite_frames.get_frame_count(anim) / sprite.sprite_frames.get_animation_speed(anim)
+		sprite.speed_scale = anim_length / dodge_duration
 
 func _end_dodge() -> void:
 	state = State.MOVE
 	airborne = false
 	dodge_ended.emit()
 	weapon_manager.set_weapon_visibility(true)
+	_set_invincible(false)
+	sprite.speed_scale = 1.0
+	_set_dodge_phasing(false)
+
+func _set_dodge_phasing(value: bool) -> void:
+	if _phasing == value:
+		return
+	_phasing = value
+
+	if value:
+		_saved_mask = collision_mask
+		_saved_layer = collision_layer
+		collision_mask &= ~dodge_phase_mask
+		collision_layer &= ~dodge_phase_self_layer
+	else:
+		collision_mask = _saved_mask # restaura exatamente o que era antes
+		collision_layer = _saved_layer
 
 func _get_dodge_animation_direction(dir: Vector2) -> String:
 	# avalia primeiro a direção X, então rolagens na diagonal usam essa animação
@@ -172,7 +237,7 @@ func _get_dodge_animation_direction(dir: Vector2) -> String:
 func _handle_weapon_input() -> void:
 	# o próprio dono da arma gerencia os blocks do atk com as suas ações
 	# ao invés de fazer a arma bloquear via signal igual tava antes.
-	if is_dead or is_dodging or not can_move: # not can move garante q o player n atira enquanto o menu lobo estiver aberto
+	if is_dead or is_dodging or not can_move or is_stunned(): # not can move garante q o player n atira enquanto o menu lobo estiver aberto
 		return
 	var weapon := weapon_manager.get_weapon()
 	if weapon == null:
@@ -215,7 +280,6 @@ func _hide_reload_bar() -> void:
 # ==============================================================================
 # ANIMAÇÃO
 # ==============================================================================
-
 func _update_animation() -> void:
 	if is_dodging:
 		sprite.play_action("dodge")

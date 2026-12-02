@@ -16,24 +16,14 @@ size = Vector2(24, 23)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0a554"]
 size = Vector2(22, 6)
 
-[node name="Test" type="CharacterBody2D" unique_id=1338832582]
+[node name="Test" type="CharacterBody2D" unique_id=1338832582 node_paths=PackedStringArray("damage_flash_target")]
 collision_layer = 32
 script = ExtResource("1_7dbdc")
+damage_flash_target = NodePath("Sprite2D")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=35559114]
 scale = Vector2(0.2, 0.2)
 texture = ExtResource("3_vvo2o")
-
-[node name="EnemyHealthBar" parent="." unique_id=778909008 instance=ExtResource("3_jpq3f")]
-position = Vector2(-15, -15)
-
-[node name="HealthComponent" type="Node" parent="." unique_id=42465334]
-script = ExtResource("1_rpdsu")
-metadata/_custom_type_script = "uid://80wd66fc28hx"
-
-[node name="StaminaComponent" type="Node" parent="." unique_id=727958547]
-script = ExtResource("2_x8a0t")
-metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=1809067269]
 collision_layer = 2048
@@ -58,6 +48,18 @@ weapon_pivot = NodePath("../WeaponPivot")
 metadata/_custom_type_script = "uid://dwmrypmaab585"
 
 [node name="WeaponPivot" type="Node2D" parent="." unique_id=454487179]
-position = Vector2(9, 3)
+position = Vector2(0, 3)
 script = ExtResource("12_t5t3x")
 metadata/_custom_type_script = "uid://dynkag48jyh7j"
+
+[node name="HealthComponent" type="Node" parent="." unique_id=42465334]
+script = ExtResource("1_rpdsu")
+metadata/_custom_type_script = "uid://80wd66fc28hx"
+
+[node name="StaminaComponent" type="Node" parent="." unique_id=727958547]
+script = ExtResource("2_x8a0t")
+metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
+
+[node name="EnemyHealthBar" parent="." unique_id=778909008 instance=ExtResource("3_jpq3f")]
+visible = false
+position = Vector2(-15, -15)
