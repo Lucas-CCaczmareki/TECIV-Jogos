@@ -4,12 +4,19 @@ extends Character
 # AJUSTES (editáveis no Inspector)
 # ==============================================================================
 @export var follow_distance: float = 120.0
-@export_range(0.5, 3.0, 0.1) var teleport_distance_screens: float = 1.0
+@export_range(0.5, 3.0, 0.1) var teleport_distance_screens: float = 0.5
+
+const COMMAND_STAY_DURATION: float = 2.0
+const COMMAND_ARRIVAL_DISTANCE: float = 8.0
 
 # estados do TDD (08). Por enquanto só FOLLOW, HOLD e DEAD têm comportamento:
 # ATTACK entra no L8 (golpe com Hitbox) e COMMANDED no L9 (menu do lobo).
 enum State { FOLLOW, COMMANDED, ATTACK, HOLD, DEAD }
 @export var state: State = State.FOLLOW # permite deixar o companion parado (HOLD) pelo Inspector pra testar
+var waiting_for_command_target := false
+var temporary_command_active := false
+var command_target := Vector2.ZERO
+var command_stay_timer := 0.0
 
 @export var weapon_pivot: WeaponPivot
 @export var weapon_scene: PackedScene
@@ -38,6 +45,26 @@ func _ready() -> void:
 	#weapon_pivot.set_aim(get_global_mouse_position())
 	pass
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("wolf_menu") and not event.is_echo():
+		if state == State.DEAD:
+			return
+		# Temporário: o TDD especifica que Q abre o menu de comandos; este clique-direcionado
+		# é apenas um comportamento básico e não representa o comportamento correto/final.
+		waiting_for_command_target = true
+		temporary_command_active = false
+		get_viewport().set_input_as_handled()
+		return
+
+	if waiting_for_command_target and event is InputEventMouseButton:
+		var mouse_event := event as InputEventMouseButton
+		if mouse_event.button_index == MOUSE_BUTTON_LEFT and mouse_event.pressed:
+			waiting_for_command_target = false
+			temporary_command_active = true
+			command_target = get_global_mouse_position()
+			command_stay_timer = COMMAND_STAY_DURATION
+			get_viewport().set_input_as_handled()
+
 # ==============================================================================
 # MOVIMENTO
 # ==============================================================================
@@ -48,18 +75,31 @@ func _update_movement(_delta: float) -> void:
 		move_velocity = Vector2.ZERO
 		sprite.pause()
 		return
-	
-	match state:
-		State.FOLLOW:
-			_follow_player()
-		_: # outros estados
-			# HOLD, ATTACK, COMMANDED e DEAD: parado por enquanto
-			move_velocity = Vector2.ZERO
+
+	if temporary_command_active:
+		_move_to_command_target(_delta)
+	else:
+		match state:
+			State.FOLLOW:
+				_follow_player()
+			_: # outros estados
+				# HOLD, ATTACK, COMMANDED e DEAD: parado por enquanto
+				move_velocity = Vector2.ZERO
 	
 	# morto não atualiza animação (o sprite fica parado, ver _on_died)
 	if state != State.DEAD:
 		sprite.update_facing(move_velocity)
 		sprite.play_move(move_velocity != Vector2.ZERO)
+
+func _move_to_command_target(delta: float) -> void:
+	if global_position.distance_to(command_target) > COMMAND_ARRIVAL_DISTANCE:
+		move_velocity = global_position.direction_to(command_target) * get_speed()
+		return
+
+	move_velocity = Vector2.ZERO
+	command_stay_timer -= delta
+	if command_stay_timer <= 0.0:
+		temporary_command_active = false
 
 func _follow_player() -> void:
 	if player == null:
@@ -106,5 +146,7 @@ func _on_room_started(_room_id: StringName) -> void:
 # ==============================================================================
 func _on_died() -> void:
 	state = State.DEAD
+	waiting_for_command_target = false
+	temporary_command_active = false
 	move_velocity = Vector2.ZERO
 	sprite.pause()
