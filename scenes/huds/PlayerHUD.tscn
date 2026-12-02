@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://bf5fyup8ubnlk"]
+
+[ext_resource type="Script" uid="uid://cn0j60efmqxoo" path="res://scripts/huds/player_hud.gd" id="1_pesgr"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dyvbx"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pesgr"]
+bg_color = Color(0.70624614, 0.1256457, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ovh3i"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c8nss"]
+bg_color = Color(0.15022266, 0.52814746, 0, 1)
+
+[node name="PlayerHUD" type="CanvasLayer" unique_id=1823237218]
+script = ExtResource("1_pesgr")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1347764701]
+custom_minimum_size = Vector2(260, 70)
+offset_right = 40.0
+offset_bottom = 54.0
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1731669982]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="HealthBar" type="ProgressBar" parent="MarginContainer/VBoxContainer" unique_id=579883963]
+custom_minimum_size = Vector2(220, 18)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_dyvbx")
+theme_override_styles/fill = SubResource("StyleBoxFlat_pesgr")
+step = 1.0
+value = 100.0
+
+[node name="HealthLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1201872755]
+layout_mode = 2
+
+[node name="StaminaBar" type="ProgressBar" parent="MarginContainer/VBoxContainer" unique_id=297911]
+custom_minimum_size = Vector2(220, 18)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_ovh3i")
+theme_override_styles/fill = SubResource("StyleBoxFlat_c8nss")
+value = 100.0
+
+[node name="StaminaLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=607248746]
+layout_mode = 2

@@ -19,7 +19,7 @@ attack_animation_prefix = "impact_"
 atk_scene = ExtResource("2_chkpx")
 tip = NodePath("Tip")
 atk_cooldown = 1.0
-damage = 1.0
+damage = 25.0
 knockback_force = 150.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=101175230]

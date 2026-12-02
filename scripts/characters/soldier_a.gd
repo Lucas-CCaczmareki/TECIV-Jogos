@@ -2,7 +2,6 @@ extends Enemy
 class_name SoldierA
 
 @export_group("Combate")
-
 @onready var weapon_manager: WeaponManager = $WeaponManager
 @onready var sprite: DirectionalSprite = $AnimatedSprite2D
 

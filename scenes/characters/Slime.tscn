@@ -201,6 +201,7 @@ collision_layer = 128
 collision_mask = 1536
 monitorable = false
 script = ExtResource("5_i8ngh")
+damage = 12.0
 knockback = 600.0
 metadata/_custom_type_script = "uid://cgnm36qyuwdbe"
 
@@ -224,7 +225,7 @@ shape = SubResource("RectangleShape2D_0a554")
 
 [node name="HealthComponent" type="Node" parent="." unique_id=1831672107]
 script = ExtResource("6_pl06t")
-max_health = 35
+max_health = 55
 metadata/_custom_type_script = "uid://80wd66fc28hx"
 
 [node name="StaminaComponent" type="Node" parent="." unique_id=1768186290]
@@ -232,5 +233,4 @@ script = ExtResource("7_88ehi")
 metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
 
 [node name="EnemyHealthBar" parent="." unique_id=778909008 instance=ExtResource("8_al217")]
-visible = false
 position = Vector2(-14.4827585, -3.4482758)
