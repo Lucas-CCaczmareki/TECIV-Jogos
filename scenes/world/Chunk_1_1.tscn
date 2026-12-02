@@ -4575,6 +4575,7 @@ position = Vector2(-81.40001, 85.19999)
 [node name="SpikeBarrier" parent="Puzzle_2/Espinhos" unique_id=2134173350 node_paths=PackedStringArray("pressure_plate") instance=ExtResource("14_spike")]
 position = Vector2(134.79999, 50.39998)
 pressure_plate = NodePath("../../PressurePlate")
+disable_collision_for_test = false
 
 [node name="CompanionSpawnPoint" type="Marker2D" parent="Puzzle_2" unique_id=638802815]
 position = Vector2(-73.00011, -19.000042)
@@ -4727,7 +4728,7 @@ scale = Vector2(0.99999994, 0.99999994)
 position = Vector2(535.6, 528)
 
 [node name="PlayerSpawnPoint" type="Marker2D" parent="." unique_id=144060010]
-position = Vector2(-468.59998, 124)
+position = Vector2(-470, 107.39996)
 
 [node name="RevolverPickup" parent="." unique_id=2143415303 instance=ExtResource("16_pickup")]
 position = Vector2(-270.19998, 108.8)
