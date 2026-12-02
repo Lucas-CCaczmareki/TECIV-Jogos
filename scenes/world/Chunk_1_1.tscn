@@ -22,7 +22,9 @@
 [ext_resource type="PackedScene" uid="uid://eoaepsylx87k" path="res://scenes/puzzles/SpikeBarrier.tscn" id="14_spike"]
 [ext_resource type="PackedScene" uid="uid://beeoyhqq0de8s" path="res://scenes/characters/Companion.tscn" id="15_companion"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/WeaponPickup.tscn" id="16_pickup"]
-[ext_resource type="PackedScene" uid="uid://bgrmt1mho4hrj" path="res://scenes/characters/SoldierA.tscn" id="23_b4fnh"]
+[ext_resource type="PackedScene" uid="uid://dutvmva6w5ctg" path="res://scenes/characters/SoldierA_Hammer.tscn" id="23_oq1sa"]
+[ext_resource type="PackedScene" uid="uid://bkyw5k5ef71fd" path="res://scenes/characters/SoldierA_Spear.tscn" id="24_083sh"]
+[ext_resource type="PackedScene" uid="uid://balpjudmjcb5b" path="res://scenes/characters/SoldierA_Sword.tscn" id="25_n765f"]
 
 [sub_resource type="Curve2D" id="Curve2D_o1xfg"]
 _data = {
@@ -4937,10 +4939,19 @@ position = Vector2(-465, 102.599945)
 [node name="RevolverPickup" parent="." unique_id=2143415303 instance=ExtResource("16_pickup")]
 position = Vector2(-270.19998, 108.8)
 
-[node name="SoldierA" parent="." unique_id=1776296723 instance=ExtResource("23_b4fnh")]
-position = Vector2(395.99997, -21.199999)
+[node name="SoldierA3" parent="." unique_id=1776296723 instance=ExtResource("23_oq1sa")]
+position = Vector2(543.99994, -55.999996)
 
-[node name="SoldierA2" parent="." unique_id=1649920626 instance=ExtResource("23_b4fnh")]
-position = Vector2(247.2, -23.599998)
+[node name="SoldierA4" parent="." unique_id=2124062080 instance=ExtResource("24_083sh")]
+position = Vector2(626.8, -51.6)
+
+[node name="SoldierA" parent="." unique_id=865425551 instance=ExtResource("25_n765f")]
+position = Vector2(243.39998, -52.199997)
+
+[node name="SoldierA2" parent="." unique_id=253319398 instance=ExtResource("24_083sh")]
+position = Vector2(312.4, -20.8)
+
+[node name="SoldierA5" parent="." unique_id=2081672047 instance=ExtResource("25_n765f")]
+position = Vector2(226.19998, 97.2)
 
 [connection signal="player_fell" from="Puzzle_1/SewerHazard" to="Puzzle_1/Node" method="_on_player_fell"]

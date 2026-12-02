@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5jn2p318y3yd"
-path="res://.godot/imported/sword_slash2.png-056883f8cc74c8a97f710b1a0d1ddf4e.ctex"
+uid="uid://cxadmbib25u3v"
+path="res://.godot/imported/thrust_spritesheet.png-7f21e649ba12c8c55c5165db6644a365.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/slashes/sword_slash2.png"
-dest_files=["res://.godot/imported/sword_slash2.png-056883f8cc74c8a97f710b1a0d1ddf4e.ctex"]
+source_file="res://assets/sprites/melee_atks/thrust_spritesheet.png"
+dest_files=["res://.godot/imported/thrust_spritesheet.png-7f21e649ba12c8c55c5165db6644a365.ctex"]
 
 [params]
 

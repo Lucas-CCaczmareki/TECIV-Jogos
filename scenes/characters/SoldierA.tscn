@@ -7,7 +7,6 @@
 [ext_resource type="Script" uid="uid://kksdgc3nmou4" path="res://scripts/characters/directional_sprite.gd" id="3_vpiqf"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/stamina_component.gd" id="4_vpiqf"]
 [ext_resource type="Script" uid="uid://dwmrypmaab585" path="res://scripts/weapons/weapon_manager.gd" id="6_pj265"]
-[ext_resource type="PackedScene" uid="uid://bqxwexlyqqwgx" path="res://scenes/weapons/Sword.tscn" id="7_7kq13"]
 [ext_resource type="Script" uid="uid://dynkag48jyh7j" path="res://scripts/weapons/weapon_pivot.gd" id="8_hmwye"]
 [ext_resource type="PackedScene" uid="uid://d14tj3qvyyko8" path="res://scenes/huds/EnemyHealthBar.tscn" id="9_xyilc"]
 
@@ -344,7 +343,6 @@ size = Vector2(15, 25)
 collision_layer = 32
 collision_mask = 11
 script = ExtResource("1_xyilc")
-attack_range = 220.0
 lunge_distance = 12.0
 damage_flash_target = NodePath("AnimatedSprite2D")
 
@@ -373,7 +371,6 @@ debug_color = Color(0.96386415, 0.16382211, 0.26132813, 0.41960785)
 [node name="WeaponManager" type="Node2D" parent="." unique_id=2059313784 node_paths=PackedStringArray("weapon_pivot")]
 script = ExtResource("6_pj265")
 target_mask = 1536
-weapon_scenes = Array[PackedScene]([ExtResource("7_7kq13")])
 weapon_pivot = NodePath("../WeaponPivot")
 max_slots = 1
 metadata/_custom_type_script = "uid://dwmrypmaab585"

@@ -9,8 +9,8 @@ class_name Character
 @export var damage_flash_target: CanvasItem
 @export var damage_flash_duration: float = 0.4
 @export var damage_flash_color: Color = Color(1.0, 0.15, 0.15)
-@export var stun_flash_color: Color = Color(1.0, 1.0, 0.2)
 @export var stun_fade_duration: float = 0.2
+var _stun_visual_tween: Tween
 
 
 var _last_health: int = 0
@@ -53,7 +53,12 @@ func _ready() -> void:
 		_normal_sprite_color = damage_flash_target.modulate
 
 func _physics_process(delta: float) -> void:
+	var was_stunned := is_stunned() # guarda o estado antes de atualizar o timer
 	_character_stun_timer = maxf(_character_stun_timer - delta, 0.0)
+	if was_stunned and not is_stunned():
+		_end_stun_visual()
+	
+	
 	_update_movement(delta) # filhos usam isso pra definir move_velocity
 	_decay_knockback(delta)
 	velocity = move_velocity + knockback_velocity # combina direçãos do vet de movimento e knockback (podem se anular ou somar)
@@ -133,7 +138,37 @@ func _start_stun_visual() -> void:
 func is_stunned() -> bool:
 	return _character_stun_timer > 0.0
 
-# continuar implementando o fade do stun
+func _start_stun_visual() -> void:
+	if not is_instance_valid(damage_flash_target):
+		return
+
+	# Cancela qualquer fade anterior
+	if _stun_visual_tween and _stun_visual_tween.is_valid():
+		_stun_visual_tween.kill()
+
+	damage_flash_target.set_instance_shader_parameter("stun_strength", 0.6)
+
+
+func _end_stun_visual() -> void:
+	if not is_instance_valid(damage_flash_target):
+		return
+
+	if _stun_visual_tween and _stun_visual_tween.is_valid():
+		_stun_visual_tween.kill()
+
+	# Retorna suavemente à cor original
+	_stun_visual_tween = create_tween()
+	_stun_visual_tween.tween_method(
+		_set_stun_strength,
+		0.6,
+		0.0,
+		stun_fade_duration
+	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _set_stun_strength(value: float) -> void:
+	if is_instance_valid(damage_flash_target):
+		damage_flash_target.set_instance_shader_parameter("stun_strength", value)
 
 func _update_animation() -> void:
 	push_error("animation method must be overwritten on enemy")

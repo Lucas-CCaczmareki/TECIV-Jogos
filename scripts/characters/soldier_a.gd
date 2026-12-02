@@ -2,7 +2,6 @@ extends Enemy
 class_name SoldierA
 
 @export_group("Combate")
-@export var attack_range: float # distância máxima para iniciar um ataque
 
 @onready var weapon_manager: WeaponManager = $WeaponManager
 @onready var sprite: DirectionalSprite = $AnimatedSprite2D
@@ -60,7 +59,7 @@ func _has_target_in_attack_range() -> bool:
 		return false
 
 	# Confere a distância até o alvo
-	if global_position.distance_squared_to(target.global_position) > attack_range * attack_range:
+	if not _melee_weapon.is_target_in_range(target):
 		return false
 
 	# Evita atacar um alvo que está atrás de uma parede
