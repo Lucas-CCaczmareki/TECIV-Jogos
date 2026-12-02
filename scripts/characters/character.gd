@@ -106,11 +106,29 @@ func _decay_knockback(delta: float) -> void:
 func stun(duration: float) -> void:
 	if duration <= 0.0:
 		return
+
+	var was_stunned := is_stunned()
 	_character_stun_timer = maxf(_character_stun_timer, duration)
 
 	# Só inicia o efeito visual quando entra em Stun
-	if not (is_stunned()):
+	if not was_stunned:
 		_start_stun_visual()
+
+func _start_stun_visual() -> void:
+	if not is_instance_valid(damage_flash_target):
+		return
+
+	if _damage_flash_tween and _damage_flash_tween.is_valid():
+		_damage_flash_tween.kill()
+
+	damage_flash_target.modulate = stun_flash_color
+	_damage_flash_tween = create_tween()
+	_damage_flash_tween.tween_property(
+		damage_flash_target,
+		"modulate",
+		_normal_sprite_color,
+		stun_fade_duration
+	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func is_stunned() -> bool:
 	return _character_stun_timer > 0.0
