@@ -86,3 +86,17 @@ func set_knockback_force(force: float) -> void:
 	
 func set_aim_point(point: Vector2) -> void:
 	aim_point = point	
+
+func set_hitbox_size_multiplier(mult: float) -> void:
+	var hit_shape := get_node_or_null("Area2D/CollisionShape2D") as CollisionShape2D
+
+	if hit_shape == null or hit_shape.shape == null:
+		return
+
+	if hit_shape.shape is RectangleShape2D:
+		# Duplica o Resource para não alterar outras instâncias
+		var shape := hit_shape.shape.duplicate() as RectangleShape2D
+
+		# Aumenta ou diminui a área de colisão
+		shape.size *= maxf(mult, 0.01)
+		hit_shape.shape = shape

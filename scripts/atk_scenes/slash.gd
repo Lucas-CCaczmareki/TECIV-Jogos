@@ -1,4 +1,3 @@
-
 extends AtkScene
 class_name Slash
 

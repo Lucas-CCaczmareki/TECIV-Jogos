@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://crj75biu35vuf"
-path="res://.godot/imported/sword_slash_combo3.png-c49234b97681a4be92eb0b82e4b84514.ctex"
+uid="uid://cn54hyjakw12m"
+path="res://.godot/imported/impact_spritesheet.png-6457f365dd41262680f56c5688ed4f45.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/slashes/sword_slash_combo3.png"
-dest_files=["res://.godot/imported/sword_slash_combo3.png-c49234b97681a4be92eb0b82e4b84514.ctex"]
+source_file="res://assets/sprites/melee_atks/impact_spritesheet.png"
+dest_files=["res://.godot/imported/impact_spritesheet.png-6457f365dd41262680f56c5688ed4f45.ctex"]
 
 [params]
 

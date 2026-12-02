@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://e1v5jgrgkbta"
-path="res://.godot/imported/sword_slash.png-699a18602e75d114d916b5dad9e529bc.ctex"
+path="res://.godot/imported/sword_slash.png-6a5d71d8376a61e6791e798c98c51220.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/slashes/sword_slash.png"
-dest_files=["res://.godot/imported/sword_slash.png-699a18602e75d114d916b5dad9e529bc.ctex"]
+source_file="res://assets/sprites/melee_atks/sword_slash.png"
+dest_files=["res://.godot/imported/sword_slash.png-6a5d71d8376a61e6791e798c98c51220.ctex"]
 
 [params]
 
