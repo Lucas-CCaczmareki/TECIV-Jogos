@@ -3,7 +3,7 @@ class_name SewerHazard
 
 # Canal de esgoto (puzzle 1). Área de morte instantânea, com duas exceções (TDD 11):
 #   1. jogador no ar durante a esquiva  (player.airborne)
-#   2. jogador sobre uma plataforma móvel (grupo "sewer_platforms")
+#   2. jogador sobre uma plataforma móvel ou beirada fixa (grupo "sewer_platforms")
 # Morrer aqui NÃO é game over: o jogador volta ao `respawn_point`, o começo do desafio.
 #
 # A checagem é por frame (não por body_entered) porque o jogador pode entrar no
@@ -26,14 +26,33 @@ func _physics_process(_delta: float) -> void:
 	if not hazard_enabled or respawn_point == null:
 		return
 	for body in get_overlapping_bodies():
-		if body.is_in_group("player") and not _is_safe(body):
+		if body.is_in_group("player") and _area_has_point(self, _feet_position(body)) and not _is_safe(body):
 			_send_back(body)
 
+# Tudo é decidido pelo centro dos pés: encostar só a borda da colisão não conta.
+func _feet_position(body: Node2D) -> Vector2:
+	var feet := body.get_node_or_null("FeetShape") as Node2D
+	return feet.global_position if feet else body.global_position
+
+func _area_has_point(area: Node, point: Vector2) -> bool:
+	for child in area.get_children():
+		var shape_node := child as CollisionShape2D
+		if shape_node and not shape_node.disabled and shape_node.shape is RectangleShape2D:
+			if shape_node.shape.get_rect().has_point(shape_node.to_local(point)):
+				return true
+	return false
+
+# O grupo "sewer_platforms" aceita dois tipos de nó:
+#   - com carries(body), como a MovingPlatform
+#   - Area2D sem script com shapes retangulares (beiradas fixas)
 func _is_safe(body: Node2D) -> bool:
 	if body.get("airborne") == true:
 		return true
 	for platform in get_tree().get_nodes_in_group("sewer_platforms"):
-		if platform.carries(body):
+		if platform.has_method("carries"):
+			if platform.carries(body):
+				return true
+		elif _area_has_point(platform, _feet_position(body)):
 			return true
 	return false
 
