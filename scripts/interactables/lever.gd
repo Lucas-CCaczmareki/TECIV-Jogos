@@ -19,7 +19,7 @@ var _player: Node2D
 var _input_down := false
 
 @onready var _animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
-@onready var _prompt: Label = $InteractionPrompt
+@onready var _prompt: InteractionPrompt = $InteractionPrompt
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -90,4 +90,4 @@ func _set_initial_visual() -> void:
 	)
 
 func _update_prompt() -> void:
-	_prompt.visible = _player != null and trigger == Trigger.INTERACT
+	_prompt.set_shown(_player != null and trigger == Trigger.INTERACT)

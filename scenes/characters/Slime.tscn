@@ -10,6 +10,9 @@
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/stamina_component.gd" id="7_88ehi"]
 [ext_resource type="PackedScene" uid="uid://d14tj3qvyyko8" path="res://scenes/huds/EnemyHealthBar.tscn" id="8_al217"]
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
+radius = 4.5
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_pl06t"]
 atlas = ExtResource("1_qb22b")
 region = Rect2(0, 0, 48, 32)
@@ -154,9 +157,6 @@ animations = [{
 "speed": 5.0
 }]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_x5nvu"]
-size = Vector2(15, 4)
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lw7xb"]
 size = Vector2(27, 26)
 
@@ -182,7 +182,7 @@ frame_progress = 1.0
 
 [node name="FeetShape" type="CollisionShape2D" parent="." unique_id=120788809]
 position = Vector2(-0.68965507, 7.5862064)
-shape = SubResource("RectangleShape2D_x5nvu")
+shape = SubResource("CircleShape2D_feet")
 debug_color = Color(0.56768215, 0.5475027, 0.3000727, 0.41960785)
 
 [node name="AttackRange" type="Area2D" parent="." unique_id=1912799334]

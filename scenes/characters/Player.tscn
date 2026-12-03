@@ -18,6 +18,9 @@
 [ext_resource type="Script" uid="uid://cntwy5yvxihmq" path="res://scripts/camera_2d.gd" id="13_m0xnk"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/stamina_component.gd" id="14_bb7xv"]
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
+radius = 20.0
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lm3tt"]
 shader = ExtResource("2_q4687")
 
@@ -591,9 +594,6 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ucufk"]
 size = Vector2(55, 101)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_0a554"]
-size = Vector2(49.166664, 20)
-
 [node name="Player" type="CharacterBody2D" unique_id=1201743444 node_paths=PackedStringArray("damage_flash_target")]
 y_sort_enabled = true
 scale = Vector2(1.2, 1.2)
@@ -629,7 +629,7 @@ shape = SubResource("RectangleShape2D_ucufk")
 
 [node name="FeetShape" type="CollisionShape2D" parent="." unique_id=436966362]
 position = Vector2(-0.41666746, 3.3333333)
-shape = SubResource("RectangleShape2D_0a554")
+shape = SubResource("CircleShape2D_feet")
 
 [node name="WeaponManager" type="Node2D" parent="." unique_id=928151443 node_paths=PackedStringArray("weapon_pivot")]
 position = Vector2(2.3333359, -48.499996)

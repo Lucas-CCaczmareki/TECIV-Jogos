@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://b1wjf8s2cb5xr"]
 
+[ext_resource type="PackedScene" path="res://scenes/huds/InteractionPrompt.tscn" id="prompt_scene"]
 [ext_resource type="Script" uid="uid://bttgdhgi360cg" path="res://scripts/interactables/lever.gd" id="1_lever"]
 [ext_resource type="Texture2D" uid="uid://2nsgr54p5kqr" path="res://assets/sprites/tiles/doors_lever_chest_animation.png" id="2_t5pod"]
 
@@ -101,16 +102,6 @@ sprite_frames = SubResource("SpriteFrames_8lefu")
 position = Vector2(-1, 8)
 shape = SubResource("RectangleShape2D_interaction")
 
-[node name="InteractionPrompt" type="Label" parent="." unique_id=905308288]
-visible = false
-offset_left = -32.0
-offset_top = -30.0
-offset_right = 32.0
-offset_bottom = -14.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 12
-text = "Pressione F"
-horizontal_alignment = 1
+[node name="InteractionPrompt" parent="." instance=ExtResource("prompt_scene")]
+position = Vector2(0, -16)
+text = "Usar"

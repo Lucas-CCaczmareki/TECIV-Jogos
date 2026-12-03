@@ -15,3 +15,7 @@ signal room_started(room_id: StringName)
 
 @warning_ignore("unused_signal")
 signal room_cleared(room_id: StringName)
+
+# a partida falhou (player morreu, ou o lobo com vidas conectadas). reason: &"player" / &"companion"
+@warning_ignore("unused_signal")
+signal run_failed(reason: StringName)

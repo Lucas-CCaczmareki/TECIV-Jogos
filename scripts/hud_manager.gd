@@ -1,7 +1,14 @@
 extends CanvasLayer
 
+# Contém todas as telas sobrepostas do jogo (TDD 02/12): HUD, pause, controles,
+# inventário e game over. Também decide quando o jogo pausa por causa delas.
+
 @export var ammo_hud_scene: PackedScene
 @export var character_hud_scene: PackedScene
+@export var pause_screen_scene: PackedScene
+@export var controls_screen_scene: PackedScene
+@export var inventory_screen_scene: PackedScene
+@export var game_over_screen_scene: PackedScene
 @export var player_portrait: Texture2D
 @export var companion_portrait: Texture2D
 ## Mostra os valores nas barras (debug). Em jogo, F3 alterna.
@@ -9,26 +16,61 @@ extends CanvasLayer
 
 @export var crosshair_texture: Texture2D
 
-var ammo_hud: Control
+var ammo_hud: AmmoHUD
 var player_hud: CharacterHUD
 var companion_hud: CharacterHUD
+var pause_screen: PauseScreen
+var controls_screen: ControlsScreen
+var inventory_screen: InventoryScreen
+var game_over_screen: GameOverScreen
+var _game_hud: Control # tudo que some quando o inventário abre
 var _weapon: Weapon
+var _weapon_manager: WeaponManager
+var _game_over := false
 
 func _ready() -> void:
-	if crosshair_texture:
-		# o ponto de clique é o centro da mira
-		Input.set_custom_mouse_cursor(crosshair_texture, Input.CURSOR_ARROW, crosshair_texture.get_size() / 2.0)
+	# as telas precisam funcionar com o jogo pausado; a HUD de jogo não (ex: cooldown do retrato)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_game_hud = Control.new()
+	_game_hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_game_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_game_hud.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(_game_hud)
+
 	ammo_hud = ammo_hud_scene.instantiate()
-	add_child(ammo_hud)
+	_game_hud.add_child(ammo_hud)
 
 	var row := HBoxContainer.new()
 	row.position = Vector2(20, 12)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 36)
-	add_child(row)
+	_game_hud.add_child(row)
 	player_hud = _create_character_hud(row, player_portrait)
 	companion_hud = _create_character_hud(row, companion_portrait, Color(0.2, 0.62, 0.86), Color(0.5, 0.93, 1.0))
 	companion_hud.hide() # só aparece quando o lobo entra no jogo
+
+	pause_screen = pause_screen_scene.instantiate()
+	add_child(pause_screen)
+	pause_screen.resume_pressed.connect(_resume)
+	pause_screen.controls_pressed.connect(_open_controls)
+	pause_screen.restart_pressed.connect(Game.restart.bind(true))
+	pause_screen.quit_pressed.connect(Game.go_to_menu)
+
+	inventory_screen = inventory_screen_scene.instantiate()
+	add_child(inventory_screen)
+
+	game_over_screen = game_over_screen_scene.instantiate()
+	add_child(game_over_screen)
+	game_over_screen.continue_pressed.connect(Game.respawn)
+	game_over_screen.menu_pressed.connect(Game.go_to_menu)
+
+	# por último: fica por cima e recebe o ESC antes do pause
+	controls_screen = controls_screen_scene.instantiate()
+	add_child(controls_screen)
+	controls_screen.closed.connect(pause_screen.focus_default)
+
+	Events.run_failed.connect(_on_run_failed)
+	_set_crosshair(true)
 
 func _create_character_hud(parent: Node, portrait: Texture2D, stamina_color := Color(0.25, 0.47, 0.22), accent := Color(0.95, 0.82, 0.45)) -> CharacterHUD:
 	var hud := character_hud_scene.instantiate() as CharacterHUD
@@ -43,13 +85,36 @@ func _create_character_hud(parent: Node, portrait: Texture2D, stamina_color := C
 func _exit_tree() -> void:
 	Input.set_custom_mouse_cursor(null)
 
+# mira só durante a gameplay; nas telas, a seta normal
+func _set_crosshair(value: bool) -> void:
+	if value and crosshair_texture:
+		# o ponto de clique é o centro da mira
+		Input.set_custom_mouse_cursor(crosshair_texture, Input.CURSOR_ARROW, crosshair_texture.get_size() / 2.0)
+	else:
+		Input.set_custom_mouse_cursor(null)
+
 func bind_player(player: Character) -> void:
 	player_hud.bind(player.health, player.stamina)
+	_weapon_manager = player.get_node_or_null("WeaponManager") as WeaponManager
 
 func bind_companion(companion: Character) -> void:
 	companion_hud.bind(companion.health, companion.stamina)
 	companion.command_cooldown_started.connect(companion_hud.start_cooldown)
 	companion_hud.show()
+
+# ==============================================================================
+# TELAS
+# ==============================================================================
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()
+		_on_back()
+	elif event.is_action_pressed("inventory"):
+		get_viewport().set_input_as_handled()
+		if inventory_screen.visible:
+			_close_inventory()
+		else:
+			_open_inventory()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.pressed and not event.echo and event.keycode == KEY_F3:
@@ -57,31 +122,69 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		player_hud.set_show_numbers(show_numbers)
 		companion_hud.set_show_numbers(show_numbers)
 
-func _process(delta: float) -> void:
-	pass
-	
+# ESC: fecha a tela de cima; sem nenhuma aberta, pausa
+func _on_back() -> void:
+	if _game_over:
+		return
+	if inventory_screen.visible:
+		_close_inventory()
+	elif pause_screen.visible:
+		_resume()
+	else:
+		_open_pause()
+
+func _open_pause() -> void:
+	get_tree().paused = true
+	_set_crosshair(false)
+	pause_screen.open(Game.objective)
+
+func _resume() -> void:
+	pause_screen.hide()
+	get_tree().paused = false
+	_set_crosshair(true)
+
+func _open_controls() -> void:
+	controls_screen.open()
+
+func _open_inventory() -> void:
+	if _game_over or get_tree().paused:
+		return
+	get_tree().paused = true
+	_set_crosshair(false)
+	_game_hud.hide() # mockup do GDD: vida/stamina e armas somem com o inventário
+	inventory_screen.open(_weapon_manager)
+
+func _close_inventory() -> void:
+	inventory_screen.hide()
+	_game_hud.show()
+	get_tree().paused = false
+	_set_crosshair(true)
+
+func _on_run_failed(reason: StringName) -> void:
+	_game_over = true
+	pause_screen.hide()
+	inventory_screen.hide()
+	controls_screen.hide()
+	get_tree().paused = true
+	_set_crosshair(false)
+	game_over_screen.open(reason)
+
+# ==============================================================================
+# ARMA
+# ==============================================================================
 func bind_weapon(w: Weapon) -> void:
 	# essa função é chamada através do sinal de troca de arma
 	# quando troca, desconecta o sinal da instancia de arma anterior da hud
-	# e conecta o signal da nova arma
-	if _weapon != null and is_instance_valid(_weapon) and _weapon.ammo_changed.is_connected(ammo_hud._update_ammo):
-		_weapon.ammo_changed.disconnect(ammo_hud._update_ammo)
+	# e conecta o signal da nova arma (a AmmoHUD cuida dos dela)
 	if _weapon != null and is_instance_valid(_weapon) and _weapon is RangedWeapon:
 		_weapon.reload_started.disconnect(player_hud.start_cooldown)
 		_weapon.reload_finished.disconnect(player_hud.stop_cooldown)
 		_weapon.reload_cancelled.disconnect(player_hud.stop_cooldown)
 	player_hud.stop_cooldown()
-	
-	_weapon = w
-	if _weapon == null:
-		ammo_hud.hide()
-		return
 
-	ammo_hud.show()
-	w.ammo_changed.connect(ammo_hud._update_ammo)
+	_weapon = w
+	ammo_hud.bind_weapon(w)
 	if w is RangedWeapon:
 		w.reload_started.connect(player_hud.start_cooldown)
 		w.reload_finished.connect(player_hud.stop_cooldown)
 		w.reload_cancelled.connect(player_hud.stop_cooldown)
-	ammo_hud._update_ammo(w.ammo, w.capacity)
-	(ammo_hud.get_node("VBoxContainer/WeaponImg")).texture = (w.get_node("Sprite2D")).texture

@@ -15,12 +15,12 @@ var _player: Node2D
 var _input_down := false
 
 @onready var _animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
-@onready var _prompt: Label = $InteractionPrompt
+@onready var _prompt: InteractionPrompt = $InteractionPrompt
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
-	_prompt.visible = false
+	_prompt.set_shown(false)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and not event.is_echo():
@@ -39,7 +39,7 @@ func _collect() -> void:
 	var actor := _player # guarda a referência antes de desativar a colisão
 
 	is_collected = true
-	_prompt.hide()
+	_prompt.set_shown(false)
 
 	collected.emit(actor, reward_type, reward_id, amount)
 	set_deferred("monitoring", false)
@@ -53,9 +53,9 @@ func _collect() -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player") and not is_collected:
 		_player = body
-		_prompt.show()
+		_prompt.set_shown(true)
 
 func _on_body_exited(body: Node2D) -> void:
 	if body == _player:
 		_player = null
-		_prompt.hide()
+		_prompt.set_shown(false)

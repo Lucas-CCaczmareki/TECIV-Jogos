@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dwh7o3l2ka04t"]
 
+[ext_resource type="PackedScene" path="res://scenes/huds/InteractionPrompt.tscn" id="prompt_scene"]
 [ext_resource type="Script" uid="uid://ch8mxashy7nj2" path="res://scripts/interactables/door.gd" id="1_door"]
 [ext_resource type="SpriteFrames" uid="uid://c5nojluenr0vt" path="res://assets/sprites/tiles/door_default_sprite_frames.tres" id="2_lwuoo"]
 
@@ -24,20 +25,9 @@ position = Vector2(0, -16)
 sprite_frames = ExtResource("2_lwuoo")
 animation = &"open"
 
-[node name="InteractionPrompt" type="Label" parent="." unique_id=1141267317]
-visible = false
-z_index = 1
-offset_left = -30.0
-offset_top = -34.0
-offset_right = 33.0
-offset_bottom = -17.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 12
-text = "abrir porta"
-horizontal_alignment = 1
+[node name="InteractionPrompt" parent="." instance=ExtResource("prompt_scene")]
+position = Vector2(0, -34)
+text = "Abrir"
 
 [node name="allways_on_collision" type="StaticBody2D" parent="." unique_id=357247740]
 position = Vector2(0, -16)

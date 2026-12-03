@@ -6,8 +6,6 @@ var state: State = State.IDLE # variavel state inicia idle
 
 @export var detection_range: float = 1400.0
 @export var lose_range_mult: float = 1.5 # só larga o alvo além de detection_range * isso (evita ficar alternando)
-@export var path_refresh: float = 0.2 # de quanto em quanto tempo (s) recalcula a rota
-@export var repath_distance: float = 8.0
 @export var drop_table: DropTable
 
 # Avanço (lunge) do ataque. Todo inimigo tem, mas o padrão é 0 = sem avanço.
@@ -27,8 +25,6 @@ var _avoid_side: float = 0.0 # lado escolhido no desvio (0 = não está desviand
 
 @onready var health_bar: EnemyHealthBar = get_node_or_null("EnemyHealthBar")
 
-var _has_path_target: bool = false
-var _path_timer: float = 0.0
 var _stun_timer: float = 0.0
 var _freeze_timer: float = 0.0
 
@@ -37,7 +33,6 @@ var _lunge_direction: Vector2 = Vector2.RIGHT
 var _lunge_delay_timer: float = 0.0
 var _lunge_remaining: float = 0.0
 
-var nav_agent: NavigationAgent2D
 var taunt_target: Node2D = null # skill Atrair do lobo seta isso
 var target: Node2D = null
 var vision_ray: RayCast2D
@@ -48,7 +43,6 @@ func _ready() -> void:
 	if health_bar:
 		health_bar.setup(health)
 	
-	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	add_to_group("enemy") # cria um group chamado enemies
 	
 	# raio de visão criado por código (evita configurar o nó em toda cena de inimigo)
@@ -56,16 +50,10 @@ func _ready() -> void:
 	vision_ray.collision_mask = 1 	 # só enxerga o mundo (a princípio)
 	add_child(vision_ray)
 	
-	nav_agent = NavigationAgent2D.new()
-	nav_agent.path_desired_distance = 3.0 # diz o quao perto do ponto da rota conta como ter chegado
-	nav_agent.target_desired_distance = 8.0
-	
-	#nav_agent.debug_enabled = true
-	add_child(nav_agent)
+	_setup_navigation() # Character: agente da malha + modo flutuante (top-down)
 	
 	
 func _update_movement(delta: float) -> void:
-	_path_timer -= delta
 	# se tá morto n se move
 	if state == State.DEAD:
 		move_velocity = Vector2.ZERO
@@ -147,29 +135,7 @@ func _chase_destination() -> Vector2:
 
 # vai até pos seguindo a rota da malha. Cada tipo de inimigo só escolhe o destino
 func _move_toward(pos: Vector2) -> void:
-	# 1o frame: o mapa de navegação ainda não sincronizou, fica parado.
-	if NavigationServer2D.map_get_iteration_id(nav_agent.get_navigation_map()) == 0:
-		move_velocity = Vector2.ZERO
-		return
-
-	# Só recalcula se o alvo mudou suficientemente de posição
-	if not _has_path_target or _path_timer <= 0.0:
-		if not _has_path_target or nav_agent.target_position.distance_to(pos) >= repath_distance:
-			nav_agent.target_position = pos
-			_has_path_target = true
-
-		_path_timer = path_refresh
-	
-	var next_pos := nav_agent.get_next_path_position()
-	
-	if nav_agent.is_navigation_finished():
-		move_velocity = Vector2.ZERO
-		return
-
-	var offset := next_pos - global_position
-	var delta := get_physics_process_delta_time()
-
-	move_velocity = _avoid_enemies((offset / delta).limit_length(get_speed()))
+	move_velocity = _avoid_enemies(_nav_velocity(pos, get_speed()))
 
 func _world_radius() -> float:
 	return personal_radius * absf(global_scale.x)

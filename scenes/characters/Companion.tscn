@@ -13,6 +13,9 @@
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/health_component.gd" id="10_va1rq"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/stamina_component.gd" id="11_4yx2k"]
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
+radius = 20.0
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_vnsud"]
 atlas = ExtResource("2_ifk3g")
 region = Rect2(0, 0, 48, 32)
@@ -634,9 +637,6 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jx834"]
 size = Vector2(84.166664, 81.666664)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ucufk"]
-size = Vector2(49.166664, 20)
-
 [node name="Companion" type="CharacterBody2D" unique_id=1455659718 node_paths=PackedStringArray("weapon_pivot") groups=["companion"]]
 z_index = -1
 scale = Vector2(1.2, 1.2)
@@ -663,7 +663,7 @@ shape = SubResource("RectangleShape2D_jx834")
 
 [node name="FeetShape" type="CollisionShape2D" parent="." unique_id=1201795040]
 position = Vector2(2.5, 52.500004)
-shape = SubResource("RectangleShape2D_ucufk")
+shape = SubResource("CircleShape2D_feet")
 
 [node name="WeaponPivot" type="Node2D" parent="." unique_id=1896446398]
 position = Vector2(47.5, 28.333332)
