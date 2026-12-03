@@ -6,6 +6,12 @@
 [ext_resource type="PackedScene" uid="uid://cdswflmlt8t05" path="res://scenes/huds/AmmoHUD.tscn" id="5_1lgw5"]
 [ext_resource type="PackedScene" uid="uid://d0qrnpy1453bv" path="res://scenes/world/Chunk_manager.tscn" id="6_chunkmgr"]
 
+[ext_resource type="PackedScene" path="res://scenes/huds/CharacterHUD.tscn" id="7_charhud"]
+[ext_resource type="Texture2D" path="res://assets/art/mc_icon_hud.png" id="8_mcicon"]
+[ext_resource type="Texture2D" path="res://assets/art/wolf_icon_hud.png" id="9_wolficon"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/crosshair.png" id="10_cross"]
+
 [node name="World" type="Node2D" unique_id=205870259]
 y_sort_enabled = true
 script = ExtResource("1_32lhk")
@@ -15,5 +21,9 @@ chunks_scene = ExtResource("6_chunkmgr")
 [node name="HudManager" type="CanvasLayer" parent="." unique_id=595160060]
 script = ExtResource("4_d1c63")
 ammo_hud_scene = ExtResource("5_1lgw5")
+crosshair_texture = ExtResource("10_cross")
+character_hud_scene = ExtResource("7_charhud")
+player_portrait = ExtResource("8_mcicon")
+companion_portrait = ExtResource("9_wolficon")
 
 [node name="Projectiles" type="Node2D" parent="." unique_id=565893124 groups=["projectiles"]]

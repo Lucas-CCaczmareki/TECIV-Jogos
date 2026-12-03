@@ -15,6 +15,7 @@ var blocked_by_reload: bool = false
 signal ammo_changed(current: int, max: int)
 signal reload_started(duration: float)
 signal reload_finished()
+signal reload_cancelled()
 
 func _ready() -> void:
 	super()
@@ -59,6 +60,14 @@ func cancel_reload() -> void:
 	reload_cooldownTimer = 0.0
 	if reload_sfx:
 		reload_sfx.stop()
+	reload_cancelled.emit()
+
+# atirar sem munição inicia a recarga sozinho (try_reload ignora se já estiver recarregando)
+func try_attack() -> void:
+	if ammo <= 0:
+		try_reload()
+		return
+	super()
 
 func _can_atk() -> bool:
 	# sobre escreve a função, fica mais simples de ler

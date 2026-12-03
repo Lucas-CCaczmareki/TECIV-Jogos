@@ -17,7 +17,6 @@
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/health_component.gd" id="13_bpxo2"]
 [ext_resource type="Script" uid="uid://cntwy5yvxihmq" path="res://scripts/camera_2d.gd" id="13_m0xnk"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/stamina_component.gd" id="14_bb7xv"]
-[ext_resource type="PackedScene" uid="uid://bf5fyup8ubnlk" path="res://scenes/huds/PlayerHUD.tscn" id="18_8el8x"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lm3tt"]
 shader = ExtResource("2_q4687")
@@ -672,5 +671,3 @@ scale = Vector2(2, 2)
 step = 0.0
 texture_under = ExtResource("6_miirx")
 texture_progress = ExtResource("6_rpfb3")
-
-[node name="PlayerHUD" parent="." unique_id=1823237218 instance=ExtResource("18_8el8x")]
