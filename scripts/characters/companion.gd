@@ -6,6 +6,13 @@ extends Character
 @export var follow_distance: float = 120.0
 @export_range(0.5, 3.0, 0.1) var teleport_distance_screens: float = 0.5
 
+## Vínculo gasto por uso do comando (uma vez por abertura do Q). A regeneração é a recarga
+@export var command_cost: float = 100.0
+
+signal command_cooldown_started(duration: float)
+
+var _command_used := false # já gastou Vínculo nesta abertura do menu
+
 const COMMAND_STAY_DURATION: float = 2.0
 const COMMAND_ARRIVAL_DISTANCE: float = 8.0
 
@@ -77,9 +84,23 @@ func _handle_command_input() -> void:
 	if state == State.DEAD or not Input.is_action_pressed("wolf_menu") or not Input.is_action_just_pressed("fire"):
 		return
 
+	if not _command_used:
+		if not stamina.spend(command_cost):
+			return # ainda recarregando
+		_command_used = true
+		stamina.regen_paused = true
+
 	temporary_command_active = true
 	command_target = get_global_mouse_position()
 	command_stay_timer = COMMAND_STAY_DURATION
+
+# saiu do menu depois de usar: a regeneração volta e a recarga começa a contar.
+# No _process pra funcionar mesmo se o lobo estiver stunado
+func _process(_delta: float) -> void:
+	if _command_used and not Input.is_action_pressed("wolf_menu"):
+		_command_used = false
+		stamina.regen_paused = false
+		command_cooldown_started.emit(stamina.time_until(command_cost))
 
 func _move_to_command_target(delta: float) -> void:
 	if global_position.distance_to(command_target) > COMMAND_ARRIVAL_DISTANCE:

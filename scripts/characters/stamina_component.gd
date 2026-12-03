@@ -9,6 +9,7 @@ class_name StaminaComponent
 var stamina: float
 var _regen_cooldown: float = 0.0
 var infinite: bool = false
+var regen_paused: bool = false # ex: Vínculo não regenera com o menu do lobo aberto
 
 signal stamina_changed(current: float, max: float)
 signal depleted # significa q zerou a estamina
@@ -19,6 +20,9 @@ func _ready() -> void:
 # esse component precisa do process pra conseguir autoregenerar a barra de estamina
 # como o comportamento é igual pra todos q tiverem stamina... (só mudando valores)
 func _process(delta: float) -> void:
+	if regen_paused:
+		return
+
 	# conta o delay antes de começar a regenerar stamina
 	if _regen_cooldown > 0.0:
 		_regen_cooldown -= delta
@@ -30,6 +34,12 @@ func _process(delta: float) -> void:
 		# ent fazer * delta me da quantos regen_rate pts por frame seriam em 1 segundo
 		stamina = minf(stamina + regen_rate * delta, max_stamina)
 		stamina_changed.emit(stamina, max_stamina)
+
+# segundos até a regeneração alcançar `amount`
+func time_until(amount: float) -> float:
+	if infinite or stamina >= amount or regen_rate <= 0.0:
+		return 0.0
+	return maxf(_regen_cooldown, 0.0) + (amount - stamina) / regen_rate
 
 func drain(rate: float, delta: float) -> bool:
 	if infinite: return true

@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/huds/character_hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/huds/portrait.gd" id="2_portrait"]
+[ext_resource type="FontFile" uid="uid://bjt4j3wakfx7k" path="res://assets/fonts/PublicPixel.ttf" id="3_font"]
+
+[sub_resource type="StyleBoxFlat" id="back"]
+bg_color = Color(0.06, 0.05, 0.055, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.37, 0.22, 1)
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 3
+
+[sub_resource type="StyleBoxFlat" id="health_fill"]
+bg_color = Color(0.52, 0.1, 0.1, 1)
+border_width_top = 3
+border_color = Color(0.74, 0.24, 0.2, 1)
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+expand_margin_left = -2.0
+expand_margin_top = -2.0
+expand_margin_right = -2.0
+expand_margin_bottom = -2.0
+
+[sub_resource type="StyleBoxFlat" id="stamina_fill"]
+bg_color = Color(0.25, 0.47, 0.22, 1)
+border_width_top = 2
+border_color = Color(0.45, 0.66, 0.38, 1)
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+expand_margin_left = -2.0
+expand_margin_top = -2.0
+expand_margin_right = -2.0
+expand_margin_bottom = -2.0
+
+[sub_resource type="LabelSettings" id="value"]
+font = ExtResource("3_font")
+font_size = 8
+outline_size = 3
+outline_color = Color(0, 0, 0, 1)
+
+[node name="CharacterHUD" type="Control"]
+custom_minimum_size = Vector2(300, 80)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 300.0
+offset_bottom = 80.0
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="HealthBar" type="ProgressBar" parent="."]
+layout_mode = 0
+offset_left = 62.0
+offset_top = 22.0
+offset_right = 300.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("back")
+theme_override_styles/fill = SubResource("health_fill")
+value = 100.0
+show_percentage = false
+
+[node name="Value" type="Label" parent="HealthBar"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+label_settings = SubResource("value")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StaminaBar" type="ProgressBar" parent="."]
+layout_mode = 0
+offset_left = 62.0
+offset_top = 44.0
+offset_right = 262.0
+offset_bottom = 58.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("back")
+theme_override_styles/fill = SubResource("stamina_fill")
+step = 0.1
+value = 100.0
+show_percentage = false
+
+[node name="Value" type="Label" parent="StaminaBar"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+label_settings = SubResource("value")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Portrait" type="Control" parent="."]
+texture_filter = 2
+layout_mode = 0
+offset_right = 80.0
+offset_bottom = 80.0
+mouse_filter = 2
+script = ExtResource("2_portrait")
+font = ExtResource("3_font")

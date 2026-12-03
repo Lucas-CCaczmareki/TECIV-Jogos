@@ -16,8 +16,16 @@ func _ready() -> void:
 	var player := player_scene.instantiate() as Node2D
 	player.global_position = spawn_point.global_position
 	add_child(player)
+	$HudManager.bind_player(player as Character)
+	# o lobo nasce no meio da partida: liga a HUD quando ele entrar na árvore
+	get_tree().node_added.connect(_on_node_added)
 	add_child(chunk_manager)
 
 	var weapon_manager := player.get_node("WeaponManager") as WeaponManager
 	weapon_manager.weapon_changed.connect($HudManager.bind_weapon)
 	$HudManager.bind_weapon(weapon_manager.get_weapon())
+
+func _on_node_added(node: Node) -> void:
+	if node.is_in_group("companion"):
+		# espera o _ready pros componentes já terem os valores iniciais
+		node.ready.connect($HudManager.bind_companion.bind(node), CONNECT_ONE_SHOT)
