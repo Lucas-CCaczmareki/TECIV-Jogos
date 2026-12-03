@@ -17,6 +17,14 @@ var state: State = State.IDLE # variavel state inicia idle
 @export var lunge_delay: float = 0.12 # tempo entre começar o ataque e iniciar o avanço
 @export var lunge_duration: float = 0.15 # duração do movimento de avanço
 
+# Convivência entre inimigos. Raios em unidades locais (multiplicados pela escala do nó)
+@export_group("Desvio de outros inimigos")
+@export var personal_radius: float = 7.0 # espaço que cada inimigo ocupa
+@export var avoid_lookahead: float = 14.0 # o quanto à frente (além dos raios) enxerga outro inimigo
+@export var separation_speed: float = 150.0 # velocidade máxima pra desfazer sobreposição
+
+var _avoid_side: float = 0.0 # lado escolhido no desvio (0 = não está desviando)
+
 @onready var health_bar: EnemyHealthBar = get_node_or_null("EnemyHealthBar")
 
 var _has_path_target: bool = false
@@ -78,7 +86,7 @@ func _update_movement(delta: float) -> void:
 				move_velocity = Vector2.ZERO
 				_has_path_target = false
 				return
-			_move_toward(target.global_position)
+			_move_toward(_chase_destination())
 		State.ATTACK:
 			# parado, a não ser pelo avanço (lunge). Quem decide QUANDO entrar/sair
 			# do ATTACK é a classe filha (_enter_attack_state / _exit_attack_state)
@@ -133,6 +141,10 @@ func _has_clear_line_of_sight(t: Node2D) -> bool:
 	vision_ray.force_raycast_update() # atualiza o raio agora, não no próximo frame de física
 	return not vision_ray.is_colliding() # se colide c/ parede no caminho, retorna false
 	
+# método virtual: pra onde ir enquanto persegue. Quem flanqueia sobrescreve
+func _chase_destination() -> Vector2:
+	return target.global_position
+
 # vai até pos seguindo a rota da malha. Cada tipo de inimigo só escolhe o destino
 func _move_toward(pos: Vector2) -> void:
 	# 1o frame: o mapa de navegação ainda não sincronizou, fica parado.
@@ -157,7 +169,74 @@ func _move_toward(pos: Vector2) -> void:
 	var offset := next_pos - global_position
 	var delta := get_physics_process_delta_time()
 
-	move_velocity = (offset / delta).limit_length(get_speed())
+	move_velocity = _avoid_enemies((offset / delta).limit_length(get_speed()))
+
+func _world_radius() -> float:
+	return personal_radius * absf(global_scale.x)
+
+# Se há um inimigo na frente, gira a direção pra contorná-lo. Mantém o lado até o caminho
+# ficar livre (senão ele fica tremendo entre esquerda e direita)
+func _avoid_enemies(desired: Vector2) -> Vector2:
+	if desired == Vector2.ZERO:
+		return desired
+
+	var forward := desired.normalized()
+	var blocker: Enemy = null
+	var best_dist := INF
+
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var other := node as Enemy
+		if other == null or other == self:
+			continue
+		var to := other.global_position - global_position
+		var dist := to.length()
+		var reach := _world_radius() + other._world_radius() + avoid_lookahead * absf(global_scale.x)
+		var side_gap := absf(forward.cross(to))
+		if dist < reach and dist < best_dist and forward.dot(to) > 0.0 and side_gap < _world_radius() + other._world_radius():
+			blocker = other
+			best_dist = dist
+
+	if blocker == null:
+		_avoid_side = 0.0
+		return desired
+
+	if _avoid_side == 0.0:
+		# contorna pelo lado oposto ao do bloqueador
+		_avoid_side = -1.0 if forward.cross(blocker.global_position - global_position) > 0.0 else 1.0
+
+	for angle: float in [PI / 3.0, PI / 2.0]:
+		for side: float in [_avoid_side, -_avoid_side]:
+			var dir := forward.rotated(angle * side)
+			# não desvia pra dentro de parede ou de outro corpo
+			if not test_move(global_transform, dir * _world_radius()):
+				_avoid_side = side
+				return dir * desired.length()
+
+	return Vector2.ZERO # sem saída: espera o caminho abrir
+
+# Afasta inimigos sobrepostos (vale também parado/atacando, que não passa pelo desvio)
+func _separate(delta: float) -> void:
+	var push := Vector2.ZERO
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var other := node as Enemy
+		if other == null or other == self:
+			continue
+		var away := global_position - other.global_position
+		var min_dist := _world_radius() + other._world_radius()
+		var dist := away.length()
+		if dist >= min_dist:
+			continue
+		# exatamente no mesmo ponto: o id decide o lado, pra irem em direções opostas
+		var dir := away / dist if dist > 0.01 else (Vector2.RIGHT if get_instance_id() > other.get_instance_id() else Vector2.LEFT)
+		push += dir * (1.0 - dist / min_dist)
+
+	if push != Vector2.ZERO:
+		move_and_collide(push.limit_length(1.0) * separation_speed * delta) # respeita paredes
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if state != State.DEAD and state != State.FREEZE:
+		_separate(delta)
 
 ### Ataque / Lunge
 # Helpers pra inimigos que atacam com arma (a arma avisa início e fim por signal).
