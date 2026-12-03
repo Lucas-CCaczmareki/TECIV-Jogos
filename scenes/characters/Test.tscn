@@ -10,11 +10,11 @@
 [ext_resource type="PackedScene" uid="uid://bqxwexlyqqwgx" path="res://scenes/weapons/Sword.tscn" id="11_kyovm"]
 [ext_resource type="Script" uid="uid://dynkag48jyh7j" path="res://scripts/weapons/weapon_pivot.gd" id="12_t5t3x"]
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
+radius = 5.0
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ucufk"]
 size = Vector2(24, 23)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_0a554"]
-size = Vector2(22, 6)
 
 [node name="Test" type="CharacterBody2D" unique_id=1338832582 node_paths=PackedStringArray("damage_flash_target")]
 collision_layer = 32
@@ -37,7 +37,7 @@ debug_color = Color(0.9089565, 0.062554024, 0.7131864, 0.41960785)
 
 [node name="FeetShape" type="CollisionShape2D" parent="." unique_id=1613635319]
 position = Vector2(0, 8)
-shape = SubResource("RectangleShape2D_0a554")
+shape = SubResource("CircleShape2D_feet")
 
 [node name="WeaponManager" type="Node2D" parent="." unique_id=1384011834 node_paths=PackedStringArray("weapon_pivot")]
 visible = false

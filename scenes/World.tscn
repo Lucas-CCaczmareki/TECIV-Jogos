@@ -12,6 +12,11 @@
 
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/crosshair.png" id="10_cross"]
 
+[ext_resource type="PackedScene" path="res://scenes/huds/PauseScreen.tscn" id="11_pause"]
+[ext_resource type="PackedScene" path="res://scenes/huds/ControlsScreen.tscn" id="12_controls"]
+[ext_resource type="PackedScene" path="res://scenes/huds/InventoryScreen.tscn" id="13_inventory"]
+[ext_resource type="PackedScene" path="res://scenes/huds/GameOverScreen.tscn" id="14_gameover"]
+
 [node name="World" type="Node2D" unique_id=205870259]
 y_sort_enabled = true
 script = ExtResource("1_32lhk")
@@ -23,6 +28,10 @@ script = ExtResource("4_d1c63")
 ammo_hud_scene = ExtResource("5_1lgw5")
 crosshair_texture = ExtResource("10_cross")
 character_hud_scene = ExtResource("7_charhud")
+pause_screen_scene = ExtResource("11_pause")
+controls_screen_scene = ExtResource("12_controls")
+inventory_screen_scene = ExtResource("13_inventory")
+game_over_screen_scene = ExtResource("14_gameover")
 player_portrait = ExtResource("8_mcicon")
 companion_portrait = ExtResource("9_wolficon")
 

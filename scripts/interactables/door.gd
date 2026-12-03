@@ -24,7 +24,7 @@ var _body_layer := 0 # collision do bloqueio, guardada pra restaurar no close()
 var _body_mask := 0
 
 @onready var _animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
-@onready var _interaction_prompt: Label = $InteractionPrompt
+@onready var _interaction_prompt: InteractionPrompt = $InteractionPrompt
 
 func _ready() -> void:
 	if sprite_frames:
@@ -54,7 +54,10 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
-		interact(_player)
+		if enabled:
+			interact(_player)
+		elif not is_open:
+			_interaction_prompt.flash_message("Esta porta está trancada")
 
 func open() -> void:
 	if is_open:
@@ -73,7 +76,7 @@ func unlock() -> void:
 		return
 	is_unlocked = true
 	enabled = not is_open
-	set_process_unhandled_input(enabled and _player != null)
+	set_process_unhandled_input(not is_open and _player != null)
 	_update_prompt()
 
 func lock() -> void:
@@ -82,7 +85,7 @@ func lock() -> void:
 		close()
 	else:
 		enabled = false
-		set_process_unhandled_input(false)
+		set_process_unhandled_input(_player != null) # trancada: ainda responde, pra avisar
 		_update_prompt()
 
 func interact(actor: Node) -> void:
@@ -108,7 +111,7 @@ func _apply_state(open_state: bool, animate: bool) -> void:
 		_player = null
 	else:
 		reset_interaction() # pode ser aberta de novo
-	set_process_unhandled_input(enabled and _player != null)
+	set_process_unhandled_input(not open_state and _player != null)
 	_update_prompt()
 
 func _play_state_animation(open_state: bool, animate: bool) -> void:
@@ -127,7 +130,7 @@ func _play_state_animation(open_state: bool, animate: bool) -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		_player = body
-		set_process_unhandled_input(enabled)
+		set_process_unhandled_input(not is_open) # trancada também, pra mostrar o aviso
 		_update_prompt()
 
 func _on_body_exited(body: Node2D) -> void:
@@ -137,5 +140,6 @@ func _on_body_exited(body: Node2D) -> void:
 		_update_prompt()
 
 func _update_prompt() -> void:
+	# portas fechadas mostram o popup mesmo trancadas: tentar abrir mostra o aviso
 	if is_instance_valid(_interaction_prompt):
-		_interaction_prompt.visible = enabled and _player != null
+		_interaction_prompt.set_shown(not is_open and _player != null)

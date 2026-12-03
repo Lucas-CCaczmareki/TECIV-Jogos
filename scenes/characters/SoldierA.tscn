@@ -10,6 +10,9 @@
 [ext_resource type="Script" uid="uid://dynkag48jyh7j" path="res://scripts/weapons/weapon_pivot.gd" id="8_hmwye"]
 [ext_resource type="PackedScene" uid="uid://d14tj3qvyyko8" path="res://scenes/huds/EnemyHealthBar.tscn" id="9_xyilc"]
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
+radius = 3.5
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_ihghc"]
 atlas = ExtResource("1_uxuvv")
 region = Rect2(0, 0, 32, 32)
@@ -333,9 +336,6 @@ animations = [{
 "speed": 5.0
 }]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_uxuvv"]
-size = Vector2(7, 2)
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xyilc"]
 size = Vector2(15, 25)
 
@@ -355,7 +355,7 @@ script = ExtResource("3_vpiqf")
 
 [node name="FeetShape" type="CollisionShape2D" parent="." unique_id=1252501035]
 position = Vector2(-0.5, 14)
-shape = SubResource("RectangleShape2D_uxuvv")
+shape = SubResource("CircleShape2D_feet")
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=439152141]
 collision_layer = 2048

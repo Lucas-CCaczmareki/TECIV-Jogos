@@ -35,6 +35,17 @@ var knockback_velocity: Vector2 = Vector2.ZERO
 
 var _character_stun_timer: float = 0.0
 
+# Navegação pela malha: usada por quem anda sozinho (inimigos e lobo). O Player não usa
+@export_group("Navegação")
+@export var path_refresh: float = 0.2 # de quanto em quanto tempo (s) recalcula a rota
+@export var repath_distance: float = 8.0
+@export_group("")
+
+var nav_agent: NavigationAgent2D
+var _nav_anchor: Node2D # ponto que navega: os pés, não a origem do nó
+var _has_path_target: bool = false
+var _path_timer: float = 0.0
+
 func _ready() -> void:
 	# os filhos vão ser obrigados a chamar o super() aqui
 	health.died.connect(_on_died)
@@ -59,6 +70,7 @@ func _physics_process(delta: float) -> void:
 		_end_stun_visual()
 	
 	
+	_path_timer -= delta
 	_update_movement(delta) # filhos usam isso pra definir move_velocity
 	_decay_knockback(delta)
 	velocity = move_velocity + knockback_velocity # combina direçãos do vet de movimento e knockback (podem se anular ou somar)
@@ -67,6 +79,57 @@ func _physics_process(delta: float) -> void:
 # método virtual, deve ser implementado pelos filhos
 func _update_movement(_delta: float) -> void:
 	pass
+
+### NAVEGAÇÃO
+# cria o agente de navegação. Chamar no _ready de quem anda pela malha
+func _setup_navigation() -> void:
+	# deslizar pelas paredes em qualquer ângulo (o padrão trava em batidas quase de frente)
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	wall_min_slide_angle = 0.0
+
+	nav_agent = NavigationAgent2D.new()
+	nav_agent.path_desired_distance = 3.0 # diz o quao perto do ponto da rota conta como ter chegado
+	nav_agent.target_desired_distance = 8.0
+	#nav_agent.debug_enabled = true
+
+	# O agente calcula a rota a partir do pai. Quem colide com a parede são os pés (FeetShape),
+	# que ficam bem abaixo da origem; se a rota partisse da origem, perto de uma parede a origem
+	# já estaria "do outro lado" e o inimigo ficava empurrando a parede sem sair do lugar.
+	_nav_anchor = self
+	var feet := get_node_or_null("FeetShape") as Node2D
+	if feet != null:
+		_nav_anchor = Node2D.new()
+		_nav_anchor.name = "NavAnchor"
+		_nav_anchor.position = feet.position
+		add_child(_nav_anchor)
+	_nav_anchor.add_child(nav_agent)
+
+# velocidade pra seguir a rota da malha até pos (zero se chegou ou se a malha não está pronta)
+func _nav_velocity(pos: Vector2, speed: float) -> Vector2:
+	# 1o frame: o mapa de navegação ainda não sincronizou, fica parado.
+	if nav_agent == null or NavigationServer2D.map_get_iteration_id(nav_agent.get_navigation_map()) == 0:
+		return Vector2.ZERO
+
+	# Só recalcula se o alvo mudou suficientemente de posição, ou se a rota acabou longe do
+	# alvo (ex: uma porta fechada cortava o caminho e depois abriu)
+	if not _has_path_target or _path_timer <= 0.0:
+		var stopped_short := nav_agent.is_navigation_finished() \
+			and _nav_anchor.global_position.distance_to(pos) > nav_agent.target_desired_distance * 2.0
+		if not _has_path_target or stopped_short or nav_agent.target_position.distance_to(pos) >= repath_distance:
+			nav_agent.target_position = pos
+			_has_path_target = true
+
+		_path_timer = path_refresh
+
+	var next_pos := nav_agent.get_next_path_position()
+
+	if nav_agent.is_navigation_finished():
+		return Vector2.ZERO
+
+	var offset := next_pos - _nav_anchor.global_position
+	var delta := get_physics_process_delta_time()
+
+	return (offset / delta).limit_length(speed)
 
 # getter que retorna o valor efetivo da speed
 func get_speed() -> float:

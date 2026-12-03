@@ -39,9 +39,7 @@ func _ready() -> void:
 	scale *= pow(split_scale_mult, split_generation)
 	
 	
-	# A barra é filha do slime e herda a escala, então desfaz isso nela
-	if health_bar:
-		health_bar.scale = Vector2.ONE / scale
+	# A barra é filha do slime e herda a escala: acompanha o tamanho de cada geração
 		
 	# Vida da geração: muda a vida máxima do componente e enche a vida
 	health.max_health = maxi(1, roundi(health.max_health * _gen_value(split_health_by_generation)))

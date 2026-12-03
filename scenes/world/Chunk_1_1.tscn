@@ -4529,7 +4529,7 @@ scale = Vector2(5, 5)
 script = ExtResource("1_lm2ja")
 slime_scene = ExtResource("2_tbnbh")
 companion_scene = ExtResource("15_companion")
-nav_agent_radius_px = 70.0
+nav_agent_radius_px = 32.0
 
 [node name="Puzzle_1" type="Node2D" parent="." unique_id=1351486474]
 y_sort_enabled = true

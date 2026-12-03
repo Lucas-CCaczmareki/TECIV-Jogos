@@ -5,11 +5,11 @@ class_name WeaponManager
 @export_flags_2d_physics var target_mask: int
 @export var weapon_scenes: Array[PackedScene]
 @export var weapon_pivot: WeaponPivot
-@export var max_slots: int = 4 # padrao é 2, ta 4 pra testar as armas
+@export var max_slots: int = 2 # TDD 06: 2 slots (3 com o Coldre extra). O resto fica no arsenal
 @export var start_with_configured_weapons := true
 
 var active_weapon: Weapon
-var weapons: Array[Weapon] = []
+var weapons: Array[Weapon] = [] # todas as possuídas (arsenal)
 var slots: Array[Weapon] = [] # aqui vão só as armas equipadas.
 var active_weapon_idx: int = 0
 var _unlocked_scenes: Array[PackedScene] = []
@@ -29,10 +29,6 @@ func grant_weapon(scene: PackedScene) -> bool:
 		return false
 	if _unlocked_scenes.has(scene):
 		return true
-	if slots.size() >= max_slots:
-		push_error("WeaponManager '%s' excedeu o limite de slots." % name)
-		return false
-
 	var weapon := scene.instantiate() as Weapon
 	if weapon == null:
 		push_error("A cena '%s' não instancia uma Weapon." % scene.resource_path)
@@ -40,10 +36,12 @@ func grant_weapon(scene: PackedScene) -> bool:
 
 	weapon.setup(get_parent(), target_mask)
 	weapons.append(weapon)
-	slots.append(weapon)
 	_unlocked_scenes.append(scene)
+	# só equipa sozinha se ainda houver slot livre; senão vai pro arsenal (troca pelo inventário)
+	if slots.size() < max_slots:
+		slots.append(weapon)
 
-	if active_weapon == null:
+	if active_weapon == null and slots.has(weapon):
 		active_weapon_idx = slots.size() - 1
 		active_weapon = weapon
 		weapon_pivot.add_child(weapon)
@@ -63,15 +61,44 @@ func _process(_delta: float) -> void:
 func switch_weapon() -> void:
 	if slots.size() < 2 or active_weapon == null:
 		return
-	if active_weapon is RangedWeapon:
-		active_weapon.cancel_reload()
-	
-	weapon_pivot.remove_child(active_weapon)
 	active_weapon_idx = (active_weapon_idx + 1) % slots.size() # essa linha faz o papel de vetor circular w
-	active_weapon = slots[active_weapon_idx]
-	emit_signal("weapon_changed", active_weapon)
-	weapon_pivot.add_child(active_weapon)
-	active_weapon.set_visibility(true)
+	_set_active(slots[active_weapon_idx])
+
+# Chamado pelo inventário (TDD 06). Se a arma já está em outro slot, os dois trocam de lugar;
+# senão ela substitui a do slot, que volta pro arsenal.
+func equip(slot_index: int, weapon: Weapon) -> void:
+	if weapon == null or not weapons.has(weapon) or slot_index < 0 or slot_index >= max_slots:
+		return
+
+	var current_index := slots.find(weapon)
+	if current_index == slot_index:
+		return
+	if slot_index >= slots.size():
+		if current_index == -1:
+			slots.append(weapon) # slot vazio: só ocupa
+	else:
+		var previous := slots[slot_index]
+		if current_index != -1:
+			slots[current_index] = previous
+		slots[slot_index] = weapon
+
+	# se o slot da arma em mãos mudou, troca o que está na mão
+	active_weapon_idx = clampi(active_weapon_idx, 0, slots.size() - 1)
+	if slots[active_weapon_idx] != active_weapon:
+		_set_active(slots[active_weapon_idx])
+
+# tira a arma atual da mão e coloca a nova (trocar cancela a recarga, TDD 06)
+func _set_active(weapon: Weapon) -> void:
+	if active_weapon != null:
+		if active_weapon is RangedWeapon:
+			active_weapon.cancel_reload()
+		if active_weapon.get_parent() == weapon_pivot:
+			weapon_pivot.remove_child(active_weapon)
+	active_weapon = weapon
+	weapon_changed.emit(active_weapon)
+	if active_weapon != null:
+		weapon_pivot.add_child(active_weapon)
+		active_weapon.set_visibility(true)
 
 # o dono diz pra onde mirar (jogador: mouse; inimigo: alvo da IA)
 func aim_at(point: Vector2) -> void:
