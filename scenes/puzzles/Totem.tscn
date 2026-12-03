@@ -1,15 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://88bh5gvpsev7"]
 
-[ext_resource type="Script" path="res://scripts/puzzles/totem.gd" id="1_totem"]
+[ext_resource type="Script" uid="uid://brg5octsv0f3l" path="res://scripts/puzzles/totem.gd" id="1_totem"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_totem"]
 size = Vector2(16, 36)
 
-[node name="Totem" type="Area2D"]
+[node name="Totem" type="Area2D" unique_id=2021967420]
 collision_layer = 2048
 collision_mask = 0
 script = ExtResource("1_totem")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=753495986]
 position = Vector2(0, -10)
 shape = SubResource("RectangleShape2D_totem")

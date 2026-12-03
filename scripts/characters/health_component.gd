@@ -62,7 +62,6 @@ func take_damage(amount: int) -> void:
 			_died = true
 			died.emit()
 			
-	print(health)
 	
 # usado pra quando o game dá respawn
 func reset() -> void:

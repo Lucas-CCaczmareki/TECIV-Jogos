@@ -607,7 +607,6 @@ sprint_cost = 15.0
 iframe_start = 0.1
 iframe_end = 0.8
 dodge_phase_mask = 40
-dodge_phase_self_layer = 2
 base_speed = 300.0
 damage_flash_target = NodePath("Sprite")
 damage_flash_duration = 0.6

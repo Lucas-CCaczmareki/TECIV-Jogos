@@ -10,7 +10,7 @@ class_name Slime
 @export var split_health_by_generation: Array[float] = [1.0, 0.5, 0.25] # multiplicador de vida por geração
 @export var split_damage_by_generation: Array[float] = [1.0, 0.6, 0.35] # multiplicador de dano por geração
 @export var split_scale_mult: float = 0.75 # multiplicador de tamanho por geração
-@export var split_spread: float = 24.0 # distância entre os filhos ao nascer
+@export var split_spread: float = 90.0 # distância entre os filhos ao nascer
 @export var drop_only_on_last_split: bool = false # se true, só a última geração dropa loot
 
 @export var attack_cooldown: float = 1.0 # intervalo entre ataques
@@ -241,7 +241,7 @@ func _split() -> void:
 
 	var packed := load(scene_file_path) as PackedScene
 	var start_angle := randf() * TAU # sorteia o ângulo inicial pra não nascer sempre na mesma posição
-	var child_scale := scale.x * split_scale_mult # tamanho que o filho vai ter
+	var child_scale := global_scale.x * split_scale_mult # tamanho que o filho vai ter
 
 	for i in split_count:
 		var child := packed.instantiate() as Slime
@@ -261,7 +261,7 @@ func _split() -> void:
 # Descarta posições com parede no caminho ou onde a shape do filho colidiria com o mundo.
 func _find_free_spawn_position(angle: float, child_scale: float) -> Vector2:
 	var space := get_world_2d().direct_space_state
-	var col := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	var col := get_node_or_null("FeetShape") as CollisionShape2D
 	var dir := Vector2.RIGHT.rotated(angle)
 
 	for dist: float in [split_spread, split_spread * 0.5]:

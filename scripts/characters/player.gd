@@ -23,8 +23,6 @@ extends Character
 
 # layers que o player atravessa durante a rolagem (layer dos corpos dos inimigos)
 @export_flags_2d_physics var dodge_phase_mask: int = 0
-# layer(s) em que o player está: removida durante a rolagem pra os inimigos não o empurrarem
-@export_flags_2d_physics var dodge_phase_self_layer: int = 0
 # ==============================================================================
 # ESTADO
 # ==============================================================================
@@ -34,7 +32,7 @@ var state: State = State.MOVE # variavel
 var is_invincible: bool = false # usado pro dodge
 var _phasing: bool = false
 var _saved_mask: int = 0
-var _saved_layer: int = 0
+var _phased_enemies: Array[Node] = []
 
 # somente leitura: derivados do estado, então não existe a chance de ficarem dessincronizados
 var is_dodging: bool:
@@ -215,12 +213,18 @@ func _set_dodge_phasing(value: bool) -> void:
 
 	if value:
 		_saved_mask = collision_mask
-		_saved_layer = collision_layer
 		collision_mask &= ~dodge_phase_mask
-		collision_layer &= ~dodge_phase_self_layer
+		# a layer do player NÃO é removida: Rooms e outras Area2D precisam continuar o detectando.
+		# Pra os inimigos não o empurrarem, cada um ganha uma exceção de colisão
+		for enemy in get_tree().get_nodes_in_group("enemy"):
+			enemy.add_collision_exception_with(self)
+			_phased_enemies.append(enemy)
 	else:
 		collision_mask = _saved_mask # restaura exatamente o que era antes
-		collision_layer = _saved_layer
+		for enemy in _phased_enemies:
+			if is_instance_valid(enemy):
+				enemy.remove_collision_exception_with(self)
+		_phased_enemies.clear()
 
 func _get_dodge_animation_direction(dir: Vector2) -> String:
 	# avalia primeiro a direção X, então rolagens na diagonal usam essa animação

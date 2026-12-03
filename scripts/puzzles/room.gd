@@ -155,6 +155,8 @@ func _spawn_enemy(spawn: RoomSpawn) -> void:
 		return
 
 	var enemy: Node2D = spawn.scene.instantiate()
+	# usa a escala da chunk (owner), ignorando a do grupo da arena, que deforma o inimigo
+	enemy_container.global_scale = (owner as Node2D).global_scale
 	enemy_container.add_child(enemy)
 	enemy.global_position = spawn.global_position
 
