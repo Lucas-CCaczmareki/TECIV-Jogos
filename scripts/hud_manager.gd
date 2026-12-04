@@ -117,7 +117,8 @@ func bind_companion(companion: Character) -> void:
 	wolf_menu_hud.bind(companion.stamina, companion.equipped_skill_info())
 	controller.opened.connect(_on_wolf_menu_opened)
 	controller.closed.connect(_on_wolf_menu_closed)
-	controller.open_failed.connect(wolf_menu_hud.show_warning)
+	controller.open_failed.connect(wolf_menu_hud.show_warning.bind("Vínculo insuficiente"))
+	controller.action_failed.connect(wolf_menu_hud.show_warning)
 	wolf_menu_hud.skill_pressed.connect(controller.use_skill)
 	wolf_menu_hud.close_pressed.connect(controller.close)
 
