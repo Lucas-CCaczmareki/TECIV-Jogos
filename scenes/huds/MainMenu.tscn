@@ -1,10 +1,19 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b331l3v7lrbjn"]
 
-[ext_resource type="Script" path="res://scripts/huds/main_menu.gd" id="1_script"]
-[ext_resource type="Theme" path="res://assets/ui/beastbond_theme.tres" id="2_theme"]
-[ext_resource type="FontFile" path="res://assets/fonts/pixel.ttf" id="3_title"]
-[ext_resource type="Texture2D" path="res://assets/art/conceptart extendida.jpg" id="4_bg"]
+[ext_resource type="Script" uid="uid://dpw0ecyyiwads" path="res://scripts/huds/main_menu.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://cjkx22fm2fih6" path="res://assets/ui/beastbond_theme.tres" id="2_theme"]
+[ext_resource type="FontFile" uid="uid://byg858c4lqmgb" path="res://assets/fonts/pixel.ttf" id="3_title"]
+[ext_resource type="Texture2D" uid="uid://qvhv38dwhxq2" path="res://assets/art/conceptart extendida.jpg" id="4_bg"]
 [ext_resource type="PackedScene" path="res://scenes/huds/ControlsScreen.tscn" id="5_controls"]
+
+[sub_resource type="Gradient" id="shade"]
+offsets = PackedFloat32Array(0, 0.45, 0.75)
+colors = PackedColorArray(0, 0, 0, 0.88, 0, 0, 0, 0.55, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="shade_tex"]
+gradient = SubResource("shade")
+width = 256
+height = 8
 
 [sub_resource type="LabelSettings" id="title_72"]
 font = ExtResource("3_title")
@@ -16,20 +25,7 @@ shadow_size = 0
 shadow_color = Color(0, 0, 0, 0.6)
 shadow_offset = Vector2(4, 4)
 
-
-[sub_resource type="Gradient" id="shade"]
-offsets = PackedFloat32Array(0, 0.45, 0.75)
-colors = PackedColorArray(0, 0, 0, 0.88, 0, 0, 0, 0.55, 0, 0, 0, 0)
-
-
-[sub_resource type="GradientTexture2D" id="shade_tex"]
-gradient = SubResource("shade")
-width = 256
-height = 8
-
-
-
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=1251279650]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -39,8 +35,7 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
-
-[node name="Background" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="." unique_id=639759354]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -51,8 +46,7 @@ texture = ExtResource("4_bg")
 expand_mode = 1
 stretch_mode = 6
 
-
-[node name="Shade" type="TextureRect" parent="."]
+[node name="Shade" type="TextureRect" parent="." unique_id=907789030]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -62,8 +56,7 @@ grow_vertical = 2
 texture = SubResource("shade_tex")
 expand_mode = 1
 
-
-[node name="Content" type="VBoxContainer" parent="."]
+[node name="Content" type="VBoxContainer" parent="." unique_id=1236533628]
 layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
@@ -75,38 +68,30 @@ offset_bottom = 190.0
 grow_vertical = 2
 theme_override_constants/separation = 16
 
-
-[node name="Title" type="Label" parent="Content"]
+[node name="Title" type="Label" parent="Content" unique_id=563721819]
 layout_mode = 2
 text = "BEASTBOND"
 label_settings = SubResource("title_72")
+horizontal_alignment = 1
 
-
-
-[node name="Spacer" type="Control" parent="Content"]
+[node name="Spacer" type="Control" parent="Content" unique_id=794087141]
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 
-
-[node name="Start" type="Button" parent="Content"]
+[node name="Start" type="Button" parent="Content" unique_id=2065479734]
 custom_minimum_size = Vector2(340, 46)
 layout_mode = 2
 text = "Iniciar jogo"
 
-
-[node name="Controls" type="Button" parent="Content"]
+[node name="Controls" type="Button" parent="Content" unique_id=255968971]
 custom_minimum_size = Vector2(340, 46)
 layout_mode = 2
 text = "Controles"
 
-
-[node name="Quit" type="Button" parent="Content"]
+[node name="Quit" type="Button" parent="Content" unique_id=1142970347]
 custom_minimum_size = Vector2(340, 46)
 layout_mode = 2
 text = "Sair"
 
-
-[node name="ControlsScreen" parent="." instance=ExtResource("5_controls")]
-visible = false
+[node name="ControlsScreen" parent="." unique_id=2053979063 instance=ExtResource("5_controls")]
 layout_mode = 1
-

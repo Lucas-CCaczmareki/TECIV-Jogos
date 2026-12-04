@@ -63,6 +63,22 @@ func _ready() -> void:
 	if damage_flash_target:
 		_normal_sprite_color = damage_flash_target.modulate
 
+	_use_character_light_mask(self)
+
+# Máscara de luz dos personagens (camada 2D render 2, "Personagens"). O cenário fica na 1.
+# O escurecimento do menu do lobo é uma luz que só afeta a camada 1, então personagens não
+# escurecem, mas continuam recebendo as outras luzes (tochas, sol): basta a luz incluir a camada 2.
+# Vale pra todo CanvasItem do personagem, inclusive os que entram depois (ex: armas)
+const CHARACTER_LIGHT_MASK := 2
+
+func _use_character_light_mask(node: Node) -> void:
+	if node is CanvasItem:
+		(node as CanvasItem).light_mask = CHARACTER_LIGHT_MASK
+	if not node.child_entered_tree.is_connected(_use_character_light_mask):
+		node.child_entered_tree.connect(_use_character_light_mask)
+	for child in node.get_children():
+		_use_character_light_mask(child)
+
 func _physics_process(delta: float) -> void:
 	var was_stunned := is_stunned() # guarda o estado antes de atualizar o timer
 	_character_stun_timer = maxf(_character_stun_timer - delta, 0.0)

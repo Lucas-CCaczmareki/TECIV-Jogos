@@ -6,9 +6,10 @@ class_name Companion
 #
 # Estados:
 #   FOLLOW    padrão: segue o jogador pela malha
-#   COMMANDED ordem de movimento (Q + clique): vai até o ponto, espera e volta a seguir
+#   COMMANDED menu do lobo aberto (WolfCommandController): o jogador move o lobo com WASD
 #   ATTACK    TODO: golpe com Hitbox; volta pro COMMANDED ao terminar
-#   HOLD      fica parado até receber outra ordem (persiste depois que o menu fecha)
+#   HOLD      fica parado até ser chamado (C). Entra ao fechar o menu se o lobo foi movido nele.
+#             Só fora de combate: se algum inimigo estiver alerta, o lobo volta a seguir
 #   DEAD      parado; o World decide se é game over (vidas conectadas)
 
 enum State { FOLLOW, COMMANDED, ATTACK, HOLD, DEAD }
@@ -29,10 +30,13 @@ enum State { FOLLOW, COMMANDED, ATTACK, HOLD, DEAD }
 @export var run_stop_distance: float = 200.0
 @export var run_speed_mult: float = 2.5
 
-@export_group("Comando")
-## Vínculo gasto por uso do comando (uma vez por abertura do Q). A regeneração é a recarga
-@export var command_cost: float = 100.0
-@export var command_stay_duration: float = 2.0 # tempo parado no ponto antes de voltar a seguir
+@export_group("Parado (HOLD)")
+## Marcador sobre a cabeça enquanto o lobo está em HOLD
+@export var hold_marker_offset := Vector2(0, -78)
+@export var hold_marker_size := 2.0 # escala do triângulo
+@export var hold_marker_color := Color(0.5, 0.93, 1.0) # mesma cor do Vínculo
+## Depois de tanto tempo parado, mostra "Chamar [C]" sobre o lobo
+@export var recall_hint_delay := 10.0
 
 @export_group("Skills")
 ## TODO (TDD 08): o jogador equipa 2 skills (3 com a Runa extra) no inventário.
@@ -52,17 +56,23 @@ signal command_cooldown_started(duration: float)
 # ==============================================================================
 # ESTADO
 # ==============================================================================
-var command_target := Vector2.ZERO
-var _command_stay_timer := 0.0
-var _command_used := false # já gastou Vínculo nesta abertura do menu
 var is_running := false
+var _state_before_command: State = State.FOLLOW
+var _moved_in_command := false # se foi movido no menu, fica onde foi deixado ao fechar
+var _hold_marker: Polygon2D
+var _recall_hint: InteractionPrompt
+var _hold_time := 0.0
+var _alerted_enemies := {} # ids dos inimigos em alerta (Events.enemy_alerted/calmed)
 
 # ==============================================================================
 # NÓS
 # ==============================================================================
 @onready var sprite: DirectionalSprite = $Sprite
 @onready var player: CharacterBody2D = get_tree().get_first_node_in_group("player")
-@onready var atk_sfx: AudioStreamPlayer = $AttackSound
+@onready var atk_sfx: AudioStreamPlayer = get_node_or_null("AttackSound") # removido da cena; o ataque vai pelo WeaponManager
+@onready var command_controller: WolfCommandController = $WolfCommandController
+
+const PROMPT_SCENE := preload("res://scenes/huds/InteractionPrompt.tscn")
 
 # ==============================================================================
 # CICLO DE VIDA
@@ -73,6 +83,9 @@ func _ready() -> void:
 	nav_agent.target_desired_distance = 16.0
 	if not Events.room_started.is_connected(_on_room_started):
 		Events.room_started.connect(_on_room_started)
+	_create_hold_marker()
+	Events.enemy_alerted.connect(_on_enemy_alerted)
+	Events.enemy_calmed.connect(_on_enemy_calmed)
 	# TODO: não tá funcionando, vou ter que arrumar. Enfim, ver oq tem que fazer agr
 	# acho que o principal é começar a focar nos scripts dos personagens ou das atk scenes
 	# e fazer as classes separadinhas direito
@@ -82,20 +95,15 @@ func _ready() -> void:
 	#weapon_pivot.set_aim(player.global_position)
 	#weapon_pivot.set_aim(get_global_mouse_position())
 
-# saiu do menu depois de usar: a regeneração volta e a recarga começa a contar.
-# No _process pra funcionar mesmo se o lobo estiver stunado
-func _process(_delta: float) -> void:
-	if _command_used and not Input.is_action_pressed("wolf_menu"):
-		_command_used = false
-		stamina.regen_paused = false
-		command_cooldown_started.emit(stamina.time_until(command_cost))
+func _process(delta: float) -> void:
+	_update_hold_marker(delta)
 
 # ==============================================================================
 # MOVIMENTO (máquina de estados)
 # ==============================================================================
 # TODO: collision shape should change depending on which animation the companion is having
 # TODO: o weapon pivot também vai ter que mudar dependendo de pra que lado o companion tá
-func _update_movement(delta: float) -> void:
+func _update_movement(_delta: float) -> void:
 	if state == State.DEAD:
 		move_velocity = Vector2.ZERO
 		return
@@ -105,13 +113,11 @@ func _update_movement(delta: float) -> void:
 		sprite.pause()
 		return
 
-	_handle_command_input()
-
 	match state:
 		State.FOLLOW:
 			_follow_player()
 		State.COMMANDED:
-			_move_to_command_target(delta)
+			_move_by_input()
 		State.ATTACK:
 			move_velocity = Vector2.ZERO # TODO: golpe com Hitbox (TDD 08)
 		State.HOLD:
@@ -119,6 +125,16 @@ func _update_movement(delta: float) -> void:
 
 	sprite.update_facing(move_velocity)
 	sprite.play_move(move_velocity != Vector2.ZERO, is_running)
+	_sync_animation_speed()
+
+# a animação acompanha a velocidade real: correndo a 2.5x com a mesma cadência do walk, as patas
+# "patinavam" (o lobo parecia deslizar). Também compensa a câmera lenta do menu
+func _sync_animation_speed() -> void:
+	var speed := move_velocity.length()
+	if speed > 0.0:
+		sprite.speed_scale = speed / get_speed()
+	else:
+		sprite.speed_scale = 1.0 / Engine.time_scale if state == State.COMMANDED else 1.0
 
 func _follow_player() -> void:
 	if not is_instance_valid(player):
@@ -136,18 +152,16 @@ func _follow_player() -> void:
 		is_running = false
 		move_velocity = Vector2.ZERO # para de se mover
 
-func _move_to_command_target(delta: float) -> void:
-	move_velocity = _nav_velocity(command_target, _move_speed(global_position.distance_to(command_target)))
-	if move_velocity != Vector2.ZERO:
-		return
-	is_running = false
+# menu aberto: WASD move o lobo (correr com o sprint). Sem malha: o jogador desvia das paredes
+func _move_by_input() -> void:
+	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if input != Vector2.ZERO:
+		_moved_in_command = true
+	is_running = input != Vector2.ZERO and Input.is_action_pressed("sprint")
+	# o lobo anda em tempo real durante a câmera lenta
+	move_velocity = input * get_speed() * (run_speed_mult if is_running else 1.0) / Engine.time_scale
 
-	# chegou (ou o ponto é inalcançável): espera e volta a seguir
-	_command_stay_timer -= delta
-	if _command_stay_timer <= 0.0:
-		follow()
-
-# longe do alvo corre (run_* e mais rápido); perto volta pro walk
+# longe do jogador corre (run_* e mais rápido); perto volta pro walk
 func _move_speed(distance_to_target: float) -> float:
 	if distance_to_target > run_start_distance:
 		is_running = true
@@ -165,29 +179,27 @@ func _teleport_distance() -> float:
 # ==============================================================================
 # ORDENS
 # ==============================================================================
-func _handle_command_input() -> void:
-	# Consulta as ações diretamente para o comando funcionar mesmo se outro nó consumir o evento do clique.
-	if not Input.is_action_pressed("wolf_menu") or not Input.is_action_just_pressed("fire"):
-		return
-
-	if not _command_used:
-		if not stamina.spend(command_cost):
-			return # ainda recarregando
-		_command_used = true
-		stamina.regen_paused = true
-
-	command_to(get_global_mouse_position())
-
-# vai até um ponto do mapa (o mais próximo dentro da malha, se clicar numa parede)
-func command_to(point: Vector2) -> void:
+# chamados pelo WolfCommandController ao abrir/fechar o menu
+func start_command() -> void:
 	if state == State.DEAD:
 		return
-	command_target = point
-	if nav_agent and NavigationServer2D.map_get_iteration_id(nav_agent.get_navigation_map()) > 0:
-		command_target = NavigationServer2D.map_get_closest_point(nav_agent.get_navigation_map(), point)
-	_command_stay_timer = command_stay_duration
-	_has_path_target = false # rota nova
+	_state_before_command = State.HOLD if state == State.HOLD else State.FOLLOW
+	_moved_in_command = false
+	is_running = false
 	state = State.COMMANDED
+
+func end_command() -> void:
+	sprite.speed_scale = 1.0
+	if state != State.COMMANDED and state != State.ATTACK:
+		return # morreu com o menu aberto
+	# movido no menu: fica onde foi deixado (fora de combate). Senão, volta ao que fazia antes
+	if _moved_in_command or _state_before_command == State.HOLD:
+		hold()
+	else:
+		follow()
+
+func is_moving() -> bool:
+	return move_velocity != Vector2.ZERO
 
 func follow() -> void:
 	if state == State.DEAD:
@@ -198,6 +210,10 @@ func follow() -> void:
 func hold() -> void:
 	if state == State.DEAD:
 		return
+	if in_combat():
+		follow() # em combate o lobo não fica parado pra trás
+		return
+	_hold_time = 0.0
 	state = State.HOLD
 	move_velocity = Vector2.ZERO
 	is_running = false
@@ -214,19 +230,85 @@ func summon_to_player() -> void:
 	_has_path_target = false
 	is_running = false
 
+# sala começou (a porta vai fechar): o lobo vai junto, mesmo se estava parado
 func _on_room_started(_room_id: StringName) -> void:
 	summon_to_player()
+	follow()
+
+# ==============================================================================
+# COMBATE (percepção dos inimigos, via Events)
+# ==============================================================================
+func in_combat() -> bool:
+	return not _alerted_enemies.is_empty()
+
+func _on_enemy_alerted(enemy_id: int) -> void:
+	_alerted_enemies[enemy_id] = true
+	if state == State.HOLD:
+		follow()
+
+func _on_enemy_calmed(enemy_id: int) -> void:
+	_alerted_enemies.erase(enemy_id)
+
+# ==============================================================================
+# MARCADOR DO HOLD
+# ==============================================================================
+func _create_hold_marker() -> void:
+	_hold_marker = Polygon2D.new()
+	_hold_marker.name = "HoldMarker"
+	# triângulo com contorno escuro, pra destacar em qualquer chão
+	var outline := Polygon2D.new()
+	outline.polygon = PackedVector2Array([Vector2(-10, -12), Vector2(10, -12), Vector2(0, 2)])
+	outline.color = Color(0.03, 0.08, 0.1, 0.9)
+	_hold_marker.add_child(outline)
+	var fill := Polygon2D.new()
+	fill.polygon = PackedVector2Array([Vector2(-7, -10), Vector2(7, -10), Vector2(0, 0)])
+	fill.color = hold_marker_color
+	_hold_marker.add_child(fill)
+	_hold_marker.scale = Vector2.ONE * hold_marker_size
+	_hold_marker.z_index = 10
+	_hold_marker.visible = false
+	add_child(_hold_marker)
+
+	# "Chamar [C]": a tecla vem do InputMap
+	_recall_hint = PROMPT_SCENE.instantiate() as InteractionPrompt
+	_recall_hint.text = "Chamar"
+	_recall_hint.action = &"wolf_recall"
+	add_child(_recall_hint)
+
+func _update_hold_marker(delta: float) -> void:
+	var holding := state == State.HOLD
+	_hold_marker.visible = holding
+	if not holding:
+		_hold_time = 0.0
+		if _recall_hint.visible:
+			_recall_hint.set_shown(false)
+		return
+	# flutua devagar pra chamar atenção sem poluir
+	var bob := sin(Time.get_ticks_msec() / 1000.0 * 4.0) * 3.0
+	_hold_marker.position = hold_marker_offset + Vector2(0, bob)
+
+	_hold_time += delta
+	if _hold_time >= recall_hint_delay and not _recall_hint.visible:
+		_recall_hint.position = hold_marker_offset - Vector2(0, 14.0 * hold_marker_size)
+		_recall_hint.set_shown(true)
 
 # ==============================================================================
 # SKILLS (TDD 08) — STUBS
 # O WolfCommandController (menu com câmera lenta) vai chamar use_skill(i) pela tecla ou botão.
 # ==============================================================================
-## Custo da skill mais barata equipada: o menu só abre se houver Vínculo pra ela
-func cheapest_skill_cost() -> float:
-	var cheapest := INF
+const SKILL_NAMES := {
+	&"taunt": "Atrair inimigos",
+	&"restrain": "Restringir",
+	&"swap": "Trocar posição",
+	&"protect": "Proteger aliados",
+}
+
+## Nome e custo das skills equipadas, na ordem das teclas (pra HUD do menu)
+func equipped_skill_info() -> Array:
+	var info := []
 	for skill in equipped_skills:
-		cheapest = minf(cheapest, skill_costs.get(skill, INF))
-	return cheapest
+		info.append({"name": SKILL_NAMES.get(skill, String(skill)), "cost": float(skill_costs.get(skill, 0.0))})
+	return info
 
 func use_skill(index: int) -> bool:
 	if state == State.DEAD or index < 0 or index >= equipped_skills.size():
