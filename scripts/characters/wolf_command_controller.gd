@@ -5,6 +5,8 @@ class_name WolfCommandController
 #
 # Q abre: o tempo desacelera, o jogador fica travado e passa a controlar o lobo com WASD.
 # Clique esquerdo: o lobo vai até o inimigo/alavanca sob o cursor e golpeia (gasta Vínculo).
+# 1/2/3: skills equipadas (WolfSkill). Skills com alvo entram em mira: clique esquerdo ou a mesma
+# tecla confirma, botão direito (wolf_cancel) cancela sem custo. O Vínculo só sai na confirmação.
 # O "relógio" é o Vínculo: ficar no menu gasta, andar gasta mais e correr mais ainda.
 # Fecha quando o Vínculo acaba, por Q de novo, por C (chamar) ou pelo close() (botão "Encerrar").
 # Ao fechar: se o lobo foi movido, fica parado onde foi deixado (HOLD, só fora de combate);
@@ -16,6 +18,9 @@ signal opened
 signal closed
 signal open_failed # Vínculo insuficiente (a HUD pode dar um aviso)
 signal action_failed(message: String) # ordem recusada no menu (ex: falta Vínculo pro ataque)
+signal skill_used(index: int)
+signal aim_started(index: int, max_range: float)
+signal aim_ended
 
 @export_group("Vínculo")
 ## Vínculo mínimo pra abrir o menu
@@ -37,6 +42,7 @@ const TARGET_MASK := 2048 | 256 # enemy_hurtbox, interactable
 const TARGET_PICK_RADIUS := 28.0 # tolerância do clique (px do mundo)
 
 var is_open := false
+var aiming_index := -1 # skill em modo de mira (-1 = nenhuma)
 
 var _player: Character
 var _camera: Camera2D
@@ -64,9 +70,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("wolf_recall"):
 		get_viewport().set_input_as_handled()
 		recall()
+	elif is_open and event.is_action_pressed("wolf_cancel"):
+		get_viewport().set_input_as_handled()
+		cancel_aim()
 	elif is_open and event.is_action_pressed("fire"):
 		get_viewport().set_input_as_handled()
-		attack_at(wolf.get_global_mouse_position())
+		if aiming_index >= 0:
+			confirm_aim(wolf.get_global_mouse_position())
+		else:
+			attack_at(wolf.get_global_mouse_position())
 	elif is_open:
 		for i in SKILL_ACTIONS.size():
 			if event.is_action_pressed(SKILL_ACTIONS[i]):
@@ -121,6 +133,7 @@ func close() -> void:
 	if not is_open:
 		return
 	is_open = false
+	cancel_aim()
 
 	Engine.time_scale = 1.0
 	if is_instance_valid(_player):
@@ -176,9 +189,63 @@ func target_at(point: Vector2) -> Node2D:
 			best = target
 	return best
 
+# ==============================================================================
+# SKILLS
+# ==============================================================================
+## Tecla 1/2/3 ou botão da HUD. Na skill que já está em mira, confirma no cursor
 func use_skill(index: int) -> void:
-	if is_open:
-		wolf.use_skill(index)
+	if not is_open or wolf.state != Companion.State.COMMANDED:
+		return
+	var skill := wolf.get_skill(index)
+	if skill == null:
+		return
+	if aiming_index == index:
+		confirm_aim(wolf.get_global_mouse_position())
+		return
+	cancel_aim() # trocou de skill no meio da mira
+	if wolf.stamina.stamina < skill.cost:
+		action_failed.emit("Vínculo insuficiente")
+		return
+	if skill.needs_target:
+		aiming_index = index
+		aim_started.emit(index, skill.max_range)
+		return
+	_execute(index, null)
+
+func confirm_aim(point: Vector2) -> void:
+	if aiming_index < 0:
+		return
+	var skill := wolf.get_skill(aiming_index)
+	var target := skill.pick_target(wolf, target_at(point))
+	var reason := skill.check_use(wolf, target)
+	if reason != "":
+		action_failed.emit(reason) # continua mirando: o jogador tenta de novo ou cancela
+		return
+	var index := aiming_index
+	cancel_aim()
+	_execute(index, target)
+
+func cancel_aim() -> void:
+	if aiming_index < 0:
+		return
+	aiming_index = -1
+	aim_ended.emit()
+
+func _execute(index: int, target: Node2D) -> void:
+	var skill := wolf.get_skill(index)
+	var reason := skill.check_use(wolf, target)
+	if reason != "":
+		action_failed.emit(reason)
+		return
+	if not wolf.stamina.spend(skill.cost):
+		action_failed.emit("Vínculo insuficiente")
+		return
+	if not skill.use(wolf, target):
+		wolf.stamina.stamina += skill.cost # não aplicou: devolve sem disparar regen delay
+		wolf.stamina.stamina_changed.emit(wolf.stamina.stamina, wolf.stamina.max_stamina)
+		action_failed.emit("Não foi possível usar")
+		return
+	skill_used.emit(index)
 
 # ==============================================================================
 # CÂMERA

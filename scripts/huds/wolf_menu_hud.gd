@@ -19,12 +19,14 @@ const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3"]
 @onready var _bar: ProgressBar = $Content/Bottom/BondBar
 @onready var _bar_label: Label = $Content/Bottom/BondBar/Value
 @onready var _warning: Label = $Warning
+@onready var _aim_hint: Label = $Content/AimHint
 # um botão por tecla (1, 2, 3); os que não têm skill equipada ficam escondidos
 @onready var _skill_buttons: Array[Button] = [
 	$Content/Bottom/Skills/Skill1, $Content/Bottom/Skills/Skill2, $Content/Bottom/Skills/Skill3,
 ]
 
 var _skill_costs: Array[float] = []
+var _skill_names: Array[String] = []
 var _tween: Tween
 var _warning_tween: Tween
 
@@ -42,6 +44,7 @@ func _ready() -> void:
 ## skills: [{"name": String, "cost": float}, ...] na ordem das teclas 1, 2, 3
 func bind(stamina: StaminaComponent, skills: Array) -> void:
 	_skill_costs.clear()
+	_skill_names.clear()
 	for i in _skill_buttons.size():
 		var button := _skill_buttons[i]
 		button.visible = i < skills.size()
@@ -51,6 +54,7 @@ func bind(stamina: StaminaComponent, skills: Array) -> void:
 		button.text = "%s: %s" % [UIKeys.key_name(SKILL_ACTIONS[i]), skills[i]["name"]]
 		button.tooltip_text = "Custo: %d de Vínculo" % roundi(cost)
 		_skill_costs.append(cost)
+		_skill_names.append(skills[i]["name"])
 
 	if not stamina.stamina_changed.is_connected(_on_bond_changed):
 		stamina.stamina_changed.connect(_on_bond_changed)
@@ -79,7 +83,26 @@ func open() -> void:
 func close() -> void:
 	if _tween:
 		_tween.kill()
+	hide_aim()
 	_content.visible = false # some na hora: o jogador já voltou a controlar o personagem
+
+# ==============================================================================
+# MIRA (skills com alvo)
+# ==============================================================================
+func show_aim(index: int, _max_range: float) -> void:
+	var skill_key := UIKeys.key_name(SKILL_ACTIONS[index])
+	_aim_hint.text = "%s: escolha o alvo  ·  Confirmar [%s / %s]  ·  Cancelar [%s]" % [
+		_skill_names[index] if index < _skill_names.size() else "Skill",
+		UIKeys.key_name(&"fire"), skill_key, UIKeys.key_name(&"wolf_cancel"),
+	]
+	_aim_hint.visible = true
+	for i in _skill_buttons.size():
+		_skill_buttons[i].modulate = Color.WHITE if i == index else Color(1, 1, 1, 0.45)
+
+func hide_aim() -> void:
+	_aim_hint.visible = false
+	for button in _skill_buttons:
+		button.modulate = Color.WHITE
 
 func show_warning(message := "Vínculo insuficiente") -> void:
 	_warning.text = message
