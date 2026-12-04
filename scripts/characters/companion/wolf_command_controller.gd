@@ -173,11 +173,12 @@ func close() -> void:
 	closed.emit()
 	Events.wolf_menu_closed.emit()
 
-# C: dentro do menu, encerra e o lobo volta a seguir; fora, só chama de volta
+# C: dentro do menu, encerra e o lobo volta a seguir; fora, só chama de volta.
+# Sem caminho até o jogador (outro lado do esgoto, porta fechada...), o lobo teleporta
 func recall() -> void:
 	if is_open:
 		close()
-	wolf.follow()
+	wolf.recall()
 
 # clique no menu: ataca o alvo sob o cursor (ou golpeia na direção do clique)
 func attack_at(point: Vector2) -> void:

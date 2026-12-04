@@ -22,7 +22,18 @@ enum State { FOLLOW, COMMANDED, ATTACK, HOLD, DEAD }
 
 @export_group("Seguir")
 @export var follow_distance: float = 120.0
-@export_range(0.5, 3.0, 0.1) var teleport_distance_screens: float = 0.5
+
+# O lobo nunca teleporta sozinho por distância: corre pela malha. Só teleporta quando
+# não existe caminho (chamado com C), ao começar uma sala e quando fica preso
+@export_group("Teleporte e anti-prender")
+## Distâncias (dos pés do jogador) testadas pra reaparecer, em ordem de preferência
+@export var summon_distances: Array[float] = [80.0, 120.0, 160.0, 50.0]
+## Pés mais longe que isso da malha = preso (dentro da parede ou fora do mapa)
+@export var stuck_off_mesh_distance: float = 40.0
+## Tentando andar sem sair do lugar por tanto tempo: recalcula a rota (e se solta, se preciso)
+@export var stuck_no_progress_time: float = 1.5
+## Sem caminho até o jogador por tanto tempo: mostra "Chamar [C]"
+@export var unreachable_hint_delay: float = 1.5
 
 @export_group("Corrida")
 ## Corre quando o alvo (jogador ou ponto da ordem) está mais longe que isso
@@ -90,6 +101,10 @@ var _attack_target: Node2D # alvo da ordem de ataque (null = golpeia na direçã
 var _attack_direction := Vector2.DOWN
 var _attack_timer := 0.0 # tempo (real) restante pra alcançar o alvo
 var _swinging := false
+var _stuck_check_timer := 0.0
+var _progress_timer := 0.0
+var _progress_origin := Vector2.ZERO # onde estava no começo da janela de "sem progresso"
+var _unreachable_time := 0.0 # seguindo sem caminho até o jogador
 
 # ==============================================================================
 # NÓS
@@ -144,6 +159,8 @@ func _update_movement(_delta: float) -> void:
 		sprite.pause()
 		return
 
+	_check_stuck(_delta)
+
 	match state:
 		State.FOLLOW:
 			_follow_player()
@@ -185,15 +202,15 @@ func _follow_player() -> void:
 		return
 
 	var distance: float = global_position.distance_to(player.global_position)
-	if distance > _teleport_distance():
-		summon_to_player()
-		return
-
 	if distance > follow_distance:
 		move_velocity = _nav_velocity(player.global_position, _move_speed(distance))
 	else:
 		is_running = false
 		move_velocity = Vector2.ZERO # para de se mover
+
+	# longe e parado = a rota acabou antes do jogador (sem caminho): espera ser chamado (C)
+	var stranded := distance > follow_distance * 1.5 and move_velocity == Vector2.ZERO
+	_unreachable_time = _unreachable_time + get_physics_process_delta_time() if stranded else 0.0
 
 # menu aberto: WASD move o lobo (correr com o sprint). Sem malha: o jogador desvia das paredes
 func _move_by_input() -> void:
@@ -216,12 +233,6 @@ func _move_speed(distance_to_target: float) -> float:
 		is_running = false
 	return get_speed() * (run_speed_mult if is_running else 1.0)
 
-func _teleport_distance() -> float:
-	var screen_size := get_viewport_rect().size
-	var camera := player.get_node_or_null("Camera2D") as Camera2D
-	if camera != null and camera.zoom.x > 0.0 and camera.zoom.y > 0.0:
-		screen_size /= camera.zoom
-	return screen_size.length() * teleport_distance_screens
 
 # ==============================================================================
 # ORDENS
@@ -378,22 +389,158 @@ func hold() -> void:
 	move_velocity = Vector2.ZERO
 	is_running = false
 
-func summon_to_player() -> void:
+## C (wolf_recall): volta a seguir. Só teleporta se não existir caminho até o jogador
+func recall() -> void:
+	if state == State.DEAD:
+		return
+	follow()
+	if not can_reach_player():
+		summon_to_player(true)
+
+## Teleporta pra perto do jogador, num ponto da malha alcançável a pé a partir dele
+## (nunca dentro de parede nem nas ilhas de chão fora do mapa)
+func summon_to_player(with_fx := false) -> void:
 	if not is_instance_valid(player) or state == State.DEAD:
 		return
+	var player_feet := _feet_of(player)
+	var dest = _safe_point_near(player_feet)
+	if dest == null:
+		# malha ainda não montou (início da chunk): do lado do jogador, pra onde ele anda.
+		# Se cair numa parede, o anti-prender corrige assim que a malha existir
+		var direction := player.velocity.normalized()
+		if direction == Vector2.ZERO:
+			direction = Vector2.RIGHT
+		dest = player_feet + direction * minf(follow_distance * 0.5, 64.0)
+	_teleport_feet_to(dest, with_fx)
 
-	var direction := player.velocity.normalized()
-	if direction == Vector2.ZERO:
-		direction = Vector2.RIGHT
-	global_position = player.global_position + direction * minf(follow_distance * 0.5, 64.0)
+## Existe caminho pela malha dos pés do lobo até o jogador
+func can_reach_player() -> bool:
+	if not is_instance_valid(player) or not _nav_ready():
+		return true # sem malha, não dá pra saber: não teleporta à toa
+	var map := nav_agent.get_navigation_map()
+	var goal := NavigationServer2D.map_get_closest_point(map, _feet_of(player))
+	var path := NavigationServer2D.map_get_path(map, _nav_anchor.global_position, goal, true)
+	return not path.is_empty() and path[path.size() - 1].distance_to(goal) <= 16.0
+
+# ==============================================================================
+# POSIÇÃO SEGURA E ANTI-PRENDER
+# ==============================================================================
+func _nav_ready() -> bool:
+	return nav_agent != null and NavigationServer2D.map_get_iteration_id(nav_agent.get_navigation_map()) != 0
+
+func _feet_of(node: Node2D) -> Vector2:
+	var feet := node.get_node_or_null("FeetShape") as Node2D
+	return feet.global_position if feet else node.global_position
+
+## Ponto da malha perto de center onde os pés do lobo cabem e que se alcança a pé a partir de
+## center (o caminho não pode dar a volta numa parede). null se não achar
+func _safe_point_near(center: Vector2) -> Variant:
+	if not _nav_ready():
+		return null
+	var map := nav_agent.get_navigation_map()
+	var anchor := NavigationServer2D.map_get_closest_point(map, center)
+	var start_angle := (global_position - center).angle() # prefere o lado de onde o lobo está
+	for dist in summon_distances:
+		for i in 12:
+			var wanted := anchor + Vector2.RIGHT.rotated(start_angle + TAU * i / 12.0) * dist
+			var point := NavigationServer2D.map_get_closest_point(map, wanted)
+			if point.distance_to(wanted) > 8.0:
+				continue # cairia na parede: a malha empurrou o ponto pra longe
+			if _path_connects(map, anchor, point) and not _feet_blocked(point):
+				return point
+	return anchor if not _feet_blocked(anchor) else null
+
+func _path_connects(map: RID, from: Vector2, to: Vector2) -> bool:
+	var path := NavigationServer2D.map_get_path(map, from, to, true)
+	if path.is_empty() or path[path.size() - 1].distance_to(to) > 8.0:
+		return false
+	var length := 0.0
+	for i in range(1, path.size()):
+		length += path[i - 1].distance_to(path[i])
+	return length <= from.distance_to(to) * 2.0 + 40.0
+
+# os pés (um pouco menores, pra encostar não contar) sobrepõem parede ou outro corpo?
+func _feet_blocked(point: Vector2) -> bool:
+	var feet := get_node_or_null("FeetShape") as CollisionShape2D
+	if feet == null or feet.shape == null:
+		return false
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = feet.shape
+	query.transform = Transform2D(0.0, feet.global_scale * 0.8, 0.0, point)
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	return not get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+func _teleport_feet_to(point: Vector2, with_fx := false) -> void:
+	var from := _nav_anchor.global_position
+	global_position += point - from
 	move_velocity = Vector2.ZERO
+	knockback_velocity = Vector2.ZERO
+	velocity = Vector2.ZERO
 	_has_path_target = false
 	is_running = false
+	_progress_origin = point
+	_progress_timer = 0.0
+	if with_fx and from.distance_to(point) > 1.0:
+		SkillFX.burst(get_parent(), from)
+		SkillFX.burst(get_parent(), point)
+		SkillFX.flash(self)
 
-# sala começou (a porta vai fechar): o lobo vai junto, mesmo se estava parado
+# Preso: pés fora da malha (dentro de parede, fora do mapa, empurrado numa quina) ou tentando
+# andar sem sair do lugar. Volta pro ponto válido mais próximo (ou pra perto do jogador)
+func _check_stuck(delta: float) -> void:
+	_stuck_check_timer -= delta
+	if _stuck_check_timer > 0.0 or not _nav_ready():
+		return
+	_stuck_check_timer = 0.25
+	var map := nav_agent.get_navigation_map()
+	var feet := _nav_anchor.global_position
+	var closest := NavigationServer2D.map_get_closest_point(map, feet)
+	# no menu o jogador pode levar o lobo pra fora da malha (beirada, esgoto): aí só conta
+	# estar dentro de parede. Sozinho, sair da malha já é estar preso
+	var off_mesh := feet.distance_to(closest) > stuck_off_mesh_distance and not _in_command()
+	if off_mesh or _feet_blocked(feet):
+		_unstick(closest)
+		return
+
+	# sem progresso: só vale quando o lobo está tentando se mover sozinho (não no WASD do menu)
+	var trying := move_velocity != Vector2.ZERO and (state == State.FOLLOW or state == State.ATTACK)
+	if not trying or feet.distance_to(_progress_origin) > 12.0:
+		_progress_origin = feet
+		_progress_timer = 0.0
+		return
+	_progress_timer += 0.25
+	if _progress_timer >= stuck_no_progress_time:
+		_progress_timer = 0.0
+		_has_path_target = false # rota nova
+		if feet.distance_to(closest) > 4.0:
+			_unstick(closest)
+
+func _unstick(closest: Vector2) -> void:
+	var dest = _safe_point_near(closest)
+	if dest == null:
+		summon_to_player()
+	else:
+		_teleport_feet_to(dest)
+
+# sala começou (a porta vai fechar): o lobo vai junto, mesmo se estava parado.
+# Espera a malha ser refeita com a porta fechada, senão o "alcançável" ainda incluiria
+# o lado de fora da porta
 func _on_room_started(_room_id: StringName) -> void:
-	summon_to_player()
 	follow()
+	if not _nav_ready():
+		summon_to_player()
+		return
+	var map := nav_agent.get_navigation_map()
+	var iteration := NavigationServer2D.map_get_iteration_id(map)
+	for i in 30: # ~0,5 s no máximo
+		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
+		if NavigationServer2D.map_get_iteration_id(map) != iteration:
+			break
+	if not can_reach_player():
+		summon_to_player()
 
 # ==============================================================================
 # COMBATE (percepção dos inimigos, via Events)
@@ -440,8 +587,11 @@ func _update_hold_marker(delta: float) -> void:
 	_hold_marker.visible = holding
 	if not holding:
 		_hold_time = 0.0
-		if _recall_hint.visible:
-			_recall_hint.set_shown(false)
+		# seguindo sem caminho até o jogador: "Chamar [C]" (o C teleporta)
+		var stranded := state == State.FOLLOW and _unreachable_time >= unreachable_hint_delay
+		if stranded != _recall_hint.visible:
+			_recall_hint.position = hold_marker_offset - Vector2(0, 14.0 * hold_marker_size)
+			_recall_hint.set_shown(stranded)
 		return
 	# flutua devagar pra chamar atenção sem poluir
 	var bob := sin(Time.get_ticks_msec() / 1000.0 * 4.0) * 3.0
