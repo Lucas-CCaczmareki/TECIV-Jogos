@@ -5,6 +5,9 @@ var traversed_rooms: Dictionary = {}
 var companion_met := false
 var puzzle_2_completed := false
 var objective := "" # mostrado no pause
+# checkpoint da troca de chunk: vazio = chunk inicial
+var checkpoint_chunk := ""
+var checkpoint_weapons: Array[PackedScene] = []
 
 const MAIN_SCENE := "res://scenes/Main.tscn"
 
@@ -39,9 +42,15 @@ func new_run() -> void:
 	companion_met = false
 	puzzle_2_completed = false
 	objective = ""
+	checkpoint_chunk = ""
+	checkpoint_weapons.clear()
+
+func save_checkpoint(chunk_path: String, weapons: Array[PackedScene]) -> void:
+	checkpoint_chunk = chunk_path
+	checkpoint_weapons = weapons
 
 # continua depois do game over: recarrega o mundo mantendo o progresso.
-# TODO: ainda não há checkpoints; volta pro PlayerSpawnPoint da chunk inicial
+# Volta pro PlayerSpawnPoint da chunk do último checkpoint (ou da inicial)
 func respawn() -> void:
 	_with_main(func(main: Main): main.start_world())
 

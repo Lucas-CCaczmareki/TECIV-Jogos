@@ -5,6 +5,10 @@ extends Node2D
 ## Vidas conectadas: a morte do lobo também encerra a partida. Desligue pra testar com calma.
 @export var linked_lives := true
 @export var game_over_delay := 1.2 # tempo da morte na tela antes do game over
+@export_group("Testes")
+## Nasce com todas as armas do WeaponManager. Ignorado no jogo exportado em release
+@export var start_with_all_weapons := false
+@export_group("")
 
 var _run_failed := false
 
@@ -28,6 +32,11 @@ func _ready() -> void:
 	add_child(chunk_manager)
 
 	var weapon_manager := player.get_node("WeaponManager") as WeaponManager
+	# renascendo num checkpoint: devolve as armas que o jogador tinha ao chegar nele
+	for scene in Game.checkpoint_weapons:
+		weapon_manager.grant_weapon(scene)
+	if start_with_all_weapons and OS.is_debug_build():
+		weapon_manager.unlock_configured_weapons()
 	weapon_manager.weapon_changed.connect($HudManager.bind_weapon)
 	$HudManager.bind_weapon(weapon_manager.get_weapon())
 

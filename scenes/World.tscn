@@ -5,13 +5,10 @@
 [ext_resource type="Script" uid="uid://dmeup5nle0jwx" path="res://scripts/hud_manager.gd" id="4_d1c63"]
 [ext_resource type="PackedScene" uid="uid://cdswflmlt8t05" path="res://scenes/huds/AmmoHUD.tscn" id="5_1lgw5"]
 [ext_resource type="PackedScene" uid="uid://d0qrnpy1453bv" path="res://scenes/world/Chunk_manager.tscn" id="6_chunkmgr"]
-
 [ext_resource type="PackedScene" path="res://scenes/huds/CharacterHUD.tscn" id="7_charhud"]
-[ext_resource type="Texture2D" path="res://assets/art/mc_icon_hud.png" id="8_mcicon"]
-[ext_resource type="Texture2D" path="res://assets/art/wolf_icon_hud.png" id="9_wolficon"]
-
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/crosshair.png" id="10_cross"]
-
+[ext_resource type="Texture2D" uid="uid://cqaayhxa13f1h" path="res://assets/art/mc_icon_hud.png" id="8_mcicon"]
+[ext_resource type="Texture2D" uid="uid://b74dov2iclmq8" path="res://assets/art/wolf_icon_hud.png" id="9_wolficon"]
+[ext_resource type="Texture2D" uid="uid://fjtef7pl0fw0" path="res://assets/sprites/ui/crosshair.png" id="10_cross"]
 [ext_resource type="PackedScene" path="res://scenes/huds/PauseScreen.tscn" id="11_pause"]
 [ext_resource type="PackedScene" path="res://scenes/huds/ControlsScreen.tscn" id="12_controls"]
 [ext_resource type="PackedScene" path="res://scenes/huds/InventoryScreen.tscn" id="13_inventory"]
@@ -22,11 +19,11 @@ y_sort_enabled = true
 script = ExtResource("1_32lhk")
 player_scene = ExtResource("2_7g83o")
 chunks_scene = ExtResource("6_chunkmgr")
+start_with_all_weapons = true
 
 [node name="HudManager" type="CanvasLayer" parent="." unique_id=595160060]
 script = ExtResource("4_d1c63")
 ammo_hud_scene = ExtResource("5_1lgw5")
-crosshair_texture = ExtResource("10_cross")
 character_hud_scene = ExtResource("7_charhud")
 pause_screen_scene = ExtResource("11_pause")
 controls_screen_scene = ExtResource("12_controls")
@@ -34,5 +31,6 @@ inventory_screen_scene = ExtResource("13_inventory")
 game_over_screen_scene = ExtResource("14_gameover")
 player_portrait = ExtResource("8_mcicon")
 companion_portrait = ExtResource("9_wolficon")
+crosshair_texture = ExtResource("10_cross")
 
 [node name="Projectiles" type="Node2D" parent="." unique_id=565893124 groups=["projectiles"]]

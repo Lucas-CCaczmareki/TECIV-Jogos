@@ -48,6 +48,16 @@ func grant_weapon(scene: PackedScene) -> bool:
 		weapon_changed.emit(active_weapon)
 	return true
 
+# cenas das armas possuídas, com as equipadas primeiro (pra voltarem nos mesmos slots)
+func get_owned_scenes() -> Array[PackedScene]:
+	var owned: Array[PackedScene] = []
+	for weapon in slots:
+		owned.append(_unlocked_scenes[weapons.find(weapon)])
+	for scene in _unlocked_scenes:
+		if not owned.has(scene):
+			owned.append(scene)
+	return owned
+
 func unlock_configured_weapons() -> void:
 	for scene in weapon_scenes:
 		grant_weapon(scene)
