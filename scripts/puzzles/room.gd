@@ -6,12 +6,18 @@ class_name Room
 # Sala limpa não reativa.
 # Cada onda só começa quando todos os inimigos da anterior morreram.
 
+# ==============================================================================
+# SIGNALS
+# ==============================================================================
 signal started
 signal wave_started(wave_index: int)
 signal cleared
 
 enum State { IDLE, ACTIVE, CLEARED }
 
+# ==============================================================================
+# AJUSTES (editáveis no Inspector)
+# ==============================================================================
 @export var room_id: StringName
 ## Esta sala só inicia ao retornar pelo sensor, depois de uma primeira travessia.
 @export var activate_on_return := false
@@ -28,6 +34,9 @@ enum State { IDLE, ACTIVE, CLEARED }
 @export var entry_blockers: Array[CollisionShape2D] = []
 @export var exit_blockers: Array[CollisionShape2D] = []
 
+# ==============================================================================
+# ESTADO
+# ==============================================================================
 var state: State = State.IDLE
 
 var _spawns: Array[RoomSpawn] = []
@@ -40,6 +49,9 @@ var _wave_advance_queued := false
 var _pending_entry_player: Node2D
 var _was_active := false # já trancou nesta partida (a névoa some com fade só nesse caso)
 
+# ==============================================================================
+# CICLO DE VIDA
+# ==============================================================================
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
@@ -83,6 +95,9 @@ func restore_as_cleared() -> void:
 	set_deferred("monitoring", false)
 	_set_all_gates.call_deferred(true)
 
+# ==============================================================================
+# ENTRADA DO JOGADOR
+# ==============================================================================
 func _on_body_entered(body: Node2D) -> void:
 	if state != State.IDLE or not body.is_in_group("player"):
 		return
@@ -133,6 +148,9 @@ func _start() -> void:
 	Events.room_started.emit(room_id)
 	_next_wave()
 
+# ==============================================================================
+# ONDAS
+# ==============================================================================
 func _next_wave() -> void:
 	if state != State.ACTIVE:
 		return
@@ -204,6 +222,9 @@ func _advance_wave_if_empty() -> void:
 	if state == State.ACTIVE and is_inside_tree() and _alive == 0 and _pending == 0:
 		_next_wave()
 
+# ==============================================================================
+# FIM DA SALA E PASSAGENS (portas, bloqueios e névoa)
+# ==============================================================================
 func _clear() -> void:
 	state = State.CLEARED
 	_set_all_gates(true)

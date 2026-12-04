@@ -1,11 +1,18 @@
 extends CharacterBody2D
 class_name Character
 
-@onready var health: HealthComponent = $HealthComponent
-@onready var stamina: StaminaComponent = $StaminaComponent
-@onready var hurtbox: Hurtbox = get_node_or_null("Hurtbox") # opcional: o Slime (script antigo) ainda não tem. Quem tem precisa chamar o nó de "Hurtbox"
+# Base de Player, Companion e Enemy (TDD 05). Junta o que todo personagem tem:
+# vida e stamina (componentes filhos), Hurtbox, empurrão (knockback), stun, efeitos
+# visuais (CharacterFX), modificadores e a navegação pela malha (só quem anda sozinho).
+# Os filhos definem o movimento em _update_movement() e PRECISAM chamar super() no _ready.
 
+# ==============================================================================
+# AJUSTES (editáveis no Inspector)
+# ==============================================================================
 @export var base_speed: float = 200.0
+@export var knockback_friction: float = 600.0 # atrito c/ o chao. pesado move -, leve move +
+@export_range (0.0, 1.0) var knockback_resistance: float = 0.0   # 0 = 0% = normal, 1 = 100% = imune (bosses).
+
 @export_group("Damage Flash")
 @export var damage_flash_target: CanvasItem
 @export var damage_flash_duration: float = 0.4
@@ -14,12 +21,23 @@ class_name Character
 ## Força do amarelo do stun (0-1)
 @export_range(0.0, 1.0) var stun_visual_strength: float = 0.6
 
-var _last_health: int = 0
-# efeitos visuais (dano, stun, congelado...): todos pelo shader character_fx (CharacterFX)
-var fx: CharacterFX
+# Navegação pela malha: usada por quem anda sozinho (inimigos e lobo). O Player não usa
+@export_group("Navegação")
+@export var path_refresh: float = 0.2 # de quanto em quanto tempo (s) recalcula a rota
+@export var repath_distance: float = 8.0
+@export_group("")
 
+# Máscara de luz dos personagens (camada 2D render 2, "Personagens"). O cenário fica na 1.
+# O escurecimento do menu do lobo é uma luz que só afeta a camada 1, então personagens não
+# escurecem, mas continuam recebendo as outras luzes (tochas, sol): basta a luz incluir a camada 2.
+# Vale pra todo CanvasItem do personagem, inclusive os que entram depois (ex: armas)
+const CHARACTER_LIGHT_MASK := 2
 
+# ==============================================================================
+# ESTADO
+# ==============================================================================
 var move_velocity: Vector2 = Vector2.ZERO # por padrão, vem sem movimento. Ai a classe especializada sobreescreve
+var knockback_velocity: Vector2 = Vector2.ZERO
 
 var modifiers: Dictionary = {
 	"ammo_mult": 1.0,
@@ -30,34 +48,36 @@ var modifiers: Dictionary = {
 	"infinite_stamina": false,
 }
 
-var knockback_velocity: Vector2 = Vector2.ZERO
-@export var knockback_friction: float = 600.0 # atrito c/ o chao. pesado move -, leve move +
-@export_range (0.0, 1.0) var knockback_resistance: float = 0.0   # 0 = 0% = normal, 1 = 100% = imune (bosses).
-
+# efeitos visuais (dano, stun, congelado...): todos pelo shader character_fx (CharacterFX)
+var fx: CharacterFX
+var _last_health: int = 0
 var _character_stun_timer: float = 0.0
-
-# Navegação pela malha: usada por quem anda sozinho (inimigos e lobo). O Player não usa
-@export_group("Navegação")
-@export var path_refresh: float = 0.2 # de quanto em quanto tempo (s) recalcula a rota
-@export var repath_distance: float = 8.0
-@export_group("")
 
 var nav_agent: NavigationAgent2D
 var _nav_anchor: Node2D # ponto que navega: os pés, não a origem do nó
 var _has_path_target: bool = false
 var _path_timer: float = 0.0
 
+# ==============================================================================
+# NÓS
+# ==============================================================================
+@onready var health: HealthComponent = $HealthComponent
+@onready var stamina: StaminaComponent = $StaminaComponent
+@onready var hurtbox: Hurtbox = get_node_or_null("Hurtbox") # opcional: o Slime (script antigo) ainda não tem. Quem tem precisa chamar o nó de "Hurtbox"
+
+# ==============================================================================
+# CICLO DE VIDA
+# ==============================================================================
 func _ready() -> void:
 	# os filhos vão ser obrigados a chamar o super() aqui
 	health.died.connect(_on_died)
-	
+
 	# o componente avisa por signal, o dono (pai) é quem reage
 	if hurtbox:
 		hurtbox.damaged.connect(take_damage)
 		hurtbox.knockback_requested.connect(apply_knockback)
 		hurtbox.stun_requested.connect(stun)
-	pass
-	
+
 	_last_health = health.health
 	health.health_changed.connect(_on_health_changed)
 
@@ -65,11 +85,17 @@ func _ready() -> void:
 
 	_use_character_light_mask(self)
 
-# Máscara de luz dos personagens (camada 2D render 2, "Personagens"). O cenário fica na 1.
-# O escurecimento do menu do lobo é uma luz que só afeta a camada 1, então personagens não
-# escurecem, mas continuam recebendo as outras luzes (tochas, sol): basta a luz incluir a camada 2.
-# Vale pra todo CanvasItem do personagem, inclusive os que entram depois (ex: armas)
-const CHARACTER_LIGHT_MASK := 2
+func _physics_process(delta: float) -> void:
+	var was_stunned := is_stunned() # guarda o estado antes de atualizar o timer
+	_character_stun_timer = maxf(_character_stun_timer - delta, 0.0)
+	if was_stunned and not is_stunned():
+		_end_stun_visual()
+
+	_path_timer -= delta
+	_update_movement(delta) # filhos usam isso pra definir move_velocity
+	_decay_knockback(delta)
+	velocity = move_velocity + knockback_velocity # combina direçãos do vet de movimento e knockback (podem se anular ou somar)
+	move_and_slide()
 
 func _use_character_light_mask(node: Node) -> void:
 	if node is CanvasItem:
@@ -79,24 +105,23 @@ func _use_character_light_mask(node: Node) -> void:
 	for child in node.get_children():
 		_use_character_light_mask(child)
 
-func _physics_process(delta: float) -> void:
-	var was_stunned := is_stunned() # guarda o estado antes de atualizar o timer
-	_character_stun_timer = maxf(_character_stun_timer - delta, 0.0)
-	if was_stunned and not is_stunned():
-		_end_stun_visual()
-	
-	
-	_path_timer -= delta
-	_update_movement(delta) # filhos usam isso pra definir move_velocity
-	_decay_knockback(delta)
-	velocity = move_velocity + knockback_velocity # combina direçãos do vet de movimento e knockback (podem se anular ou somar)
-	move_and_slide()
-
+# ==============================================================================
+# MÉTODOS VIRTUAIS (os filhos sobrescrevem)
+# ==============================================================================
 # método virtual, deve ser implementado pelos filhos
 func _update_movement(_delta: float) -> void:
 	pass
 
-### NAVEGAÇÃO
+# define "método virtual" que as classes filhas devem sobre-escrever
+func _on_died() -> void:
+	push_warning("does nothing. must be overwritten")
+
+func _update_animation() -> void:
+	push_error("animation method must be overwritten on enemy")
+
+# ==============================================================================
+# NAVEGAÇÃO
+# ==============================================================================
 # cria o agente de navegação. Chamar no _ready de quem anda pela malha
 func _setup_navigation() -> void:
 	# deslizar pelas paredes em qualquer ângulo (o padrão trava em batidas quase de frente)
@@ -147,39 +172,33 @@ func _nav_velocity(pos: Vector2, speed: float) -> Vector2:
 
 	return (offset / delta).limit_length(speed)
 
-# getter que retorna o valor efetivo da speed
-func get_speed() -> float:
-	return base_speed * modifiers["speed_mult"]
-
-# define "método virtual" que as classes filhas devem sobre-escrever
-func _on_died() -> void:
-	push_warning("does nothing. must be overwritten")
-	
+# ==============================================================================
+# VIDA E DANO
+# ==============================================================================
 func take_damage(amount: int) -> void:
 	health.take_damage(amount) # repassa pro componente de vida
 
-# TODAS modificações (pra aplicar e pra voltar pro padrão) devem passar pelo set_modifier
-# isso garante que os efeitos dos powerups são repassados pros componentes (nodos filhos)
-func set_modifier(key: String, value) -> void:
-	if not modifiers.has(key): # se a key colocada n existe
-		push_warning("Modificador desconhecido: " + key)
-		return
-		
-	modifiers[key] = value #seta o valor do modificar com o valor de entrada
-	# avisa os filhos que são responsáveis por alguma lógica afetada pelo mod
-	# ex: estamina infinita. Quando esse mod tá on tem que avisar o StaminaComponent
-	match key:
-		"infinite_stamina":
-			# se o filho tem stamina (NOT NULL), atualiza
-			if stamina: stamina.infinite = value
-		# ir acoplando os novos casos aqui
+func _on_health_changed(current: int, _maximum: int) -> void:
+	# Só aplica o efeito quando a vida diminui
+	if current < _last_health:
+		_flash_damage()
 
-### Sistema de KNOCKBACK	
+	_last_health = current
+
+# Aplica o vermelho imediatamente e retorna gradualmente à cor original.
+# Um dano novo cancela o flash anterior (o CharacterFX troca o tween)
+func _flash_damage() -> void:
+	fx.flash(damage_flash_color, damage_flash_duration)
+
+# ==============================================================================
+# KNOCKBACK
+# ==============================================================================
+### Sistema de KNOCKBACK
 func apply_knockback(impulse: Vector2) -> void:
 	# 1.0 (100%) - o quanto diminui(X% ex 40%)
 	# se fizesse direto * o qnt diminui, ele moveria 40% só, não 60%.
 	knockback_velocity = impulse * (1.0 - knockback_resistance)
-	
+
 # helper
 func _decay_knockback(delta: float) -> void:
 	## de.move_toward(para, passo)
@@ -187,6 +206,9 @@ func _decay_knockback(delta: float) -> void:
 	# delta faz isso ser por frames.
 	knockback_velocity = knockback_velocity.move_toward(Vector2.ZERO, knockback_friction * delta)
 
+# ==============================================================================
+# STUN
+# ==============================================================================
 func stun(duration: float) -> void:
 	if duration <= 0.0:
 		return
@@ -209,18 +231,25 @@ func _end_stun_visual() -> void:
 	# Retorna suavemente à cor original
 	fx.set_effect(CharacterFX.STUN, 0.0, stun_fade_duration)
 
-func _update_animation() -> void:
-	push_error("animation method must be overwritten on enemy")
+# ==============================================================================
+# API PÚBLICA
+# ==============================================================================
+# getter que retorna o valor efetivo da speed
+func get_speed() -> float:
+	return base_speed * modifiers["speed_mult"]
 
-func _on_health_changed(current: int, _maximum: int) -> void:
-	# Só aplica o efeito quando a vida diminui
-	if current < _last_health:
-		_flash_damage()
+# TODAS modificações (pra aplicar e pra voltar pro padrão) devem passar pelo set_modifier
+# isso garante que os efeitos dos powerups são repassados pros componentes (nodos filhos)
+func set_modifier(key: String, value) -> void:
+	if not modifiers.has(key): # se a key colocada n existe
+		push_warning("Modificador desconhecido: " + key)
+		return
 
-	_last_health = current
-
-
-# Aplica o vermelho imediatamente e retorna gradualmente à cor original.
-# Um dano novo cancela o flash anterior (o CharacterFX troca o tween)
-func _flash_damage() -> void:
-	fx.flash(damage_flash_color, damage_flash_duration)
+	modifiers[key] = value #seta o valor do modificar com o valor de entrada
+	# avisa os filhos que são responsáveis por alguma lógica afetada pelo mod
+	# ex: estamina infinita. Quando esse mod tá on tem que avisar o StaminaComponent
+	match key:
+		"infinite_stamina":
+			# se o filho tem stamina (NOT NULL), atualiza
+			if stamina: stamina.infinite = value
+		# ir acoplando os novos casos aqui
