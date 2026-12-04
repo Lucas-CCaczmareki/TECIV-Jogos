@@ -1725,6 +1725,13 @@
         de inimigos e ignora empurrão, como a do Player. O sprite fica parcialmente transparente e deixa um rastro de
         vento. <code>Companion.dodge(direção)</code> serve também à IA futura.
       </p>
+      <p>
+        <b>Fila de ataques:</b> o <code>WolfCommandController</code> guarda as ordens clicadas durante um ATTACK
+        (Vínculo cobrado no clique) e, a cada <code>Companion.attack_finished</code>, dá a próxima ordem. Alvo morto antes
+        da vez é pulado; botão direito (<code>wolf_cancel</code> fora da mira), fechar o menu ou um stun
+        (<code>attack_finished(interrupted)</code>) limpam a fila com <code>StaminaComponent.refund</code>.
+        <code>WolfAttackQueueMarkers</code> desenha a ordem sobre os alvos.
+      </p>
       <h3>Ciclo do menu</h3>
       <div class="fx" id="d11"></div>
       <script>
