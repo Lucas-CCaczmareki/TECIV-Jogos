@@ -12,6 +12,10 @@ class_name Companion
 #   HOLD      fica parado até ser chamado (C). Entra ao fechar o menu se o lobo foi movido nele.
 #             Só fora de combate: se algum inimigo estiver alerta, o lobo volta a seguir
 #   DEAD      parado; o World decide se é game over (vidas conectadas)
+#
+# Além dos estados: esquiva (só no menu por enquanto, dodge()), teleporte seguro (só sem
+# caminho até o jogador, chamado com C, ou ao começar uma sala) e anti-prender (volta pra
+# malha se ficar dentro de parede ou fora do mapa).
 
 enum State { FOLLOW, COMMANDED, ATTACK, HOLD, DEAD }
 
@@ -298,6 +302,23 @@ func mark_moved_in_command() -> void:
 func _in_command() -> bool:
 	return state == State.COMMANDED or state == State.ATTACK
 
+func follow() -> void:
+	if state == State.DEAD:
+		return
+	_has_path_target = false
+	state = State.FOLLOW
+
+func hold() -> void:
+	if state == State.DEAD:
+		return
+	if in_combat():
+		follow() # em combate o lobo não fica parado pra trás
+		return
+	_hold_time = 0.0
+	state = State.HOLD
+	move_velocity = Vector2.ZERO
+	is_running = false
+
 # ==============================================================================
 # ATAQUE (ordem do menu)
 # ==============================================================================
@@ -401,23 +422,9 @@ func _cancel_attack() -> void:
 	hitbox.disable()
 	move_velocity = Vector2.ZERO
 
-func follow() -> void:
-	if state == State.DEAD:
-		return
-	_has_path_target = false
-	state = State.FOLLOW
-
-func hold() -> void:
-	if state == State.DEAD:
-		return
-	if in_combat():
-		follow() # em combate o lobo não fica parado pra trás
-		return
-	_hold_time = 0.0
-	state = State.HOLD
-	move_velocity = Vector2.ZERO
-	is_running = false
-
+# ==============================================================================
+# TELEPORTE (chamar com C, início de sala, queda no esgoto)
+# ==============================================================================
 ## C (wolf_recall): volta a seguir. Só teleporta se não existir caminho até o jogador
 func recall() -> void:
 	if state == State.DEAD:
@@ -465,6 +472,25 @@ func fall_to(point: Vector2) -> void:
 		_moved_in_command = true
 	elif state != State.HOLD:
 		follow()
+
+# sala começou (a porta vai fechar): o lobo vai junto, mesmo se estava parado.
+# Espera a malha ser refeita com a porta fechada, senão o "alcançável" ainda incluiria
+# o lado de fora da porta
+func _on_room_started(_room_id: StringName) -> void:
+	follow()
+	if not _nav_ready():
+		summon_to_player()
+		return
+	var map := nav_agent.get_navigation_map()
+	var iteration := NavigationServer2D.map_get_iteration_id(map)
+	for i in 30: # ~0,5 s no máximo
+		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
+		if NavigationServer2D.map_get_iteration_id(map) != iteration:
+			break
+	if not can_reach_player():
+		summon_to_player()
 
 # ==============================================================================
 # POSIÇÃO SEGURA E ANTI-PRENDER
@@ -566,25 +592,6 @@ func _unstick(closest: Vector2) -> void:
 		summon_to_player()
 	else:
 		_teleport_feet_to(dest)
-
-# sala começou (a porta vai fechar): o lobo vai junto, mesmo se estava parado.
-# Espera a malha ser refeita com a porta fechada, senão o "alcançável" ainda incluiria
-# o lado de fora da porta
-func _on_room_started(_room_id: StringName) -> void:
-	follow()
-	if not _nav_ready():
-		summon_to_player()
-		return
-	var map := nav_agent.get_navigation_map()
-	var iteration := NavigationServer2D.map_get_iteration_id(map)
-	for i in 30: # ~0,5 s no máximo
-		await get_tree().physics_frame
-		if not is_inside_tree():
-			return
-		if NavigationServer2D.map_get_iteration_id(map) != iteration:
-			break
-	if not can_reach_player():
-		summon_to_player()
 
 # ==============================================================================
 # COMBATE (percepção dos inimigos, via Events)

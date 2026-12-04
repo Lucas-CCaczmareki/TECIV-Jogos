@@ -1,6 +1,9 @@
 extends Character
 class_name Enemy
 
+# ==============================================================================
+# ESTADO
+# ==============================================================================
 enum State { IDLE, CHASE, ATTACK, STUN, FREEZE, DEAD }
 # setter: toda troca de estado (inclusive nas classes filhas) avisa se o inimigo entrou ou saiu
 # do alerta. Alerta = qualquer estado além de IDLE e DEAD (perseguindo, atacando, stun, freeze)
@@ -11,6 +14,9 @@ var state: State = State.IDLE:
 		if _is_alert() != was_alert:
 			_announce_alert(not was_alert)
 
+# ==============================================================================
+# AJUSTES (editáveis no Inspector)
+# ==============================================================================
 @export var detection_range: float = 1400.0
 @export var lose_range_mult: float = 1.5 # só larga o alvo além de detection_range * isso (evita ficar alternando)
 @export var drop_table: DropTable
@@ -32,6 +38,9 @@ var state: State = State.IDLE:
 
 var _avoid_side: float = 0.0 # lado escolhido no desvio (0 = não está desviando)
 
+# ==============================================================================
+# NÓS E ESTADO INTERNO
+# ==============================================================================
 @onready var health_bar: EnemyHealthBar = get_node_or_null("EnemyHealthBar")
 
 var _stun_timer: float = 0.0
@@ -51,6 +60,9 @@ var _taunt_marker: Node2D # losango sobre a cabeça enquanto está atraído
 var target: Node2D = null
 var vision_ray: RayCast2D
 
+# ==============================================================================
+# CICLO DE VIDA E MÁQUINA DE ESTADOS
+# ==============================================================================
 func _ready() -> void:
 	super()
 	
@@ -169,6 +181,9 @@ func _show_taunt_marker(value: bool) -> void:
 	if _taunt_marker:
 		_taunt_marker.visible = value
 
+# ==============================================================================
+# PERCEPÇÃO E PERSEGUIÇÃO
+# ==============================================================================
 func _pick_target() -> Node2D:
 	# se ta com taunt, retorna ele de alvo
 	if is_instance_valid(taunt_target):
@@ -214,6 +229,9 @@ func _move_toward(pos: Vector2) -> void:
 func _world_radius() -> float:
 	return personal_radius * absf(global_scale.x)
 
+# ==============================================================================
+# DESVIO DE OUTROS INIMIGOS
+# ==============================================================================
 # Se há um inimigo na frente, gira a direção pra contorná-lo. Mantém o lado até o caminho
 # ficar livre (senão ele fica tremendo entre esquerda e direita)
 func _avoid_enemies(desired: Vector2) -> Vector2:
@@ -278,6 +296,9 @@ func _physics_process(delta: float) -> void:
 	if state != State.DEAD and state != State.FREEZE:
 		_separate(delta)
 
+# ==============================================================================
+# ATAQUE
+# ==============================================================================
 ### Ataque / Lunge
 # Helpers pra inimigos que atacam com arma (a arma avisa início e fim por signal).
 # O Slime não usa isso (ataca por colisão, tem o lunge dele baseado em velocidade).
@@ -341,6 +362,9 @@ func _reset_lunge() -> void:
 func _cancel_attack() -> void:
 	_reset_lunge()
 
+# ==============================================================================
+# STUN E CONGELAMENTO (Restringir)
+# ==============================================================================
 func stun(duration: float) -> void:
 	if state == State.DEAD:
 		return
@@ -382,6 +406,9 @@ func _set_frozen_visual(value: bool) -> void:
 		# speed_scale (e não pause): os inimigos chamam play() todo frame
 		animated.speed_scale = 0.0 if value else 1.0
 
+# ==============================================================================
+# MORTE E DROPS
+# ==============================================================================
 func _drop_loot() -> void:
 	if drop_table == null:
 		return

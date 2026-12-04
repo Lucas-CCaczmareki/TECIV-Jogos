@@ -6,12 +6,18 @@ class_name Chunk
 #   - Ground e Walls (TileMapLayer): usados pra montar a malha de navegação
 #   - ChunkExit (opcional): gatilho pra próxima chunk
 
+# ==============================================================================
+# AJUSTES (editáveis no Inspector)
+# ==============================================================================
 @export var chunk_id := 0
 @export var companion_scene: PackedScene
 # folga das paredes, em pixels do mundo. Precisa ser menor que metade do corredor mais estreito
 # (1 tile = 80 px), senão a malha some ali e ninguém passa (ex: portas)
 @export var nav_agent_radius_px: float = 32.0 # >= raio dos pés do maior inimigo (slime ~33 px)
 
+# ==============================================================================
+# CICLO DE VIDA
+# ==============================================================================
 func _ready() -> void:
 	# respawn depois de já ter encontrado o lobo: ele volta junto do jogador.
 	# Na troca de chunk ele já existe (é filho do World), então não nasce outro
@@ -33,6 +39,9 @@ func _world_root() -> Node:
 	var player := get_tree().get_first_node_in_group("player")
 	return player.get_parent() if player else get_tree().current_scene
 
+# ==============================================================================
+# NAVEGAÇÃO (malha feita em tempo de execução)
+# ==============================================================================
 var _nav_region: NavigationRegion2D
 var _rebake_pending := false
 
@@ -112,6 +121,9 @@ func _queue_rebake() -> void:
 		if is_instance_valid(_nav_region):
 			_nav_region.navigation_polygon = poly)
 
+# ==============================================================================
+# CONTORNOS (paredes, portas e obstáculos)
+# ==============================================================================
 func _static_obstacle_outlines() -> Array[PackedVector2Array]:
 	var outlines: Array[PackedVector2Array] = []
 	var doors := find_children("*", "Door", true, false)
