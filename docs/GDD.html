@@ -888,7 +888,7 @@
           <br>
           <p><b>Design:</b> <span data-e="">Lobo espectral silencioso, geralmente se comunica por postura, olhar e ação. Quando estritamente necessário usa a linguagem humana</span></p>
           <br>
-          <p><b>Função no jogo:</b> <span data-e="">Companion controlável por menu contextual (mover, esquivar, atacar, ficar parado e até 2 habilidades especiais). 
+          <p><b>Função no jogo:</b> <span data-e="">Companion controlável por menu contextual (mover, esquivar, atacar, ficar parado e 2 habilidades especiais equipadas, 3 com a Runa extra). 
             Fora de combate, segue o jogador por IA simples. Sua vida é ligada à do protagonista. Possui barra de vida própria. A sua "barra de estamina" se traduz
             em um limite de ações que podem ser realizadas quando sua habilidade de desacelerar o tempo é utilizada.</span></p>
           <br>
@@ -1282,7 +1282,25 @@
           <td data-e="">Comando do lobo</td>
           <td data-e="">Q</td>
           <!-- <td data-e="">Botão de ombro</td> -->
-          <td data-e="">Abre o menu contextual do lobo e desacelera o tempo.</td>
+          <td data-e="">Abre o menu contextual do lobo e desacelera o tempo. Apertar Q de novo fecha o menu.</td>
+        </tr>
+        <tr>
+          <td data-e="">Chamar o lobo</td>
+          <td data-e="">C</td>
+          <!-- <td data-e="" class="ph"></td> -->
+          <td data-e="">Chama o lobo de volta para seguir o personagem. Funciona fora do menu, sem custo de Vínculo. Dentro do menu, fecha o menu e cancela o "ficar parado".</td>
+        </tr>
+        <tr>
+          <td data-e="">Habilidades do lobo</td>
+          <td data-e="">1 · 2 · 3</td>
+          <!-- <td data-e="" class="ph"></td> -->
+          <td data-e="">Usa a habilidade equipada no slot correspondente (só com o menu do lobo aberto). Habilidades com alvo entram em modo de mira.</td>
+        </tr>
+        <tr>
+          <td data-e="">Cancelar habilidade</td>
+          <td data-e="">Botão direito do mouse</td>
+          <!-- <td data-e="" class="ph"></td> -->
+          <td data-e="">No menu do lobo, cancela a mira de uma habilidade sem gastar Vínculo.</td>
         </tr>
               <tr>
           <td data-e="">Pausar</td>
@@ -1424,6 +1442,7 @@
                 '1':   { acao: 'Habilidades do lobo (no menu Q)', cat: 'wolf' },
                 '2':   { acao: 'Habilidades do lobo (no menu Q)', cat: 'wolf' },
                 '3':   { acao: 'Habilidades do lobo (no menu Q)', cat: 'wolf' },
+                C:     { acao: 'Chamar o lobo',   cat: 'wolf'   },
                 Tab:   { acao: 'Trocar arma',     cat: 'combat' },
                 Esc:   { acao: 'Pausar',          cat: 'sys'    }
               },
@@ -1432,7 +1451,8 @@
               // Apague a linha do que não for usar.
               mouse: {
                 move: { acao: 'Mirar',           cat: 'combat' },
-                left: { acao: 'Atirar / atacar', cat: 'combat' }
+                left: { acao: 'Atirar / atacar', cat: 'combat' },
+                right: { acao: 'Cancelar habilidade do lobo (no menu Q)', cat: 'wolf' }
               },
 
               // Ações sem tecla definida ainda (aparecem com "?" na legenda)
@@ -2038,8 +2058,15 @@
       <div class="box">
       <h3>Habilidades do lobo</h3>
       <p data-e="">Ao abrir o menu do lobo (Q), o tempo desacelera e o jogador escolhe ações para ele. 
-        Cada ação gasta parte da barra de <strong>Estamina</strong> do lobo, que limita quantas ações cabem em cada desaceleração. 
-        O lobo tem ações básicas (mover, esquivar, atacar e ficar parado) e começa com 1 habilidade especial equipada, escolhida dentre as quatro abaixo.</p>
+        Cada ação gasta parte da barra de <strong>Vínculo</strong> do lobo, que limita quantas ações cabem em cada desaceleração. 
+        O lobo tem ações básicas (mover, esquivar, atacar e ficar parado) e 2 slots de habilidade especial (3 com a Runa extra), preenchidos com as quatro abaixo.</p>
+      <ul>
+        <li data-e=""><strong>Mover:</strong> WASD. Ficar no menu já gasta Vínculo; andar gasta mais e correr mais ainda.</li>
+        <li data-e=""><strong>Atacar:</strong> clique esquerdo sobre um inimigo ou uma alavanca. O lobo vai até o alvo e golpeia. Gasta Vínculo.</li>
+        <li data-e=""><strong>Ficar parado:</strong> se o lobo foi movido durante o menu, ele fica onde foi deixado ao fechar (só fora de combate). C o chama de volta.</li>
+        <li data-e=""><strong>Habilidades iniciais:</strong> Trocar posição e Atrair inimigos. Restringir inimigos e Proteger aliados são liberadas ao longo da partida. A troca de habilidades equipadas é feita no inventário.</li>
+        <li data-e=""><strong>Custos:</strong> cada habilidade tem um custo próprio de Vínculo, ajustado em playtest.</li>
+      </ul>
       </div>
 
       <table>
@@ -2051,13 +2078,13 @@
         </tr>
         <tr>
           <td data-e="">Trocar posição</td>
-          <td data-e="">O protagonista e o lobo trocam de lugar instantaneamente.</td>
+          <td data-e="">O protagonista e o lobo trocam de lugar instantaneamente. Os dois sempre estão juntos nas salas de combate: quando uma sala tranca, o lobo é levado para dentro dela.</td>
           <!-- <td data-e="">20</td> -->
           <td data-e="">Escapar de cerco, atravessar áreas perigosas e reposicionar o lobo sem precisar andar até lá.</td>
         </tr>
         <tr>
           <td data-e="">Atrair inimigos</td>
-          <td data-e="">Os inimigos que conseguem ver o lobo passam a mirá-lo, em vez do protagonista, por tempo limitado.</td>
+          <td data-e="">Os inimigos próximos que conseguem ver o lobo passam a mirá-lo, em vez do protagonista, por tempo limitado.</td>
           <!-- <td data-e="">30</td> -->
           <td data-e="">Tirar a pressão do protagonista para recarregar, flanquear ou eliminar um alvo prioritário (Sniper, Sacerdote).</td>
         </tr>
@@ -2261,12 +2288,13 @@
       <div class="box">
         <h3>Menu de comandos do lobo</h3>
         <ul>
-          <li data-e=""><strong>Abrir:</strong> ao apertar Q, o tempo desacelera e o controle passa para o lobo. O jogador o move com WASD e usa as habilidades equipadas com 1, 2 e 3 (ou clicando nos botões).</li>
+          <li data-e=""><strong>Abrir:</strong> ao apertar Q, o tempo desacelera e o controle passa para o lobo. O jogador o move com WASD, ataca com o clique esquerdo e usa as habilidades equipadas com 1, 2 e 3 (ou clicando nos botões).</li>
           <li data-e=""><strong>Visual:</strong> o mundo escurece levemente para indicar que o menu está ativo. A HUD do protagonista continua visível, porém escurecida.</li>
-          <li data-e=""><strong>Timer:</strong> um relógio no canto superior direito mostra o tempo limite para permanecer controlando o lobo. Ao acabar, o controle volta ao protagonista.</li>
-          <li data-e=""><strong>Encerrar:</strong> botão logo abaixo do relógio para sair do menu antes do fim do tempo.</li>
-          <li data-e=""><strong>Barra de Vínculo:</strong> na parte inferior, mostra quanto o lobo ainda pode agir (X / X). Cada habilidade gasta uma parte da barra.</li>
+          <li data-e=""><strong>Timer:</strong> um relógio no canto superior direito mostra o Vínculo restante, que é o tempo limite para permanecer controlando o lobo. Ficar no menu gasta Vínculo, andar gasta mais e correr mais ainda. Ao acabar, o controle volta ao protagonista.</li>
+          <li data-e=""><strong>Encerrar:</strong> botão logo abaixo do relógio (ou Q) para sair do menu antes do fim do tempo. C também fecha o menu e chama o lobo de volta.</li>
+          <li data-e=""><strong>Barra de Vínculo:</strong> na parte inferior, mostra quanto o lobo ainda pode agir (X / X). Cada ação (atacar e habilidades) gasta uma parte da barra.</li>
           <li data-e=""><strong>Botões de habilidade:</strong> mostram o nome, o ícone e a tecla de cada habilidade equipada. O lobo equipa 2 (3 com a Runa extra) dentre as 4 disponíveis; a troca é feita na tela de inventário.</li>
+          <li data-e=""><strong>Contexto:</strong> os botões mostram o custo e ficam desabilitados quando falta Vínculo ou não há alvo válido no alcance. O alvo sob o cursor é destacado e uma dica mostra a ação possível (atacar, restringir).</li>
         </ul>
       </div>
 
@@ -2275,7 +2303,7 @@
       <div class="c2">
         <div class="box">
           <h3>Restringir inimigos (mira)</h3>
-          <p data-e="">Ao escolher Restringir, o cursor vira uma mira e uma linha indica o alcance da habilidade. O cursor muda de aparência ao passar sobre um alvo válido. Se o jogador clicar sem querer, apertar o botão da habilidade novamente cancela a ação sem gastar Vínculo.</p>
+          <p data-e="">Ao escolher Restringir, o cursor vira uma mira e uma linha indica o alcance da habilidade. O cursor muda de aparência ao passar sobre um alvo válido. O clique esquerdo ou a tecla da habilidade de novo confirma; o botão direito cancela a ação sem gastar Vínculo. Vale para toda habilidade com alvo.</p>
         </div>
         <div class="box">
           <h3>Interações</h3>
