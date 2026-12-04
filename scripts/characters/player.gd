@@ -81,7 +81,8 @@ func _ready() -> void:
 	_on_weapon_changed(weapon_manager.get_weapon())
 	
 func _process(delta: float) -> void:
-	if not is_dead and weapon_manager.get_weapon() != null:
+	# travado (menu do lobo): a arma não segue o mouse, que está comandando o lobo
+	if not is_dead and can_move and weapon_manager.get_weapon() != null:
 		weapon_manager.aim_at(get_global_mouse_position())
 	
 	_handle_weapon_input()
@@ -288,7 +289,8 @@ func _update_animation() -> void:
 	if is_dodging:
 		sprite.play_action("dodge")
 	else:
-		sprite.update_facing(get_global_mouse_position() - global_position)
+		if can_move: # travado (menu do lobo): continua olhando pra onde estava
+			sprite.update_facing(get_global_mouse_position() - global_position)
 
 		# arma atrás do corpo só quando mirando para cima (sem mexer em z_index)
 		weapon_pivot.show_behind_parent = (sprite.facing == "up")

@@ -21,6 +21,18 @@ func update_facing(aim: Vector2) -> void:
 	else:
 		facing = "right" if aim.x > 0 else "left"
 
+# Movimento: na diagonal prefere os sprites laterais (mesma lógica do
+# Player._get_dodge_animation_direction). min_lateral: fração mínima de X (direção normalizada)
+# pra contar como lateral, assim o "quase reto" do caminho da navegação não vira lado
+func update_facing_lateral(dir: Vector2, min_lateral := 0.2) -> void:
+	if dir == Vector2.ZERO:
+		return
+	var n := dir.normalized()
+	if absf(n.x) > min_lateral:
+		facing = "right" if n.x > 0 else "left"
+	else:
+		facing = "down" if n.y > 0 else "up"
+
 # running só vale pra quem tem as animações run_* (hoje, o lobo)
 func play_move(moving: bool, running := false) -> void:
 	if is_acting():
