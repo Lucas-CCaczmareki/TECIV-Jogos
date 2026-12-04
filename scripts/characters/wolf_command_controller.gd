@@ -21,6 +21,7 @@ signal action_failed(message: String) # ordem recusada no menu (ex: falta Víncu
 signal skill_used(index: int)
 signal aim_started(index: int, max_range: float)
 signal aim_ended
+signal aim_target_changed(valid: bool) # cursor sobre um alvo válido da mira (a HUD troca a mira)
 
 @export_group("Vínculo")
 ## Vínculo mínimo pra abrir o menu
@@ -43,6 +44,8 @@ const TARGET_PICK_RADIUS := 28.0 # tolerância do clique (px do mundo)
 
 var is_open := false
 var aiming_index := -1 # skill em modo de mira (-1 = nenhuma)
+var _aim_indicator: WolfAimIndicator
+var _aim_valid := false
 
 var _player: Character
 var _camera: Camera2D
@@ -98,6 +101,8 @@ func _process(delta: float) -> void:
 		return
 	if _camera != null and is_instance_valid(_player):
 		_camera.position = _camera_rest_position + _player.to_local(wolf.global_position)
+	if aiming_index >= 0:
+		_update_aim()
 
 # ==============================================================================
 # API (a HUD do menu chama estas também)
@@ -208,6 +213,11 @@ func use_skill(index: int) -> void:
 		return
 	if skill.needs_target:
 		aiming_index = index
+		_aim_indicator = WolfAimIndicator.new()
+		_aim_indicator.max_range = skill.max_range
+		wolf.get_parent().add_child(_aim_indicator)
+		_aim_valid = false
+		_update_aim()
 		aim_started.emit(index, skill.max_range)
 		return
 	_execute(index, null)
@@ -229,7 +239,31 @@ func cancel_aim() -> void:
 	if aiming_index < 0:
 		return
 	aiming_index = -1
+	if is_instance_valid(_aim_indicator):
+		_aim_indicator.queue_free()
+	_aim_indicator = null
+	if _aim_valid:
+		_aim_valid = false
+		aim_target_changed.emit(false)
 	aim_ended.emit()
+
+## Alvo válido da mira sob point (null = nenhum). Usado pela mira e pela HUD
+func aim_target_at(point: Vector2) -> Node2D:
+	if aiming_index < 0:
+		return null
+	var skill := wolf.get_skill(aiming_index)
+	var target := skill.pick_target(wolf, target_at(point))
+	return target if target != null and skill.check_use(wolf, target) == "" else null
+
+func _update_aim() -> void:
+	var mouse := wolf.get_global_mouse_position()
+	var target := aim_target_at(mouse)
+	if is_instance_valid(_aim_indicator):
+		_aim_indicator.update_aim(wolf.global_position, mouse, target)
+	var valid := target != null
+	if valid != _aim_valid:
+		_aim_valid = valid
+		aim_target_changed.emit(valid)
 
 func _execute(index: int, target: Node2D) -> void:
 	var skill := wolf.get_skill(index)

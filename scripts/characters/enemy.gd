@@ -14,6 +14,8 @@ var state: State = State.IDLE:
 @export var detection_range: float = 1400.0
 @export var lose_range_mult: float = 1.5 # só larga o alvo além de detection_range * isso (evita ficar alternando)
 @export var drop_table: DropTable
+## Imune à skill Restringir do lobo (boss)
+@export var restrain_immune := false
 
 # Avanço (lunge) do ataque. Todo inimigo tem, mas o padrão é 0 = sem avanço.
 # Ranged (ou quem não quer lunge) simplesmente não mexe nesses valores.
@@ -34,6 +36,8 @@ var _avoid_side: float = 0.0 # lado escolhido no desvio (0 = não está desviand
 
 var _stun_timer: float = 0.0
 var _freeze_timer: float = 0.0
+var _frozen_visual := false
+const FROZEN_TINT := Color(0.55, 0.8, 1.35) # azulado: "congelado no tempo"
 
 # nomes com "lunge" de propósito: o Slime já tem o seu próprio _attack_direction
 var _lunge_direction: Vector2 = Vector2.RIGHT
@@ -68,6 +72,8 @@ func _update_movement(delta: float) -> void:
 		move_velocity = Vector2.ZERO
 		return
 	# se tá vivo...
+	if _frozen_visual and state != State.FREEZE:
+		_set_frozen_visual(false) # saiu do freeze (acabou o tempo, stun por cima...)
 	_update_taunt(delta)
 	target = _pick_target()
 	
@@ -350,6 +356,18 @@ func freeze(duration: float) -> void:
 	state = State.FREEZE
 	move_velocity = Vector2.ZERO
 	knockback_velocity = Vector2.ZERO
+	_set_frozen_visual(true)
+
+# congelado no tempo: azulado e com a animação parada
+func _set_frozen_visual(value: bool) -> void:
+	_frozen_visual = value
+	if damage_flash_target == null:
+		return
+	damage_flash_target.self_modulate = FROZEN_TINT if value else Color.WHITE
+	var animated := damage_flash_target as AnimatedSprite2D
+	if animated:
+		# speed_scale (e não pause): os inimigos chamam play() todo frame
+		animated.speed_scale = 0.0 if value else 1.0
 
 func _drop_loot() -> void:
 	if drop_table == null:
