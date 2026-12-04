@@ -1626,6 +1626,16 @@
           <td>WolfCommandController</td>
         </tr>
         <tr>
+          <td><code>wolf_recall</code></td>
+          <td>C</td>
+          <td>WolfCommandController → <code>recall()</code></td>
+        </tr>
+        <tr>
+          <td><code>fire</code> · <code>wolf_cancel</code></td>
+          <td>Botão esquerdo · botão direito (durante o menu do lobo)</td>
+          <td>WolfCommandController: ataque ou confirmar mira · cancelar mira</td>
+        </tr>
+        <tr>
           <td><code>inventory</code></td>
           <td>I</td>
           <td>HudManager → InventoryScreen</td>
@@ -1657,7 +1667,8 @@
       </div>
       <p>
         Fora do menu, o lobo age sozinho: segue o jogador. Ao abrir o menu, o tempo desacelera e o jogador passa a
-        controlar o lobo diretamente por um período limitado, gastando <b>Vínculo</b> a cada habilidade.
+        controlar o lobo diretamente por um período limitado, gastando <b>Vínculo</b> enquanto o menu está aberto e a cada ação
+        (ataque e habilidades).
       </p>
       <h3>Estados do Companion</h3>
       <div class="fx" id="d10"></div>
@@ -1680,15 +1691,18 @@
             ["fo", "r", "cm", "l", "cb", "Q / fim do menu"],
             ["cm", "t", "sk", "b", "cb", "1 · 2 · 3"],
             ["cm", "r", "at", "l", "cb", "atacar"],
-            ["cm", "r", "ho", "l", "cb", "ficar parado"],
+            ["cm", "r", "ho", "l", "cb", "movido + fecha"],
+            ["ho", "l", "fo", "b", "cb", "C · combate · sala"],
           ],
           leg: "no,comp|cb",
         });
       </script>
       <p>
         <b>FOLLOW</b> é o estado padrão. <b>COMMANDED</b> só existe com o menu aberto. <b>ATTACK</b> e <b>HOLD</b> são
-        ordens: ATTACK volta ao COMMANDED ao terminar o golpe; HOLD persiste depois que o menu fecha, até o jogador
-        abrir o menu e ordenar que o lobo siga.
+        ordens: ATTACK volta ao COMMANDED ao terminar o golpe. HOLD é implícito: se o lobo foi movido durante o menu,
+        ele fica parado onde foi deixado quando o menu fecha; senão, mantém o que fazia. HOLD só existe fora de combate
+        (<code>Events.enemy_alerted</code>) e termina com <code>wolf_recall</code> (C, sem custo), com o início de uma
+        sala ou com a troca de chunk.
       </p>
       <h3>Ciclo do menu</h3>
       <div class="fx" id="d11"></div>
@@ -1701,7 +1715,7 @@
             ["no", "time_scale = 0,25\nPlayer sem input"],
             ["ui", "HudManager escurece\nmostra relógio e botões"],
             ["no", "Jogador comanda\nWASD · skills · botões", "", "c"],
-            ["no", "Termina por relógio\nbotão ou Q"],
+            ["no", "Termina por Vínculo zerado\nbotão, Q ou C"],
             ["no", "time_scale = 1,0\nPlayer recupera controle"],
             ["comp", "Vínculo regenera\n(tempo de recarga do menu)"],
           ],
@@ -1712,9 +1726,13 @@
         <div class="box">
           <h3>Vínculo</h3>
           <ul>
-            <li>É um <code>StaminaComponent</code> do lobo. Cada skill tem um custo em Vínculo.</li>
+            <li>É um <code>StaminaComponent</code> do lobo. Ataque e skills têm custo em Vínculo (<code>@export</code>, ajustado em playtest).</li>
+            <li>
+              O relógio é o próprio Vínculo: ficar no menu drena, mover o lobo drena mais e correr mais ainda. O menu fecha
+              quando ele zera.
+            </li>
             <li>Não regenera enquanto o menu está aberto. Regenera depois, e esse tempo é a recarga do menu.</li>
-            <li>O menu só abre se houver Vínculo para a skill mais barata equipada.</li>
+            <li>O menu só abre com um Vínculo mínimo (<code>min_bond_to_open</code>).</li>
             <li>
               O relógio e o lobo se movem em tempo real: usam <code>delta / Engine.time_scale</code> para compensar a
               câmera lenta.
@@ -1725,6 +1743,15 @@
           <h3>Equipar skills</h3>
           <ul>
             <li>O jogador equipa 2 skills (3 com a Runa extra) na tela de inventário.</li>
+            <li>
+              Liberadas no início: Trocar posição e Atrair. Restringir e Proteger são liberadas ao longo da partida. Uma
+              opção de teste no <code>Main</code> inicia com todas liberadas (ignorada no jogo exportado em release).
+            </li>
+            <li>
+              Cada skill é um <code>WolfSkill</code> (<code>Resource</code>). Skills com alvo entram em modo de mira: clique
+              esquerdo ou a mesma tecla confirma, <code>wolf_cancel</code> (botão direito) cancela sem custo. O Vínculo só é
+              gasto na confirmação.
+            </li>
             <li>
               <code>WolfCommandController</code> lê apenas a lista de equipadas. Tecla e botão chamam o mesmo
               <code>use_skill(i)</code>.
@@ -1745,20 +1772,26 @@
         <tr>
           <td>Atrair inimigos</td>
           <td>Inimigos com visão passam a mirar o lobo por alguns segundos.</td>
-          <td>Define <code>taunt_target</code> nos inimigos em alcance. A IA prioriza esse campo.</td>
+          <td>
+            Define <code>taunt_target</code>, por tempo limitado, nos inimigos dentro de um raio que tenham linha de visão
+            até o lobo (<code>_can_see</code>). A IA prioriza esse campo.
+          </td>
         </tr>
         <tr>
           <td>Restringir</td>
           <td>Prende um inimigo no lugar. Bosses são imunes.</td>
           <td>
             Modo de mira: o cursor vira uma mira e uma linha mostra o alcance. Um alvo válido recebe
-            <code>freeze(t)</code>. Clicar em qualquer botão cancela sem custo.
+            <code>freeze(t)</code>. Botão direito cancela sem custo; clique esquerdo ou a tecla da skill confirma.
           </td>
         </tr>
         <tr>
           <td>Trocar posição</td>
           <td>Jogador e lobo trocam de lugar.</td>
-          <td>Troca de <code>global_position</code>.</td>
+          <td>
+            Troca de <code>global_position</code>, com as duas posições validadas na malha de navegação. Nunca separa os
+            dois numa sala trancada: ao começar uma <code>Room</code>, o lobo é teleportado para perto do jogador.
+          </td>
         </tr>
         <tr>
           <td>Proteger</td>
@@ -2030,6 +2063,7 @@
             </li>
             <li>Power-ups <b>temporários</b> e consumíveis são perdidos ao voltar a um checkpoint.</li>
             <li>Os <b>permanentes</b> e as armas ficam guardados em <code>Game</code> e retornam em todo respawn.</li>
+            <li>As skills do lobo liberadas e equipadas também ficam em <code>Game</code> e retornam no respawn.</li>
           </ul>
         </div>
       </div>
@@ -2358,7 +2392,11 @@
         </tr>
         <tr>
           <td>Menu do lobo</td>
-          <td>Mundo escurecido, relógio circular, botão de encerrar, botões 1 a 3 das skills e barra de Vínculo.</td>
+          <td>
+            Mundo escurecido, relógio circular (Vínculo), botão de encerrar, botões 1 a 3 das skills com custo e barra de
+            Vínculo. Sensível ao contexto: botões desabilitados sem Vínculo ou sem alvo válido, destaque no alvo sob o
+            cursor, dica da ação possível e indicações do modo de mira.
+          </td>
           <td>Controlada pelo <code>WolfCommandController</code> (ver 08).</td>
         </tr>
         <tr>
