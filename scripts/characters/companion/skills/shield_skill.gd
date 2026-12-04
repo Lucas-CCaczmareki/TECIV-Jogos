@@ -21,5 +21,5 @@ func use(wolf: Companion, _target: Node2D) -> bool:
 			continue
 		character.health.add_shield(roundi(character.health.max_health * shield_percent), shield_duration)
 		ShieldBubble.attach(character)
-		SkillFX.flash(character.damage_flash_target)
+		SkillFX.flash(character)
 	return true
