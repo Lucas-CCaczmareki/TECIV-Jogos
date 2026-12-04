@@ -1,9 +1,32 @@
 extends WolfSkill
 class_name TauntSkill
 
-# Atrair inimigos (GDD 09, TDD 08): inimigos num raio, com visão do lobo, passam a mirá-lo
-# por tempo limitado (taunt_target).
+# Atrair inimigos (GDD 09, TDD 08): o lobo uiva. Inimigos dentro do raio e com linha de visão
+# até ele (Enemy._can_see) passam a mirá-lo (taunt_target) por tempo limitado.
+
+## Raio do uivo, a partir do lobo
+@export var taunt_radius: float = 650.0
+## Quanto tempo (de jogo) os inimigos ficam atraídos
+@export var taunt_duration: float = 5.0
 
 func use(wolf: Companion, _target: Node2D) -> bool:
-	print("[WolfSkill] Atrair (placeholder)") # efeito na E4
-	return wolf != null
+	wolf.sprite.play_action("howl", true)
+	var fx_parent := wolf.get_parent()
+	SkillFX.ring(fx_parent, wolf.global_position, taunt_radius)
+	SkillFX.burst(fx_parent, wolf.global_position, SkillFX.SPECTRAL, 20, 120.0)
+	for enemy in affected_enemies(wolf):
+		enemy.taunt(wolf, taunt_duration)
+	return true # o uivo acontece mesmo sem ninguém por perto
+
+## Inimigos que o uivo alcança agora (a HUD contextual também usa)
+func affected_enemies(wolf: Companion) -> Array[Enemy]:
+	var result: Array[Enemy] = []
+	for node in wolf.get_tree().get_nodes_in_group("enemy"):
+		var enemy := node as Enemy
+		if enemy == null or enemy.state == Enemy.State.DEAD:
+			continue
+		if enemy.global_position.distance_to(wolf.global_position) > taunt_radius:
+			continue
+		if enemy._can_see(wolf):
+			result.append(enemy)
+	return result

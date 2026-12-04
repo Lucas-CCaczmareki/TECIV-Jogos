@@ -41,6 +41,8 @@ var _lunge_delay_timer: float = 0.0
 var _lunge_remaining: float = 0.0
 
 var taunt_target: Node2D = null # skill Atrair do lobo seta isso
+var _taunt_timer: float = 0.0 # tempo restante do Atrair (tempo de jogo)
+var _taunt_marker: Node2D # losango sobre a cabeça enquanto está atraído
 var target: Node2D = null
 var vision_ray: RayCast2D
 
@@ -66,6 +68,7 @@ func _update_movement(delta: float) -> void:
 		move_velocity = Vector2.ZERO
 		return
 	# se tá vivo...
+	_update_taunt(delta)
 	target = _pick_target()
 	
 	# máquina de estados
@@ -115,6 +118,47 @@ func _announce_alert(alerted: bool) -> void:
 func _exit_tree() -> void:
 	if _is_alert():
 		_announce_alert(false)
+
+# ==============================================================================
+# ATRAIR (skill do lobo, TDD 08/09): por um tempo, o alvo é quem atraiu
+# ==============================================================================
+func taunt(source: Node2D, duration: float) -> void:
+	if state == State.DEAD or not is_instance_valid(source):
+		return
+	taunt_target = source
+	_taunt_timer = maxf(_taunt_timer, duration)
+	if state == State.IDLE:
+		state = State.CHASE # quem foi atraído já viu o lobo: entra em alerta
+	_show_taunt_marker(true)
+
+func is_taunted() -> bool:
+	return is_instance_valid(taunt_target)
+
+func _update_taunt(delta: float) -> void:
+	if taunt_target == null:
+		return
+	_taunt_timer -= delta
+	var source_dead := not is_instance_valid(taunt_target) \
+		or (taunt_target is Character and (taunt_target as Character).health.health <= 0)
+	if _taunt_timer <= 0.0 or source_dead:
+		taunt_target = null
+		_taunt_timer = 0.0
+		_has_path_target = false # volta a escolher o alvo normal
+		_show_taunt_marker(false)
+
+func _show_taunt_marker(value: bool) -> void:
+	if value and _taunt_marker == null:
+		_taunt_marker = Polygon2D.new()
+		_taunt_marker.polygon = PackedVector2Array([Vector2(0, -9), Vector2(6, 0), Vector2(0, 9), Vector2(-6, 0)])
+		_taunt_marker.color = Color(0.5, 0.93, 1.0) # cor do Vínculo: atraído pelo lobo
+		_taunt_marker.z_index = 10
+		add_child(_taunt_marker)
+		# tamanho fixo na tela, acima da barra de vida (cada inimigo tem uma escala)
+		_taunt_marker.scale = Vector2.ONE / global_scale.abs()
+		var bar_offset := health_bar.position if health_bar else Vector2.ZERO
+		_taunt_marker.position = bar_offset + Vector2(-bar_offset.x, -14.0 / global_scale.y)
+	if _taunt_marker:
+		_taunt_marker.visible = value
 
 func _pick_target() -> Node2D:
 	# se ta com taunt, retorna ele de alvo
