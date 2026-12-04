@@ -81,7 +81,8 @@ func close() -> void:
 		_tween.kill()
 	_content.visible = false # some na hora: o jogador já voltou a controlar o personagem
 
-func show_warning() -> void:
+func show_warning(message := "Vínculo insuficiente") -> void:
+	_warning.text = message
 	if _warning_tween:
 		_warning_tween.kill()
 	_warning.modulate.a = 1.0

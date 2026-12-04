@@ -4683,6 +4683,7 @@ player_can_open = false
 
 [node name="Lever" parent="Puzzle_2" unique_id=970431175 instance=ExtResource("8_vjxk6")]
 position = Vector2(147.39989, 204.79997)
+trigger = 1
 scale = Vector2(1.0000001, 1.0000001)
 
 [node name="coliseum" type="Node2D" parent="." unique_id=1252303230]

@@ -2,7 +2,15 @@
 extends AnimatedSprite2D
 class_name DirectionalSprite
 
+# Ação travada (lock): enquanto toca, o play_move não sobrescreve a animação.
+# A animação da ação precisa estar SEM loop no SpriteFrames, senão nunca termina
+signal action_finished(action: String)
+
 var facing: String = "down"
+var _locked_action := "" # ação travada em andamento ("" = nenhuma)
+
+func _ready() -> void:
+	animation_finished.connect(_on_animation_finished)
 
 # aim = pra onde o personagem olha (mouse no Player, movimento no lobo)
 func update_facing(aim: Vector2) -> void:
@@ -15,10 +23,27 @@ func update_facing(aim: Vector2) -> void:
 
 # running só vale pra quem tem as animações run_* (hoje, o lobo)
 func play_move(moving: bool, running := false) -> void:
+	if is_acting():
+		return # a ação travada termina primeiro
 	var prefix := "idle_"
 	if moving:
 		prefix = "run_" if running else "walk_"
 	play(prefix + facing)
 
-func play_action(action: String) -> void:   # "dodge", "attack", "dash", "howl"...
+# lock: a ação não é cortada pelo play_move até terminar (ou até cancel_action)
+func play_action(action: String, lock := false) -> void:   # "dodge", "attack", "dash", "howl"...
+	_locked_action = action if lock else ""
 	play(action + "_" + facing)
+
+func is_acting() -> bool:
+	return _locked_action != ""
+
+func cancel_action() -> void:
+	_locked_action = ""
+
+func _on_animation_finished() -> void:
+	if _locked_action == "":
+		return
+	var action := _locked_action
+	_locked_action = ""
+	action_finished.emit(action)

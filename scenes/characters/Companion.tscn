@@ -3,15 +3,13 @@
 [ext_resource type="Texture2D" uid="uid://p75bgxxo38ji" path="res://assets/sprites/companion/wolf_tailwag_full.png" id="1_atm8p"]
 [ext_resource type="Script" uid="uid://d0x2u1sybvgd" path="res://scripts/characters/companion.gd" id="1_ax5w6"]
 [ext_resource type="Texture2D" uid="uid://biad5kanrfm00" path="res://assets/sprites/companion/wolf_down.png" id="2_1hwki"]
-[ext_resource type="PackedScene" uid="uid://bqxwexlyqqwgx" path="res://scenes/weapons/Sword.tscn" id="2_67lwc"]
 [ext_resource type="Texture2D" uid="uid://cmn4rejsg5d6x" path="res://assets/sprites/companion/wolf_full.png" id="2_ax5w6"]
 [ext_resource type="Texture2D" uid="uid://c32e5ocvf5ceu" path="res://assets/sprites/companion/wolf_attack.png" id="2_ifk3g"]
-[ext_resource type="Script" uid="uid://dynkag48jyh7j" path="res://scripts/weapons/weapon_pivot.gd" id="7_3vbd4"]
 [ext_resource type="Script" uid="uid://kksdgc3nmou4" path="res://scripts/characters/directional_sprite.gd" id="7_au3n7"]
 [ext_resource type="Script" uid="uid://b0rkv8dhqkmax" path="res://scripts/characters/hurtbox.gd" id="8_4yx2k"]
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/health_component.gd" id="10_va1rq"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/stamina_component.gd" id="11_4yx2k"]
-[ext_resource type="Script" uid="uid://dwmrypmaab585" path="res://scripts/weapons/weapon_manager.gd" id="12_4ujb3"]
+[ext_resource type="Script" uid="uid://cgnm36qyuwdbe" path="res://scripts/characters/hitbox.gd" id="12_hitbox"]
 [ext_resource type="Script" uid="uid://ckfo8x5vmwxsg" path="res://scripts/characters/wolf_command_controller.gd" id="20_wcmd"]
 [ext_resource type="Shader" uid="uid://c7mmqwx36vc37" path="res://scripts/huds/stun_highlight.gdshader" id="21_stun"]
 
@@ -319,7 +317,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_ae4cq")
 }],
-"loop": 1,
+"loop": false,
 "name": &"attack_down",
 "speed": 9.0
 }, {
@@ -339,7 +337,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_aujvi")
 }],
-"loop": 1,
+"loop": false,
 "name": &"attack_left",
 "speed": 7.0
 }, {
@@ -359,7 +357,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_wk2is")
 }],
-"loop": 1,
+"loop": false,
 "name": &"attack_right",
 "speed": 7.0
 }, {
@@ -379,7 +377,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_d4h8b")
 }],
-"loop": 1,
+"loop": false,
 "name": &"attack_up",
 "speed": 8.0
 }, {
@@ -387,7 +385,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_jx834")
 }],
-"loop": 1,
+"loop": false,
 "name": &"howl_down",
 "speed": 5.0
 }, {
@@ -395,7 +393,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_3a6v7")
 }],
-"loop": 1,
+"loop": false,
 "name": &"howl_left",
 "speed": 5.0
 }, {
@@ -403,7 +401,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_2y16e")
 }],
-"loop": 1,
+"loop": false,
 "name": &"howl_right",
 "speed": 5.0
 }, {
@@ -411,7 +409,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_h7o06")
 }],
-"loop": 1,
+"loop": false,
 "name": &"howl_up",
 "speed": 5.0
 }, {
@@ -642,15 +640,16 @@ size = Vector2(84.166664, 81.666664)
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 20.0
 
-[node name="Companion" type="CharacterBody2D" unique_id=1455659718 node_paths=PackedStringArray("weapon_pivot", "damage_flash_target") groups=["companion"]]
+[sub_resource type="CircleShape2D" id="CircleShape2D_bite"]
+radius = 34.0
+
+[node name="Companion" type="CharacterBody2D" unique_id=1455659718 node_paths=PackedStringArray("damage_flash_target") groups=["companion"]]
 z_index = -1
 scale = Vector2(1.2, 1.2)
 collision_layer = 8
 collision_mask = 33
 script = ExtResource("1_ax5w6")
 recall_hint_delay = 5.0
-weapon_pivot = NodePath("WeaponPivot")
-weapon_scene = ExtResource("2_67lwc")
 damage_flash_target = NodePath("Sprite")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=2072863999]
@@ -686,16 +685,13 @@ max_stamina = 500.0
 regen_rate = 50.0
 metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
 
-[node name="WeaponManager" type="Node2D" parent="." unique_id=1630639232 node_paths=PackedStringArray("weapon_pivot")]
-visible = false
-script = ExtResource("12_4ujb3")
-target_mask = 2304
-weapon_scenes = Array[PackedScene]([ExtResource("2_67lwc")])
-weapon_pivot = NodePath("../WeaponPivot")
-max_slots = 1
-metadata/_custom_type_script = "uid://dwmrypmaab585"
+[node name="Hitbox" type="Area2D" parent="." unique_id=1730429113]
+position = Vector2(2.5, 52.5)
+collision_layer = 16
+collision_mask = 2304
+script = ExtResource("12_hitbox")
+damage = 20.0
+knockback = 300.0
 
-[node name="WeaponPivot" type="Node2D" parent="." unique_id=465306999]
-visible = false
-script = ExtResource("7_3vbd4")
-metadata/_custom_type_script = "uid://dynkag48jyh7j"
+[node name="BiteShape" type="CollisionShape2D" parent="Hitbox" unique_id=1730429114]
+shape = SubResource("CircleShape2D_bite")

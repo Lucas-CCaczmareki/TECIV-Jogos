@@ -7,7 +7,8 @@ class_name Companion
 # Estados:
 #   FOLLOW    padrão: segue o jogador pela malha
 #   COMMANDED menu do lobo aberto (WolfCommandController): o jogador move o lobo com WASD
-#   ATTACK    TODO: golpe com Hitbox; volta pro COMMANDED ao terminar
+#   ATTACK    ordem do menu: vai até o alvo (inimigo ou alavanca) e golpeia com o Hitbox;
+#             volta pro COMMANDED ao terminar
 #   HOLD      fica parado até ser chamado (C). Entra ao fechar o menu se o lobo foi movido nele.
 #             Só fora de combate: se algum inimigo estiver alerta, o lobo volta a seguir
 #   DEAD      parado; o World decide se é game over (vidas conectadas)
@@ -38,15 +39,24 @@ enum State { FOLLOW, COMMANDED, ATTACK, HOLD, DEAD }
 ## Depois de tanto tempo parado, mostra "Chamar [C]" sobre o lobo
 @export var recall_hint_delay := 10.0
 
+@export_group("Ataque")
+## Custo de Vínculo de cada ordem de ataque no menu
+@export var attack_cost: float = 40.0
+## Distância (dos pés até o alvo) em que o lobo para de andar e golpeia
+@export var attack_reach: float = 90.0
+## Quão à frente dos pés fica o Hitbox durante o golpe
+@export var attack_hit_offset: float = 42.0
+## Frame da animação attack_* em que a mordida acerta
+@export var attack_hit_frame: int = 2
+## Desiste de alcançar o alvo depois de tanto tempo (real)
+@export var attack_give_up_time: float = 3.0
+
 @export_group("Skills")
 ## TODO (TDD 08): o jogador equipa 2 skills (3 com a Runa extra) no inventário.
 ## Por enquanto são só ids; quando existirem, viram Resources com custo/efeito.
 @export var equipped_skills: Array[StringName] = [&"taunt", &"swap", &"protect"]
 @export var skill_costs := {&"taunt": 40.0, &"restrain": 50.0, &"swap": 30.0, &"protect": 60.0}
 @export_group("")
-
-@export var weapon_pivot: WeaponPivot
-@export var weapon_scene: PackedScene
 
 # ==============================================================================
 # SIGNALS
@@ -63,13 +73,17 @@ var _hold_marker: Polygon2D
 var _recall_hint: InteractionPrompt
 var _hold_time := 0.0
 var _alerted_enemies := {} # ids dos inimigos em alerta (Events.enemy_alerted/calmed)
+var _attack_target: Node2D # alvo da ordem de ataque (null = golpeia na direção _attack_direction)
+var _attack_direction := Vector2.DOWN
+var _attack_timer := 0.0 # tempo (real) restante pra alcançar o alvo
+var _swinging := false
 
 # ==============================================================================
 # NÓS
 # ==============================================================================
 @onready var sprite: DirectionalSprite = $Sprite
 @onready var player: CharacterBody2D = get_tree().get_first_node_in_group("player")
-@onready var atk_sfx: AudioStreamPlayer = get_node_or_null("AttackSound") # removido da cena; o ataque vai pelo WeaponManager
+@onready var hitbox: Hitbox = $Hitbox
 @onready var command_controller: WolfCommandController = $WolfCommandController
 
 const PROMPT_SCENE := preload("res://scenes/huds/InteractionPrompt.tscn")
@@ -86,6 +100,8 @@ func _ready() -> void:
 	_create_hold_marker()
 	Events.enemy_alerted.connect(_on_enemy_alerted)
 	Events.enemy_calmed.connect(_on_enemy_calmed)
+	sprite.action_finished.connect(_on_action_finished)
+	sprite.frame_changed.connect(_on_sprite_frame_changed)
 	# TODO: não tá funcionando, vou ter que arrumar. Enfim, ver oq tem que fazer agr
 	# acho que o principal é começar a focar nos scripts dos personagens ou das atk scenes
 	# e fazer as classes separadinhas direito
@@ -119,7 +135,7 @@ func _update_movement(_delta: float) -> void:
 		State.COMMANDED:
 			_move_by_input()
 		State.ATTACK:
-			move_velocity = Vector2.ZERO # TODO: golpe com Hitbox (TDD 08)
+			_update_attack()
 		State.HOLD:
 			move_velocity = Vector2.ZERO
 
@@ -130,11 +146,14 @@ func _update_movement(_delta: float) -> void:
 # a animação acompanha a velocidade real: correndo a 2.5x com a mesma cadência do walk, as patas
 # "patinavam" (o lobo parecia deslizar). Também compensa a câmera lenta do menu
 func _sync_animation_speed() -> void:
+	if sprite.is_acting():
+		sprite.speed_scale = 1.0 / Engine.time_scale # golpe/uivo em tempo real no menu
+		return
 	var speed := move_velocity.length()
 	if speed > 0.0:
 		sprite.speed_scale = speed / get_speed()
 	else:
-		sprite.speed_scale = 1.0 / Engine.time_scale if state == State.COMMANDED else 1.0
+		sprite.speed_scale = 1.0 / Engine.time_scale if _in_command() else 1.0
 
 func _follow_player() -> void:
 	if not is_instance_valid(player):
@@ -192,6 +211,7 @@ func end_command() -> void:
 	sprite.speed_scale = 1.0
 	if state != State.COMMANDED and state != State.ATTACK:
 		return # morreu com o menu aberto
+	_cancel_attack() # menu fechou no meio do golpe: o golpe é interrompido
 	# movido no menu: fica onde foi deixado (fora de combate). Senão, volta ao que fazia antes
 	if _moved_in_command or _state_before_command == State.HOLD:
 		hold()
@@ -200,6 +220,81 @@ func end_command() -> void:
 
 func is_moving() -> bool:
 	return move_velocity != Vector2.ZERO
+
+# ordens do menu (COMMANDED e as que voltam pra ele) andam em tempo real
+func _in_command() -> bool:
+	return state == State.COMMANDED or state == State.ATTACK
+
+# ==============================================================================
+# ATAQUE (ordem do menu)
+# ==============================================================================
+## target: inimigo ou alavanca sob o cursor (pode ser null). Sem alvo, golpeia na direção de point.
+## Quem chama (WolfCommandController) já cobrou o Vínculo
+func order_attack(target: Node2D, point: Vector2) -> bool:
+	if state != State.COMMANDED:
+		return false
+	_attack_target = target
+	_attack_direction = point - _nav_anchor.global_position
+	if _attack_direction == Vector2.ZERO:
+		_attack_direction = Vector2.DOWN
+	_attack_timer = attack_give_up_time
+	_has_path_target = false
+	_moved_in_command = true # foi até o alvo: ao fechar o menu, fica por ali (HOLD)
+	state = State.ATTACK
+	return true
+
+func _update_attack() -> void:
+	if _swinging:
+		move_velocity = Vector2.ZERO
+		return
+	if _attack_target == null:
+		_start_swing(_attack_direction)
+		return
+	if not is_instance_valid(_attack_target):
+		_finish_attack() # o alvo morreu no caminho
+		return
+
+	var to_target := _attack_target.global_position - _nav_anchor.global_position
+	if to_target.length() <= attack_reach:
+		_start_swing(to_target)
+		return
+
+	_attack_timer -= get_physics_process_delta_time() / Engine.time_scale
+	var speed := get_speed() * run_speed_mult / Engine.time_scale # vai correndo, em tempo real
+	move_velocity = _nav_velocity(_attack_target.global_position, speed)
+	is_running = move_velocity != Vector2.ZERO
+	if _attack_timer <= 0.0:
+		_finish_attack() # não alcançou (sem caminho): desiste sem golpear
+
+func _start_swing(direction: Vector2) -> void:
+	_swinging = true
+	move_velocity = Vector2.ZERO
+	is_running = false
+	sprite.update_facing(direction)
+	hitbox.global_position = _nav_anchor.global_position + direction.normalized() * attack_hit_offset
+	sprite.play_action("attack", true)
+
+# a mordida só acerta a partir do frame do impacto
+func _on_sprite_frame_changed() -> void:
+	if _swinging and sprite.frame == attack_hit_frame:
+		hitbox.enable()
+
+func _on_action_finished(action: String) -> void:
+	if action == "attack" and _swinging:
+		_finish_attack()
+
+func _finish_attack() -> void:
+	_cancel_attack()
+	if state == State.ATTACK:
+		state = State.COMMANDED
+
+func _cancel_attack() -> void:
+	if _swinging:
+		sprite.cancel_action()
+	_swinging = false
+	_attack_target = null
+	hitbox.disable()
+	move_velocity = Vector2.ZERO
 
 func follow() -> void:
 	if state == State.DEAD:
@@ -343,6 +438,7 @@ func _skill_protect() -> void:
 # MORTE
 # ==============================================================================
 func _on_died() -> void:
+	_cancel_attack()
 	state = State.DEAD
 	move_velocity = Vector2.ZERO
 	sprite.pause()

@@ -4,6 +4,7 @@ class_name WolfCommandController
 # Menu de comandos do lobo (TDD 08). Filho do Companion.
 #
 # Q abre: o tempo desacelera, o jogador fica travado e passa a controlar o lobo com WASD.
+# Clique esquerdo: o lobo vai até o inimigo/alavanca sob o cursor e golpeia (gasta Vínculo).
 # O "relógio" é o Vínculo: ficar no menu gasta, andar gasta mais e correr mais ainda.
 # Fecha quando o Vínculo acaba, por Q de novo, por C (chamar) ou pelo close() (botão "Encerrar").
 # Ao fechar: se o lobo foi movido, fica parado onde foi deixado (HOLD, só fora de combate);
@@ -14,6 +15,7 @@ class_name WolfCommandController
 signal opened
 signal closed
 signal open_failed # Vínculo insuficiente (a HUD pode dar um aviso)
+signal action_failed(message: String) # ordem recusada no menu (ex: falta Vínculo pro ataque)
 
 @export_group("Vínculo")
 ## Vínculo mínimo pra abrir o menu
@@ -30,6 +32,9 @@ signal open_failed # Vínculo insuficiente (a HUD pode dar um aviso)
 @export var camera_follows_wolf := true
 
 const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3"]
+# o que o clique pode mirar: hurtbox dos inimigos e objetos interativos (alavanca)
+const TARGET_MASK := 2048 | 256 # enemy_hurtbox, interactable
+const TARGET_PICK_RADIUS := 28.0 # tolerância do clique (px do mundo)
 
 var is_open := false
 
@@ -59,6 +64,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("wolf_recall"):
 		get_viewport().set_input_as_handled()
 		recall()
+	elif is_open and event.is_action_pressed("fire"):
+		get_viewport().set_input_as_handled()
+		attack_at(wolf.get_global_mouse_position())
 	elif is_open:
 		for i in SKILL_ACTIONS.size():
 			if event.is_action_pressed(SKILL_ACTIONS[i]):
@@ -131,6 +139,42 @@ func recall() -> void:
 	if is_open:
 		close()
 	wolf.follow()
+
+# clique no menu: ataca o alvo sob o cursor (ou golpeia na direção do clique)
+func attack_at(point: Vector2) -> void:
+	if not is_open or wolf.state != Companion.State.COMMANDED:
+		return # já está indo atacar / golpeando
+	if not wolf.stamina.spend(wolf.attack_cost):
+		action_failed.emit("Vínculo insuficiente")
+		return
+	wolf.order_attack(target_at(point), point)
+
+## Inimigo (dono da hurtbox) ou objeto interativo sob o ponto; null se não houver.
+## Pública: a HUD contextual usa pra saber o que está sob o cursor
+func target_at(point: Vector2) -> Node2D:
+	var query := PhysicsShapeQueryParameters2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = TARGET_PICK_RADIUS
+	query.shape = circle
+	query.transform = Transform2D(0.0, point)
+	query.collision_mask = TARGET_MASK
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	var best: Node2D = null
+	var best_distance := INF
+	for hit in wolf.get_world_2d().direct_space_state.intersect_shape(query, 16):
+		var area := hit["collider"] as Area2D
+		if area == null:
+			continue
+		# hurtbox: o alvo é o personagem dono; alavanca/interativo: a própria área
+		var target: Node2D = area.get_parent() if area is Hurtbox else area
+		if not target.has_method("take_damage") and not area.has_method("take_damage"):
+			continue
+		var distance := point.distance_squared_to(target.global_position)
+		if distance < best_distance:
+			best_distance = distance
+			best = target
+	return best
 
 func use_skill(index: int) -> void:
 	if is_open:
