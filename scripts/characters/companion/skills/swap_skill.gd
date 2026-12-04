@@ -39,7 +39,7 @@ func use(wolf: Companion, _target: Node2D) -> bool:
 	for character in [player, wolf]:
 		character.knockback_velocity = Vector2.ZERO
 		character.move_velocity = Vector2.ZERO
-		SkillFX.flash(character.damage_flash_target)
+		SkillFX.flash(character)
 	wolf.mark_moved_in_command() # foi parar longe: ao fechar o menu, fica ali (HOLD)
 	return true
 

@@ -11,7 +11,7 @@
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/components/stamina_component.gd" id="11_4yx2k"]
 [ext_resource type="Script" uid="uid://cgnm36qyuwdbe" path="res://scripts/characters/components/hitbox.gd" id="12_hitbox"]
 [ext_resource type="Script" uid="uid://ckfo8x5vmwxsg" path="res://scripts/characters/companion/wolf_command_controller.gd" id="20_wcmd"]
-[ext_resource type="Shader" uid="uid://c7mmqwx36vc37" path="res://scripts/shaders/stun_highlight.gdshader" id="21_stun"]
+[ext_resource type="Shader" uid="uid://c7mmqwx36vc37" path="res://scripts/shaders/character_fx.gdshader" id="21_stun"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_stun"]
 shader = ExtResource("21_stun")

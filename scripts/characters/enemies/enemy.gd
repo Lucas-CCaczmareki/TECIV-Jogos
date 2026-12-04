@@ -37,6 +37,7 @@ var _avoid_side: float = 0.0 # lado escolhido no desvio (0 = não está desviand
 var _stun_timer: float = 0.0
 var _freeze_timer: float = 0.0
 var _frozen_visual := false
+var _stun_visual := false
 const FROZEN_TINT := Color(0.55, 0.8, 1.35) # azulado: "congelado no tempo"
 
 # nomes com "lunge" de propósito: o Slime já tem o seu próprio _attack_direction
@@ -74,6 +75,8 @@ func _update_movement(delta: float) -> void:
 	# se tá vivo...
 	if _frozen_visual and state != State.FREEZE:
 		_set_frozen_visual(false) # saiu do freeze (acabou o tempo, stun por cima...)
+	if _stun_visual and state != State.STUN:
+		_set_stun_visual(false) # saiu do stun (acabou o tempo, freeze por cima...)
 	_update_taunt(delta)
 	target = _pick_target()
 	
@@ -346,6 +349,17 @@ func stun(duration: float) -> void:
 	_stun_timer = maxf(_stun_timer, duration)
 	state = State.STUN
 	move_velocity = Vector2.ZERO
+	_set_stun_visual(true)
+
+# amarelo enquanto atordoado: mesmo efeito do Character (CharacterFX), com o estado do Enemy
+func _set_stun_visual(value: bool) -> void:
+	if value == _stun_visual:
+		return
+	_stun_visual = value
+	if value:
+		_start_stun_visual()
+	else:
+		_end_stun_visual()
 
 func freeze(duration: float) -> void:
 	if state == State.DEAD:
@@ -361,9 +375,8 @@ func freeze(duration: float) -> void:
 # congelado no tempo: azulado e com a animação parada
 func _set_frozen_visual(value: bool) -> void:
 	_frozen_visual = value
-	if damage_flash_target == null:
-		return
-	damage_flash_target.self_modulate = FROZEN_TINT if value else Color.WHITE
+	fx.set_tint_color(FROZEN_TINT)
+	fx.set_effect(CharacterFX.TINT, 1.0 if value else 0.0)
 	var animated := damage_flash_target as AnimatedSprite2D
 	if animated:
 		# speed_scale (e não pause): os inimigos chamam play() todo frame

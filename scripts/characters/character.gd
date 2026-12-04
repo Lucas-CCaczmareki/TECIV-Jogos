@@ -11,11 +11,12 @@ class_name Character
 @export var damage_flash_duration: float = 0.4
 @export var damage_flash_color: Color = Color(1.0, 0.15, 0.15)
 @export var stun_fade_duration: float = 0.2
-var _stun_visual_tween: Tween
+## Força do amarelo do stun (0-1)
+@export_range(0.0, 1.0) var stun_visual_strength: float = 0.6
 
 var _last_health: int = 0
-var _damage_flash_tween: Tween
-var _normal_sprite_color: Color = Color.WHITE
+# efeitos visuais (dano, stun, congelado...): todos pelo shader character_fx (CharacterFX)
+var fx: CharacterFX
 
 
 var move_velocity: Vector2 = Vector2.ZERO # por padrão, vem sem movimento. Ai a classe especializada sobreescreve
@@ -60,8 +61,7 @@ func _ready() -> void:
 	_last_health = health.health
 	health.health_changed.connect(_on_health_changed)
 
-	if damage_flash_target:
-		_normal_sprite_color = damage_flash_target.modulate
+	fx = CharacterFX.new(damage_flash_target) # aplica o shader de efeitos no sprite
 
 	_use_character_light_mask(self)
 
@@ -202,36 +202,12 @@ func is_stunned() -> bool:
 	return _character_stun_timer > 0.0
 
 func _start_stun_visual() -> void:
-	if not is_instance_valid(damage_flash_target):
-		return
-
-	# Cancela qualquer fade anterior
-	if _stun_visual_tween and _stun_visual_tween.is_valid():
-		_stun_visual_tween.kill()
-
-	damage_flash_target.set_instance_shader_parameter("stun_strength", 0.6)
-
+	# Cancela qualquer fade anterior (o CharacterFX troca o tween do efeito)
+	fx.set_effect(CharacterFX.STUN, stun_visual_strength)
 
 func _end_stun_visual() -> void:
-	if not is_instance_valid(damage_flash_target):
-		return
-
-	if _stun_visual_tween and _stun_visual_tween.is_valid():
-		_stun_visual_tween.kill()
-
 	# Retorna suavemente à cor original
-	_stun_visual_tween = create_tween()
-	_stun_visual_tween.tween_method(
-		_set_stun_strength,
-		0.6,
-		0.0,
-		stun_fade_duration
-	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-
-
-func _set_stun_strength(value: float) -> void:
-	if is_instance_valid(damage_flash_target):
-		damage_flash_target.set_instance_shader_parameter("stun_strength", value)
+	fx.set_effect(CharacterFX.STUN, 0.0, stun_fade_duration)
 
 func _update_animation() -> void:
 	push_error("animation method must be overwritten on enemy")
@@ -244,22 +220,7 @@ func _on_health_changed(current: int, _maximum: int) -> void:
 	_last_health = current
 
 
+# Aplica o vermelho imediatamente e retorna gradualmente à cor original.
+# Um dano novo cancela o flash anterior (o CharacterFX troca o tween)
 func _flash_damage() -> void:
-	if not is_instance_valid(damage_flash_target):
-		return
-
-	# Cancela o tween anterior caso receba outro dano
-	if _damage_flash_tween and _damage_flash_tween.is_valid():
-		_damage_flash_tween.kill()
-
-	# Aplica o vermelho imediatamente
-	damage_flash_target.modulate = damage_flash_color
-
-	# Retorna gradualmente à cor original
-	_damage_flash_tween = create_tween()
-	_damage_flash_tween.tween_property(
-		damage_flash_target,
-		"modulate",
-		_normal_sprite_color,
-		damage_flash_duration
-	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	fx.flash(damage_flash_color, damage_flash_duration)

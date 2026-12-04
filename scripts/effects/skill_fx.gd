@@ -33,14 +33,12 @@ static func burst(parent: Node, pos: Vector2, color := SPECTRAL, amount := 28, s
 	particles.finished.connect(particles.queue_free)
 	return particles
 
-## Pisca o item numa cor e volta (tempo real: aparece igual na câmera lenta do menu)
-static func flash(item: CanvasItem, color := SPECTRAL, duration := 0.35) -> void:
-	if item == null:
+## Pisca o personagem numa cor e volta (tempo real: aparece igual na câmera lenta do menu).
+## Usa o mesmo efeito do flash de dano (CharacterFX); a cor * 1.6 clareia em vez de escurecer
+static func flash(character: Character, color := SPECTRAL, duration := 0.35) -> void:
+	if character == null or character.fx == null:
 		return
-	var base := item.self_modulate
-	var tween := item.create_tween().set_ignore_time_scale(true)
-	tween.tween_property(item, "self_modulate", color * 1.6, duration * 0.3)
-	tween.tween_property(item, "self_modulate", base, duration * 0.7)
+	character.fx.flash(color * 1.6, duration, true)
 
 ## Anel que expande e some em pos (onda do uivo, marcação de alvo)
 static func ring(parent: Node, pos: Vector2, radius: float, color := SPECTRAL, duration := 0.5) -> void:
