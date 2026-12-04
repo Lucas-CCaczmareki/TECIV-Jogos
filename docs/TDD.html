@@ -1102,6 +1102,14 @@
           </td>
           <td>Armas, movimento e Vínculo leem o valor efetivo.</td>
         </tr>
+        <tr>
+          <td><code>CharacterFX</code> (<code>fx</code> em <code>Character</code>)</td>
+          <td>
+            Efeitos visuais de personagem num só shader (<code>character_fx.gdshader</code>, uniforms por instância):
+            flash de dano e de skill, amarelo do stun, tinta do congelado e transparência da esquiva.
+          </td>
+          <td><code>flash(cor, duração)</code>, <code>set_effect(efeito, força, fade)</code>. Nenhum efeito usa <code>modulate</code>.</td>
+        </tr>
       </table>
     </section>
     <section class="page" id="s4">
@@ -1704,6 +1712,19 @@
         (<code>Events.enemy_alerted</code>) e termina com <code>wolf_recall</code> (C, sem custo), com o início de uma
         sala ou com a troca de chunk.
       </p>
+      <p>
+        <b>Teleporte:</b> o lobo nunca teleporta só por estar longe; ele corre pela malha. O C manda seguir e só
+        teleporta se não houver caminho até o jogador (outro lado do esgoto, porta trancada); o início de uma
+        <code>Room</code> faz o mesmo. O destino é sempre um ponto da malha ligado ao jogador e com os pés livres de
+        parede, nunca uma ilha de chão fora do mapa. Sem caminho e fora do menu, a dica "Chamar [C]" aparece.
+        <b>Anti-prender:</b> pés fora da malha ou sem avançar por um tempo devolvem o lobo ao ponto válido mais próximo.
+      </p>
+      <p>
+        <b>Esquiva:</b> no menu, <code>dodge</code> + WASD. Gasta Vínculo (<code>dodge_cost</code>), percorre
+        <code>dodge_distance</code> em tempo real, com i-frames e <code>airborne</code> (atravessa o esgoto), passa através
+        de inimigos e ignora empurrão, como a do Player. O sprite fica parcialmente transparente e deixa um rastro de
+        vento. <code>Companion.dodge(direção)</code> serve também à IA futura.
+      </p>
       <h3>Ciclo do menu</h3>
       <div class="fx" id="d11"></div>
       <script>
@@ -2190,6 +2211,8 @@
         A <code>Room</code> pode controlar portas visuais (<code>Door</code>) e bloqueadores invisíveis por
         <code>CollisionShape2D</code>. Ao entrar, bloqueia entrada e saída; ao concluir a última onda, libera ambas.
         O estado de salas limpas é mantido pelo <code>Game</code> durante a partida e restaurado ao recarregar a chunk.
+        Cada bloqueador sem porta visual ganha uma névoa (<code>FogGate</code>) enquanto está ligado: aparece em fade
+        quando a sala tranca e some quando ela é liberada.
       </p>
       <p>
         Salas com <code>activate_on_return</code> deixam o jogador atravessar uma vez sem combate. A primeira saída
@@ -2295,7 +2318,8 @@
         <li>
           <b>1. Canal de esgoto:</b> o hazard mata, a menos que o jogador esteja no ar durante a rolagem ou sobre uma
           plataforma móvel (<code>AnimatableBody2D</code> num <code>Path2D</code>). Morrer ali reposiciona no começo do
-          desafio. Ao final, a chave abre a porta.
+          desafio. Ao final, a chave abre a porta. O lobo segue a mesma regra (esquiva no ar ou plataforma) e também volta
+          ao começo; a IA dele desvia, porque o canal (grupo <code>nav_obstacle</code>) fica fora da malha.
         </li>
         <li>
           <b>2. Lobo e alavanca:</b> a <code>PressurePlate</code> só fica ativa com algo sobre ela e segura a primeira
