@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TauntSkill" format=3]
+[gd_resource type="Resource" script_class="TauntSkill" format=3 uid="uid://dr0o4kkfii3jn"]
 
 [ext_resource type="Script" uid="uid://dix61remoxiwx" path="res://scripts/characters/companion/skills/taunt_skill.gd" id="1_skill"]
 
@@ -7,5 +7,3 @@ script = ExtResource("1_skill")
 id = &"taunt"
 display_name = "Atrair inimigos"
 cost = 150.0
-needs_target = false
-max_range = 0.0

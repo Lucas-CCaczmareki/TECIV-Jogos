@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RestrainSkill" format=3]
+[gd_resource type="Resource" script_class="RestrainSkill" format=3 uid="uid://uqimmvc7ry48"]
 
 [ext_resource type="Script" uid="uid://dh16ehdvgwfbw" path="res://scripts/characters/companion/skills/restrain_skill.gd" id="1_skill"]
 

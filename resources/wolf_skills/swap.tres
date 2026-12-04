@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SwapSkill" format=3]
+[gd_resource type="Resource" script_class="SwapSkill" format=3 uid="uid://b6melfevak2fe"]
 
 [ext_resource type="Script" uid="uid://s0oyugj6iul5" path="res://scripts/characters/companion/skills/swap_skill.gd" id="1_skill"]
 
@@ -6,6 +6,3 @@
 script = ExtResource("1_skill")
 id = &"swap"
 display_name = "Trocar posição"
-cost = 100.0
-needs_target = false
-max_range = 0.0
