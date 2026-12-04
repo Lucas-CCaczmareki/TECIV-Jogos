@@ -91,6 +91,7 @@ signal skills_changed # equipped_skills foi relida do Game (a HUD do menu refaz 
 # ESTADO
 # ==============================================================================
 var is_running := false
+var airborne := false # no ar durante a esquiva: o esgoto não pega (SewerHazard lê isso)
 var _state_before_command: State = State.FOLLOW
 var _moved_in_command := false # se foi movido no menu, fica onde foi deixado ao fechar
 var _hold_marker: Polygon2D
@@ -421,6 +422,20 @@ func can_reach_player() -> bool:
 	var goal := NavigationServer2D.map_get_closest_point(map, _feet_of(player))
 	var path := NavigationServer2D.map_get_path(map, _nav_anchor.global_position, goal, true)
 	return not path.is_empty() and path[path.size() - 1].distance_to(goal) <= 16.0
+
+## Caiu num perigo (esgoto): volta pra um ponto seguro perto de point, com efeito.
+## Se estava sendo controlado no menu, continua no menu
+func fall_to(point: Vector2) -> void:
+	if state == State.DEAD:
+		return
+	if state == State.ATTACK:
+		_finish_attack()
+	var dest = _safe_point_near(point)
+	_teleport_feet_to(dest if dest != null else point, true)
+	if state == State.COMMANDED:
+		_moved_in_command = true
+	elif state != State.HOLD:
+		follow()
 
 # ==============================================================================
 # POSIÇÃO SEGURA E ANTI-PRENDER
