@@ -9,6 +9,7 @@ extends CanvasLayer
 @export var controls_screen_scene: PackedScene
 @export var inventory_screen_scene: PackedScene
 @export var game_over_screen_scene: PackedScene
+@export var wolf_menu_hud_scene: PackedScene
 @export var player_portrait: Texture2D
 @export var companion_portrait: Texture2D
 ## Mostra os valores nas barras (debug). Em jogo, F3 alterna.
@@ -23,10 +24,15 @@ var pause_screen: PauseScreen
 var controls_screen: ControlsScreen
 var inventory_screen: InventoryScreen
 var game_over_screen: GameOverScreen
+var wolf_menu_hud: WolfMenuHUD
 var _game_hud: Control # tudo que some quando o inventário abre
 var _weapon: Weapon
 var _weapon_manager: WeaponManager
 var _game_over := false
+var _wolf_menu_open := false
+var _game_hud_tween: Tween
+## Brilho da HUD de jogo com o menu do lobo aberto (GDD: visível, porém escurecida)
+@export var wolf_menu_hud_dim := Color(0.55, 0.55, 0.55)
 
 func _ready() -> void:
 	# as telas precisam funcionar com o jogo pausado; a HUD de jogo não (ex: cooldown do retrato)
@@ -48,6 +54,11 @@ func _ready() -> void:
 	player_hud = _create_character_hud(row, player_portrait)
 	companion_hud = _create_character_hud(row, companion_portrait, Color(0.2, 0.62, 0.86), Color(0.5, 0.93, 1.0))
 	companion_hud.hide() # só aparece quando o lobo entra no jogo
+
+	# por cima da HUD de jogo (que fica escurecida) e por baixo das telas
+	wolf_menu_hud = wolf_menu_hud_scene.instantiate()
+	wolf_menu_hud.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(wolf_menu_hud)
 
 	pause_screen = pause_screen_scene.instantiate()
 	add_child(pause_screen)
@@ -102,6 +113,30 @@ func bind_companion(companion: Character) -> void:
 	companion.command_cooldown_started.connect(companion_hud.start_cooldown)
 	companion_hud.show()
 
+	var controller := companion.get_node("WolfCommandController") as WolfCommandController
+	wolf_menu_hud.bind(companion.stamina, companion.equipped_skill_info())
+	controller.opened.connect(_on_wolf_menu_opened)
+	controller.closed.connect(_on_wolf_menu_closed)
+	controller.open_failed.connect(wolf_menu_hud.show_warning)
+	wolf_menu_hud.skill_pressed.connect(controller.use_skill)
+	wolf_menu_hud.close_pressed.connect(controller.close)
+
+func _on_wolf_menu_opened() -> void:
+	_wolf_menu_open = true
+	wolf_menu_hud.open()
+	_fade_game_hud(wolf_menu_hud_dim)
+
+func _on_wolf_menu_closed() -> void:
+	_wolf_menu_open = false
+	wolf_menu_hud.close()
+	_fade_game_hud(Color.WHITE)
+
+func _fade_game_hud(color: Color) -> void:
+	if _game_hud_tween:
+		_game_hud_tween.kill()
+	_game_hud_tween = create_tween().set_ignore_time_scale(true)
+	_game_hud_tween.tween_property(_game_hud, "modulate", color, 0.15)
+
 # ==============================================================================
 # TELAS
 # ==============================================================================
@@ -147,7 +182,7 @@ func _open_controls() -> void:
 	controls_screen.open()
 
 func _open_inventory() -> void:
-	if _game_over or get_tree().paused:
+	if _game_over or get_tree().paused or _wolf_menu_open:
 		return
 	get_tree().paused = true
 	_set_crosshair(false)
@@ -167,6 +202,7 @@ func _on_run_failed(reason: StringName) -> void:
 	controls_screen.hide()
 	get_tree().paused = true
 	_set_crosshair(false)
+	wolf_menu_hud.close()
 	game_over_screen.open(reason)
 
 # ==============================================================================

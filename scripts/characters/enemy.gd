@@ -2,7 +2,14 @@ extends Character
 class_name Enemy
 
 enum State { IDLE, CHASE, ATTACK, STUN, FREEZE, DEAD }
-var state: State = State.IDLE # variavel state inicia idle
+# setter: toda troca de estado (inclusive nas classes filhas) avisa se o inimigo entrou ou saiu
+# do alerta. Alerta = qualquer estado além de IDLE e DEAD (perseguindo, atacando, stun, freeze)
+var state: State = State.IDLE:
+	set(value):
+		var was_alert := _is_alert()
+		state = value
+		if _is_alert() != was_alert:
+			_announce_alert(not was_alert)
 
 @export var detection_range: float = 1400.0
 @export var lose_range_mult: float = 1.5 # só larga o alvo além de detection_range * isso (evita ficar alternando)
@@ -95,6 +102,20 @@ func _update_movement(delta: float) -> void:
 				_has_path_target = false
 				state = State.CHASE
 	
+func _is_alert() -> bool:
+	return state != State.IDLE and state != State.DEAD
+
+func _announce_alert(alerted: bool) -> void:
+	if alerted:
+		Events.enemy_alerted.emit(get_instance_id())
+	else:
+		Events.enemy_calmed.emit(get_instance_id())
+
+# removido sem morrer (troca de chunk, sala descarregada): não pode deixar o combate "preso"
+func _exit_tree() -> void:
+	if _is_alert():
+		_announce_alert(false)
+
 func _pick_target() -> Node2D:
 	# se ta com taunt, retorna ele de alvo
 	if is_instance_valid(taunt_target):

@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/huds/ControlsScreen.tscn" id="12_controls"]
 [ext_resource type="PackedScene" path="res://scenes/huds/InventoryScreen.tscn" id="13_inventory"]
 [ext_resource type="PackedScene" path="res://scenes/huds/GameOverScreen.tscn" id="14_gameover"]
+[ext_resource type="PackedScene" path="res://scenes/huds/WolfMenuHUD.tscn" id="15_wolfmenu"]
 
 [node name="World" type="Node2D" unique_id=205870259]
 y_sort_enabled = true
@@ -22,6 +23,8 @@ chunks_scene = ExtResource("6_chunkmgr")
 start_with_all_weapons = true
 start_with_companion = true
 
+[node name="WolfMenuDim" type="PointLight2D" parent="."]
+
 [node name="HudManager" type="CanvasLayer" parent="." unique_id=595160060]
 script = ExtResource("4_d1c63")
 ammo_hud_scene = ExtResource("5_1lgw5")
@@ -30,6 +33,7 @@ pause_screen_scene = ExtResource("11_pause")
 controls_screen_scene = ExtResource("12_controls")
 inventory_screen_scene = ExtResource("13_inventory")
 game_over_screen_scene = ExtResource("14_gameover")
+wolf_menu_hud_scene = ExtResource("15_wolfmenu")
 player_portrait = ExtResource("8_mcicon")
 companion_portrait = ExtResource("9_wolficon")
 crosshair_texture = ExtResource("10_cross")

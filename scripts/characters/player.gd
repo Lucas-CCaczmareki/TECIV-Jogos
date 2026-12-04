@@ -241,16 +241,13 @@ func _get_dodge_animation_direction(dir: Vector2) -> String:
 func _handle_weapon_input() -> void:
 	# o próprio dono da arma gerencia os blocks do atk com as suas ações
 	# ao invés de fazer a arma bloquear via signal igual tava antes.
-	var has_companion := get_tree().get_first_node_in_group("companion") != null
-	# Com o companion presente, Q reserva o clique para movimento; sem Q, o clique pode disparar.
-	var suppress_fire := has_companion and Input.is_action_pressed("wolf_menu")
 	if is_dead or is_dodging or not can_move or is_stunned(): # not can move garante q o player n atira enquanto o menu lobo estiver aberto
 		return
 	var weapon := weapon_manager.get_weapon()
 	if weapon == null:
 		return
 	var wants_attack := Input.is_action_pressed("fire") if weapon.automatic else Input.is_action_just_pressed("fire")
-	if wants_attack and not suppress_fire:
+	if wants_attack:
 		weapon.try_attack()
 	if Input.is_action_just_pressed("reload") and weapon is RangedWeapon:
 		weapon.try_reload()

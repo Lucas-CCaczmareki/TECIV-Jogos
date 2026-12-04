@@ -19,3 +19,18 @@ signal room_cleared(room_id: StringName)
 # a partida falhou (player morreu, ou o lobo com vidas conectadas). reason: &"player" / &"companion"
 @warning_ignore("unused_signal")
 signal run_failed(reason: StringName)
+
+# percepção dos inimigos: um inimigo passou a perseguir (viu alguém) / voltou a ficar calmo ou saiu.
+# Vai o id (get_instance_id), não o nó. Quem precisa saber se há combate conta os ids (ex: o lobo)
+@warning_ignore("unused_signal")
+signal enemy_alerted(enemy_id: int)
+
+@warning_ignore("unused_signal")
+signal enemy_calmed(enemy_id: int)
+
+# menu de comandos do lobo (TDD 04): pra quem não tem relação com o lobo (ex: música)
+@warning_ignore("unused_signal")
+signal wolf_menu_opened
+
+@warning_ignore("unused_signal")
+signal wolf_menu_closed

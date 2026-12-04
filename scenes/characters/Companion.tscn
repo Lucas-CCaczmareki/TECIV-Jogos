@@ -6,12 +6,17 @@
 [ext_resource type="PackedScene" uid="uid://bqxwexlyqqwgx" path="res://scenes/weapons/Sword.tscn" id="2_67lwc"]
 [ext_resource type="Texture2D" uid="uid://cmn4rejsg5d6x" path="res://assets/sprites/companion/wolf_full.png" id="2_ax5w6"]
 [ext_resource type="Texture2D" uid="uid://c32e5ocvf5ceu" path="res://assets/sprites/companion/wolf_attack.png" id="2_ifk3g"]
-[ext_resource type="AudioStream" uid="uid://c7b8taebo0y3r" path="res://assets/sounds/whoosh.mp3" id="6_xw1fr"]
 [ext_resource type="Script" uid="uid://dynkag48jyh7j" path="res://scripts/weapons/weapon_pivot.gd" id="7_3vbd4"]
 [ext_resource type="Script" uid="uid://kksdgc3nmou4" path="res://scripts/characters/directional_sprite.gd" id="7_au3n7"]
 [ext_resource type="Script" uid="uid://b0rkv8dhqkmax" path="res://scripts/characters/hurtbox.gd" id="8_4yx2k"]
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/health_component.gd" id="10_va1rq"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/stamina_component.gd" id="11_4yx2k"]
+[ext_resource type="Script" uid="uid://dwmrypmaab585" path="res://scripts/weapons/weapon_manager.gd" id="12_4ujb3"]
+[ext_resource type="Script" uid="uid://ckfo8x5vmwxsg" path="res://scripts/characters/wolf_command_controller.gd" id="20_wcmd"]
+[ext_resource type="Shader" uid="uid://c7mmqwx36vc37" path="res://scripts/huds/stun_highlight.gdshader" id="21_stun"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_stun"]
+shader = ExtResource("21_stun")
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_vnsud"]
 atlas = ExtResource("2_ifk3g")
@@ -637,16 +642,19 @@ size = Vector2(84.166664, 81.666664)
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 20.0
 
-[node name="Companion" type="CharacterBody2D" unique_id=1455659718 node_paths=PackedStringArray("weapon_pivot") groups=["companion"]]
+[node name="Companion" type="CharacterBody2D" unique_id=1455659718 node_paths=PackedStringArray("weapon_pivot", "damage_flash_target") groups=["companion"]]
 z_index = -1
 scale = Vector2(1.2, 1.2)
 collision_layer = 8
 collision_mask = 33
 script = ExtResource("1_ax5w6")
+recall_hint_delay = 5.0
 weapon_pivot = NodePath("WeaponPivot")
 weapon_scene = ExtResource("2_67lwc")
+damage_flash_target = NodePath("Sprite")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=2072863999]
+material = SubResource("ShaderMaterial_stun")
 scale = Vector2(4, 4)
 sprite_frames = SubResource("SpriteFrames_dndu5")
 animation = &"run_up"
@@ -665,9 +673,8 @@ shape = SubResource("RectangleShape2D_jx834")
 position = Vector2(2.5, 52.500004)
 shape = SubResource("CircleShape2D_feet")
 
-[node name="WeaponPivot" type="Node2D" parent="." unique_id=1896446398]
-position = Vector2(47.5, 28.333332)
-script = ExtResource("7_3vbd4")
+[node name="WolfCommandController" type="Node" parent="." unique_id=428938670]
+script = ExtResource("20_wcmd")
 
 [node name="HealthComponent" type="Node" parent="." unique_id=1627601161]
 script = ExtResource("10_va1rq")
@@ -675,8 +682,20 @@ metadata/_custom_type_script = "uid://80wd66fc28hx"
 
 [node name="StaminaComponent" type="Node" parent="." unique_id=539180424]
 script = ExtResource("11_4yx2k")
+max_stamina = 500.0
+regen_rate = 50.0
 metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
 
-[node name="AttackSound" type="AudioStreamPlayer" parent="." unique_id=1263901119]
-stream = ExtResource("6_xw1fr")
-volume_db = -12.0
+[node name="WeaponManager" type="Node2D" parent="." unique_id=1630639232 node_paths=PackedStringArray("weapon_pivot")]
+visible = false
+script = ExtResource("12_4ujb3")
+target_mask = 2304
+weapon_scenes = Array[PackedScene]([ExtResource("2_67lwc")])
+weapon_pivot = NodePath("../WeaponPivot")
+max_slots = 1
+metadata/_custom_type_script = "uid://dwmrypmaab585"
+
+[node name="WeaponPivot" type="Node2D" parent="." unique_id=465306999]
+visible = false
+script = ExtResource("7_3vbd4")
+metadata/_custom_type_script = "uid://dynkag48jyh7j"
