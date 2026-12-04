@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="TauntSkill" format=3]
 
-[ext_resource type="Script" uid="uid://dix61remoxiwx" path="res://scripts/characters/wolf_skills/taunt_skill.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://dix61remoxiwx" path="res://scripts/characters/companion/skills/taunt_skill.gd" id="1_skill"]
 
 [resource]
 script = ExtResource("1_skill")

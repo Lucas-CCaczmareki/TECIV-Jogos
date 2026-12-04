@@ -1,0 +1,167 @@
+[gd_scene format=3 uid="uid://chs2iopghxhg"]
+
+[ext_resource type="Texture2D" uid="uid://cxadmbib25u3v" path="res://assets/sprites/melee_atks/thrust_spritesheet.png" id="1_eqxe5"]
+[ext_resource type="Script" uid="uid://dvt5es6ghqmu2" path="res://scripts/combat/attacks/slash.gd" id="1_seanm"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_seanm"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(0, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tip6s"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(64, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icaiv"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(128, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lhncj"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(192, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1x6ud"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(256, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_006ev"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(320, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pt4bn"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(0, 32, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bdwus"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(64, 32, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_08bjs"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(128, 32, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yh6dq"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(192, 32, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7yt27"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(256, 32, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1lpv8"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(320, 32, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_62hhw"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(0, 64, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rem2q"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(64, 64, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iff32"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(128, 64, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tri5h"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(192, 64, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ciyod"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(256, 64, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v75ei"]
+atlas = ExtResource("1_eqxe5")
+region = Rect2(320, 64, 64, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_0a554"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_seanm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tip6s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_icaiv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lhncj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1x6ud")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_006ev")
+}],
+"loop": 0,
+"name": &"thrust_1",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pt4bn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bdwus")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_08bjs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yh6dq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7yt27")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1lpv8")
+}],
+"loop": 0,
+"name": &"thrust_2",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_62hhw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rem2q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iff32")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tri5h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ciyod")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v75ei")
+}],
+"loop": 0,
+"name": &"thrust_3",
+"speed": 12.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ucufk"]
+size = Vector2(65, 10)
+
+[node name="Thrust" type="Node2D" unique_id=175544425]
+scale = Vector2(7, 7)
+script = ExtResource("1_seanm")
+
+[node name="Area2D" type="Area2D" parent="." unique_id=1658789639]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Area2D" unique_id=315424255]
+sprite_frames = SubResource("SpriteFrames_0a554")
+animation = &"thrust_1"
+frame = 5
+frame_progress = 1.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1518413728]
+position = Vector2(2.5, 0)
+shape = SubResource("RectangleShape2D_ucufk")

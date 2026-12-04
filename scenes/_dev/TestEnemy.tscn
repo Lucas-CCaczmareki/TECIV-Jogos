@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://duyoh6tx7sqi0"]
+
+[ext_resource type="Script" uid="uid://dobfs7kx756c1" path="res://scripts/_dev/test_enemy.gd" id="1_7dbdc"]
+[ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/components/health_component.gd" id="1_rpdsu"]
+[ext_resource type="Texture2D" uid="uid://dfnoqexpuqihy" path="res://assets/sprites/enemies/celina_sprite2.png" id="2_7dbdc"]
+[ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/components/stamina_component.gd" id="2_x8a0t"]
+[ext_resource type="PackedScene" uid="uid://d14tj3qvyyko8" path="res://scenes/ui/EnemyHealthBar.tscn" id="3_jpq3f"]
+[ext_resource type="Script" uid="uid://b0rkv8dhqkmax" path="res://scripts/characters/components/hurtbox.gd" id="5_vvo2o"]
+[ext_resource type="Script" uid="uid://dwmrypmaab585" path="res://scripts/combat/weapons/weapon_manager.gd" id="10_v1u41"]
+[ext_resource type="PackedScene" uid="uid://bqxwexlyqqwgx" path="res://scenes/combat/weapons/Sword.tscn" id="11_kyovm"]
+[ext_resource type="Script" uid="uid://dynkag48jyh7j" path="res://scripts/combat/weapons/weapon_pivot.gd" id="12_t5t3x"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
+radius = 5.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ucufk"]
+size = Vector2(24, 23)
+
+[node name="Test" type="CharacterBody2D" unique_id=1338832582 node_paths=PackedStringArray("damage_flash_target")]
+collision_layer = 32
+script = ExtResource("1_7dbdc")
+damage_flash_target = NodePath("Sprite2D")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=35559114]
+texture = ExtResource("2_7dbdc")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1809067269]
+collision_layer = 2048
+collision_mask = 0
+monitoring = false
+script = ExtResource("5_vvo2o")
+
+[node name="HurtShape" type="CollisionShape2D" parent="Hurtbox" unique_id=415941953]
+position = Vector2(0, -0.5)
+shape = SubResource("RectangleShape2D_ucufk")
+debug_color = Color(0.9089565, 0.062554024, 0.7131864, 0.41960785)
+
+[node name="FeetShape" type="CollisionShape2D" parent="." unique_id=1613635319]
+position = Vector2(0, 8)
+shape = SubResource("CircleShape2D_feet")
+
+[node name="WeaponManager" type="Node2D" parent="." unique_id=1384011834 node_paths=PackedStringArray("weapon_pivot")]
+visible = false
+script = ExtResource("10_v1u41")
+target_mask = 1536
+weapon_scenes = Array[PackedScene]([ExtResource("11_kyovm")])
+weapon_pivot = NodePath("../WeaponPivot")
+metadata/_custom_type_script = "uid://dwmrypmaab585"
+
+[node name="WeaponPivot" type="Node2D" parent="." unique_id=454487179]
+visible = false
+position = Vector2(0, 3)
+script = ExtResource("12_t5t3x")
+metadata/_custom_type_script = "uid://dynkag48jyh7j"
+
+[node name="HealthComponent" type="Node" parent="." unique_id=42465334]
+script = ExtResource("1_rpdsu")
+metadata/_custom_type_script = "uid://80wd66fc28hx"
+
+[node name="StaminaComponent" type="Node" parent="." unique_id=727958547]
+script = ExtResource("2_x8a0t")
+metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
+
+[node name="EnemyHealthBar" parent="." unique_id=778909008 instance=ExtResource("3_jpq3f")]
+visible = false
+position = Vector2(-15, -15)

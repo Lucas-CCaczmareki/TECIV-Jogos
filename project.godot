@@ -18,7 +18,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 Events="*uid://b06bonm0ubrub"
-Game="*res://scripts/game.gd"
+Game="*res://scripts/core/game.gd"
 
 [display]
 

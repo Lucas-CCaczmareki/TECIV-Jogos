@@ -1,9 +1,0 @@
-[gd_scene format=3 uid="uid://dutvmva6w5ctg"]
-
-[ext_resource type="PackedScene" uid="uid://bgrmt1mho4hrj" path="res://scenes/characters/SoldierA.tscn" id="1_ddllv"]
-[ext_resource type="PackedScene" uid="uid://btk3rkclx26b1" path="res://scenes/weapons/Hammer.tscn" id="2_0ges8"]
-
-[node name="SoldierA" unique_id=1776296723 instance=ExtResource("1_ddllv")]
-
-[node name="WeaponManager" parent="." index="3" unique_id=2059313784]
-weapon_scenes = Array[PackedScene]([ExtResource("2_0ges8")])
