@@ -692,6 +692,7 @@ collision_mask = 2304
 script = ExtResource("12_hitbox")
 damage = 20.0
 knockback = 300.0
+stun_duration = 0.15
 
 [node name="BiteShape" type="CollisionShape2D" parent="Hitbox" unique_id=1730429114]
 shape = SubResource("CircleShape2D_bite")

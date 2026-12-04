@@ -96,7 +96,7 @@ custom_minimum_size = Vector2(236, 40)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 10
-text = "1  Skill\n100 de Vínculo"
+text = "1  Skill"
 clip_text = true
 expand_icon = true
 
@@ -105,7 +105,7 @@ custom_minimum_size = Vector2(236, 40)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 10
-text = "2  Skill\n100 de Vínculo"
+text = "2  Skill"
 clip_text = true
 expand_icon = true
 
@@ -114,7 +114,7 @@ custom_minimum_size = Vector2(236, 40)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 10
-text = "3  Skill\n100 de Vínculo"
+text = "3  Skill"
 clip_text = true
 expand_icon = true
 

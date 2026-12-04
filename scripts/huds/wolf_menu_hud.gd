@@ -73,7 +73,6 @@ func bind(stamina: StaminaComponent, skills: Array) -> void:
 			continue
 		var cost: float = skills[i]["cost"]
 		button.icon = skills[i].get("icon")
-		button.tooltip_text = "Custo: %d de Vínculo" % roundi(cost)
 		_skill_costs.append(cost)
 		_skill_names.append(skills[i]["name"])
 		_slot_reasons.append("")
@@ -97,10 +96,10 @@ func _refresh_buttons() -> void:
 			reason = "Sem Vínculo"
 		var button := _skill_buttons[i]
 		button.disabled = reason != ""
-		button.text = "%s  %s\n%s" % [
-			UIKeys.key_name(SKILL_ACTIONS[i]), _skill_names[i],
-			reason if reason != "" else "%d de Vínculo" % roundi(_skill_costs[i]),
-		]
+		# sem texto de custo: o gasto aparece só na prévia da barra de Vínculo
+		button.text = "%s  %s" % [UIKeys.key_name(SKILL_ACTIONS[i]), _skill_names[i]]
+		if reason != "":
+			button.text += "\n" + reason
 
 # ==============================================================================
 # CONTEXTO (WolfCommandController.context_changed)

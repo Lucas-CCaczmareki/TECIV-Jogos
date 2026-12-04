@@ -55,7 +55,7 @@ func setup(new_skill: WolfSkill, new_slot_index: int, is_locked := false) -> voi
 		label.text = "%s\n(bloqueada)" % skill.display_name
 		modulate = Color(0.45, 0.45, 0.45)
 	else:
-		label.text = "%s\n%d de Vínculo" % [skill.display_name, roundi(skill.cost)]
+		label.text = skill.display_name
 		tooltip_text = skill.display_name
 		mouse_default_cursor_shape = Control.CURSOR_DRAG
 

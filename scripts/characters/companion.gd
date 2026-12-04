@@ -52,9 +52,19 @@ enum State { FOLLOW, COMMANDED, ATTACK, HOLD, DEAD }
 @export var attack_give_up_time: float = 3.0
 
 @export_group("Skills")
+var equipped_skills: Array[WolfSkill] = []
 ## O jogador equipa 2 skills (3 com a Runa extra) no inventário (TDD 08); o estado fica no Game.
 ## Cada skill é um WolfSkill (resources/wolf_skills/), na ordem das teclas 1, 2, 3
-var equipped_skills: Array[WolfSkill] = []
+##
+## Ajuste de cada skill (custo, duração, alcance...). Os valores ficam no .tres da skill
+## (resources/wolf_skills/), então valem pra todo lugar que usa ela (menu, inventário)
+@export var swap_skill: WolfSkill = preload("res://resources/wolf_skills/swap.tres")
+@export var taunt_skill: WolfSkill = preload("res://resources/wolf_skills/taunt.tres")
+@export var restrain_skill: WolfSkill = preload("res://resources/wolf_skills/restrain.tres")
+@export var protect_skill: WolfSkill = preload("res://resources/wolf_skills/protect.tres")
+@export_group("Animação")
+## Na diagonal o lobo usa o sprite lateral; abaixo dessa fração de X (0-1) usa cima/baixo
+@export_range(0.0, 0.7) var facing_min_lateral: float = 0.2
 @export_group("")
 
 # ==============================================================================
@@ -141,7 +151,7 @@ func _update_movement(_delta: float) -> void:
 		State.HOLD:
 			move_velocity = Vector2.ZERO
 
-	sprite.update_facing(move_velocity)
+	sprite.update_facing_lateral(move_velocity, facing_min_lateral) # diagonal = sprite lateral
 	sprite.play_move(move_velocity != Vector2.ZERO, is_running)
 	_sync_animation_speed()
 
@@ -282,8 +292,18 @@ func _start_swing(direction: Vector2) -> void:
 	move_velocity = Vector2.ZERO
 	is_running = false
 	sprite.update_facing(direction)
+	_aim_sprite(direction)
 	hitbox.global_position = _nav_anchor.global_position + direction.normalized() * attack_hit_offset
 	sprite.play_action("attack", true)
+
+# gira o sprite em direção ao alvo durante o golpe (mesma ideia do Slime._aim_at_target).
+# O lobo tem animação pra 4 lados, então só gira o que sobra entre a direção do golpe
+# e o lado escolhido (no máximo 45°): assim ele nunca fica de cabeça pra baixo
+func _aim_sprite(direction: Vector2) -> void:
+	var facing_axis: Vector2 = {
+		"right": Vector2.RIGHT, "left": Vector2.LEFT, "up": Vector2.UP, "down": Vector2.DOWN,
+	}[sprite.facing]
+	sprite.rotation = facing_axis.angle_to(direction)
 
 # a mordida só acerta a partir do frame do impacto
 func _on_sprite_frame_changed() -> void:
@@ -302,6 +322,7 @@ func _finish_attack() -> void:
 func _cancel_attack() -> void:
 	if _swinging:
 		sprite.cancel_action()
+	sprite.rotation = 0.0 # volta a orientação normal fora do golpe
 	_swinging = false
 	_attack_target = null
 	hitbox.disable()
@@ -403,7 +424,14 @@ func _update_hold_marker(delta: float) -> void:
 # O WolfCommandController (menu com câmera lenta) valida, cobra o Vínculo e chama skill.use().
 # ==============================================================================
 func _load_skills() -> void:
-	equipped_skills = Game.equipped_wolf_skills()
+	# o Game guarda quais estão equipadas; o recurso vem do Inspector do lobo (mesmo id)
+	var library := {}
+	for skill in [swap_skill, taunt_skill, restrain_skill, protect_skill]:
+		if skill:
+			library[skill.id] = skill
+	equipped_skills.clear()
+	for skill in Game.equipped_wolf_skills():
+		equipped_skills.append(library.get(skill.id, skill))
 	skills_changed.emit()
 
 ## Nome e custo das skills equipadas, na ordem das teclas (pra HUD do menu)

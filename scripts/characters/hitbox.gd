@@ -3,6 +3,8 @@ class_name Hitbox
 
 @export var damage: float = 1.0
 @export var knockback: float = 0.0
+## Tempo (s) de stun em quem é atingido (0 = sem stun), igual ao stun_duration das armas
+@export var stun_duration: float = 0.0
 
 var _already_hit: Array[Area2D] = []
 
@@ -34,6 +36,9 @@ func _on_area_entered(area: Area2D) -> void:
 	area.take_damage(damage)
 	if knockback > 0.0 and area.has_method("apply_knockback"):
 		area.apply_knockback(global_position.direction_to(area.global_position) * knockback)
+	# só aplica stun em quem suporta (Hurtbox repassa pro dono), como no AtkScene
+	if stun_duration > 0.0 and area.has_method("stun"):
+		area.stun(stun_duration)
 
 # utilizada quando o inimigo dá dano contínuo por contato. (ou seja, a área já ta dentro da hitbox)
 func hit_overlapping_areas() -> void:
