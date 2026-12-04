@@ -13,8 +13,12 @@ func update_facing(aim: Vector2) -> void:
 	else:
 		facing = "right" if aim.x > 0 else "left"
 
-func play_move(moving: bool) -> void:
-	play(("walk_" if moving else "idle_") + facing)
+# running só vale pra quem tem as animações run_* (hoje, o lobo)
+func play_move(moving: bool, running := false) -> void:
+	var prefix := "idle_"
+	if moving:
+		prefix = "run_" if running else "walk_"
+	play(prefix + facing)
 
 func play_action(action: String) -> void:   # "dodge", "attack", "dash", "howl"...
 	play(action + "_" + facing)

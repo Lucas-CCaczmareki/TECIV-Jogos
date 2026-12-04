@@ -8,11 +8,17 @@ extends Node2D
 @export_group("Testes")
 ## Nasce com todas as armas do WeaponManager. Ignorado no jogo exportado em release
 @export var start_with_all_weapons := false
+## Nasce com o lobo junto, como se já tivesse feito o encontro do Puzzle 2. Ignorado no jogo exportado em release
+@export var start_with_companion := false
 @export_group("")
 
 var _run_failed := false
 
 func _ready() -> void:
+	# antes da chunk entrar: com companion_met ligado, a Chunk faz o lobo nascer ao lado do
+	# PlayerSpawnPoint e a Chunk_1_1 não dispara o encontro (que criaria um segundo lobo)
+	if start_with_companion and OS.is_debug_build():
+		Game.companion_met = true
 	var chunk_manager := chunks_scene.instantiate() as ChunkManager
 	var initial_chunk := chunk_manager.prepare_initial_chunk()
 	if initial_chunk == null:
@@ -23,7 +29,8 @@ func _ready() -> void:
 		return
 
 	var player := player_scene.instantiate() as Node2D
-	player.global_position = spawn_point.global_position
+	# a chunk ainda está fora da árvore: global_position ignoraria a escala/posição dela
+	player.global_position = initial_chunk.transform * spawn_point.position
 	add_child(player)
 	$HudManager.bind_player(player as Character)
 	(player as Character).health.died.connect(_fail.bind(&"player"))

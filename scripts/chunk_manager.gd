@@ -80,10 +80,12 @@ func _transition(scene: PackedScene, path: String, message: String) -> void:
 		push_error("A chunk '%s' precisa de um PlayerSpawnPoint." % path)
 	else:
 		# move antes de a chunk entrar, pra ninguém dela ver o jogador na posição antiga
-		player.global_position = spawn.global_position
+		# a chunk ainda está fora da árvore: global_position ignoraria a escala/posição dela
+		var spawn_pos := global_transform * chunk.transform * spawn.position
+		player.global_position = spawn_pos
 		player.velocity = Vector2.ZERO
 		if companion != null:
-			companion.global_position = spawn.global_position + COMPANION_OFFSET
+			companion.global_position = spawn_pos + COMPANION_OFFSET
 			companion.velocity = Vector2.ZERO
 			companion.follow()
 	_enter_chunk(chunk)

@@ -20,6 +20,7 @@ script = ExtResource("1_32lhk")
 player_scene = ExtResource("2_7g83o")
 chunks_scene = ExtResource("6_chunkmgr")
 start_with_all_weapons = true
+start_with_companion = true
 
 [node name="HudManager" type="CanvasLayer" parent="." unique_id=595160060]
 script = ExtResource("4_d1c63")
