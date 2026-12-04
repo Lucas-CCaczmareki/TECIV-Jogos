@@ -108,6 +108,7 @@ var equipped_skills: Array[WolfSkill] = []
 signal dodge_started
 signal dodge_ended
 signal command_cooldown_started(duration: float)
+signal attack_finished(interrupted: bool) # ordem de ataque acabou; interrupted: stun ou queda (a fila do menu é descartada)
 signal skills_changed # equipped_skills foi relida do Game (a HUD do menu refaz os botões)
 
 # ==============================================================================
@@ -407,10 +408,13 @@ func _on_action_finished(action: String) -> void:
 	if action == "attack" and _swinging:
 		_finish_attack()
 
-func _finish_attack() -> void:
+func _finish_attack(interrupted := false) -> void:
+	var was_attacking := state == State.ATTACK
 	_cancel_attack()
 	if state == State.ATTACK:
 		state = State.COMMANDED
+	if was_attacking:
+		attack_finished.emit(interrupted)
 
 func _cancel_attack() -> void:
 	if _swinging:
@@ -464,7 +468,7 @@ func fall_to(point: Vector2) -> void:
 	if state == State.DEAD:
 		return
 	if state == State.ATTACK:
-		_finish_attack()
+		_finish_attack(true)
 	_end_dodge()
 	var dest = _safe_point_near(point)
 	_teleport_feet_to(dest if dest != null else point, true)
@@ -818,7 +822,7 @@ func stun(duration: float) -> void:
 		return
 	_end_dodge()
 	if state == State.ATTACK or _swinging:
-		_finish_attack()
+		_finish_attack(true) # atordoado não ataca: a fila do menu também cai
 	sprite.cancel_action()
 	sprite.rotation = 0.0
 

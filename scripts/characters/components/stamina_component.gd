@@ -63,6 +63,13 @@ func spend(amount: float) -> bool:
 
 	return true
 	
+# devolve o que foi gasto (ex: ataque enfileirado do lobo que não chegou a acontecer)
+func refund(amount: float) -> void:
+	if infinite or amount <= 0.0:
+		return
+	stamina = minf(stamina + amount, max_stamina)
+	stamina_changed.emit(stamina, max_stamina)
+
 func reset() -> void:
 	stamina = max_stamina
 	_regen_cooldown = 0.0
