@@ -1,6 +1,0 @@
-[gd_scene format=3 uid="uid://d14tj3qvyyko8"]
-
-[ext_resource type="Script" uid="uid://wy34lvvhi8mr" path="res://scripts/huds/enemy_health_bar.gd" id="1_yg0yb"]
-
-[node name="EnemyHealthBar" type="Node2D" unique_id=778909008]
-script = ExtResource("1_yg0yb")

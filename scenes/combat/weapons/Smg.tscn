@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://bcggnwpp1jtex"]
+
+[ext_resource type="Texture2D" uid="uid://cahiytqrlvudi" path="res://assets/sprites/weapons/smg.png" id="1_hna0a"]
+[ext_resource type="Script" uid="uid://cga2rg6488hdb" path="res://scripts/combat/weapons/ranged_weapon.gd" id="1_pm6sv"]
+[ext_resource type="PackedScene" uid="uid://ckwccyivm68xr" path="res://scenes/combat/attacks/Bullet.tscn" id="2_gmuok"]
+
+[node name="Smg" type="Node2D" unique_id=760365875 node_paths=PackedStringArray("tip")]
+script = ExtResource("1_pm6sv")
+capacity = 30
+bullets_per_shot = 1
+spread_degrees = 30.0
+speed_variation = 0.1
+reload_cooldown = 1.5
+atk_scene = ExtResource("2_gmuok")
+tip = NodePath("Tip")
+atk_cooldown = 0.075
+damage = 8.0
+knockback_force = 80.0
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1458100896]
+position = Vector2(5, 1)
+scale = Vector2(3, 3)
+texture = ExtResource("1_hna0a")
+
+[node name="Tip" type="Marker2D" parent="." unique_id=491863038]
+position = Vector2(19, -2)
+
+[node name="FireSound" type="AudioStreamPlayer" parent="." unique_id=1015167347]
+
+[node name="ReloadSound" type="AudioStreamPlayer" parent="." unique_id=999770078]

@@ -1,0 +1,117 @@
+extends Node2D
+
+@export var player_scene: PackedScene
+@export var chunks_scene: PackedScene
+## Vidas conectadas: a morte do lobo também encerra a partida. Desligue pra testar com calma.
+@export var linked_lives := true
+@export var game_over_delay := 1.2 # tempo da morte na tela antes do game over
+## Brilho do cenário com o menu do lobo aberto (1 = normal). Personagens não escurecem
+@export var wolf_menu_brightness := Color(0.6, 0.62, 0.66)
+@export var wolf_menu_fade := 0.15
+@export_group("Testes")
+## Nasce com todas as armas do WeaponManager. Ignorado no jogo exportado em release
+@export var start_with_all_weapons := false
+## Nasce com o lobo junto, como se já tivesse feito o encontro do Puzzle 2. Ignorado no jogo exportado em release
+@export var start_with_companion := false
+## Nasce com as 4 skills do lobo liberadas. Ignorado no jogo exportado em release
+@export var start_with_all_wolf_skills := false
+## Nasce com a Runa extra (3º slot de skill do lobo). Ignorado no jogo exportado em release
+@export var start_with_wolf_rune := false
+@export_group("")
+
+var _run_failed := false
+var _dim_tween: Tween
+
+# Escurecimento do menu do lobo: uma luz de subtração do tamanho da tela que só afeta a camada
+# de luz 1 (cenário). Não é CanvasModulate pra não brigar com a ambientação das áreas
+# (só pode haver um CanvasModulate por canvas) e pra não tirar a iluminação dos personagens
+@onready var _world_dim: PointLight2D = $WolfMenuDim
+
+func _ready() -> void:
+	_setup_world_dim()
+	Events.wolf_menu_opened.connect(_fade_world.bind(true))
+	Events.wolf_menu_closed.connect(_fade_world.bind(false))
+	# antes da chunk entrar: com companion_met ligado, a Chunk faz o lobo nascer ao lado do
+	# PlayerSpawnPoint e a Chunk1 não dispara o encontro (que criaria um segundo lobo)
+	if start_with_companion and OS.is_debug_build():
+		Game.companion_met = true
+	# antes do lobo nascer: ele lê as skills equipadas do Game no _ready
+	if start_with_wolf_rune and OS.is_debug_build():
+		Game.set_wolf_extra_slot(true)
+	if start_with_all_wolf_skills and OS.is_debug_build():
+		Game.unlock_all_wolf_skills()
+	var chunk_manager := chunks_scene.instantiate() as ChunkManager
+	var initial_chunk := chunk_manager.prepare_initial_chunk()
+	if initial_chunk == null:
+		return
+	var spawn_point := initial_chunk.get_node_or_null("PlayerSpawnPoint") as Marker2D
+	if spawn_point == null:
+		push_error("A chunk inicial precisa de um PlayerSpawnPoint.")
+		return
+
+	var player := player_scene.instantiate() as Node2D
+	# a chunk ainda está fora da árvore: global_position ignoraria a escala/posição dela
+	player.global_position = initial_chunk.transform * spawn_point.position
+	add_child(player)
+	$HudManager.bind_player(player as Character)
+	(player as Character).health.died.connect(_fail.bind(&"player"))
+	# o lobo nasce no meio da partida: liga a HUD quando ele entrar na árvore
+	get_tree().node_added.connect(_on_node_added)
+	add_child(chunk_manager)
+
+	var weapon_manager := player.get_node("WeaponManager") as WeaponManager
+	# renascendo num checkpoint: devolve as armas que o jogador tinha ao chegar nele
+	for scene in Game.checkpoint_weapons:
+		weapon_manager.grant_weapon(scene)
+	if start_with_all_weapons and OS.is_debug_build():
+		weapon_manager.unlock_configured_weapons()
+	weapon_manager.weapon_changed.connect($HudManager.bind_weapon)
+	$HudManager.bind_weapon(weapon_manager.get_weapon())
+
+func _setup_world_dim() -> void:
+	var image := Image.create(8, 8, false, Image.FORMAT_RGBA8)
+	image.fill(Color.WHITE)
+	_world_dim.texture = ImageTexture.create_from_image(image)
+	_world_dim.texture_scale = 2000.0 # cobre a tela com qualquer zoom
+	_world_dim.blend_mode = Light2D.BLEND_MODE_SUB
+	_world_dim.color = Color.WHITE - wolf_menu_brightness # subtrai o que falta pro brilho
+	_world_dim.color.a = 1.0
+	_world_dim.range_item_cull_mask = 1 # só o cenário
+	_world_dim.energy = 0.0
+	_world_dim.enabled = false
+
+func _process(_delta: float) -> void:
+	if _world_dim.enabled:
+		var camera := get_viewport().get_camera_2d()
+		if camera != null:
+			_world_dim.global_position = camera.get_screen_center_position()
+
+# o tween usa tempo real (o menu põe o jogo em câmera lenta)
+func _fade_world(dim: bool) -> void:
+	if _dim_tween:
+		_dim_tween.kill()
+	_world_dim.enabled = true
+	_dim_tween = create_tween().set_ignore_time_scale(true)
+	_dim_tween.tween_property(_world_dim, "energy", 1.0 if dim else 0.0, wolf_menu_fade)
+	if not dim:
+		_dim_tween.tween_callback(func(): _world_dim.enabled = false)
+
+func _on_node_added(node: Node) -> void:
+	if node.is_in_group("companion"):
+		# espera o _ready pros componentes já terem os valores iniciais
+		node.ready.connect(_bind_companion.bind(node), CONNECT_ONE_SHOT)
+
+func _bind_companion(companion: Character) -> void:
+	$HudManager.bind_companion(companion)
+	companion.health.died.connect(_on_companion_died)
+
+func _on_companion_died() -> void:
+	if linked_lives:
+		_fail(&"companion")
+
+func _fail(reason: StringName) -> void:
+	if _run_failed:
+		return
+	_run_failed = true
+	await get_tree().create_timer(game_over_delay).timeout
+	Events.run_failed.emit(reason)

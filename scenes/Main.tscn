@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
-[ext_resource type="PackedScene" path="res://scenes/huds/MainMenu.tscn" id="2_menu"]
-[ext_resource type="PackedScene" path="res://scenes/huds/CutsceneScreen.tscn" id="3_cutscene"]
+[ext_resource type="Script" path="res://scripts/core/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/ui/MainMenu.tscn" id="2_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/CutsceneScreen.tscn" id="3_cutscene"]
 [ext_resource type="PackedScene" uid="uid://b0vc0hhpodpxm" path="res://scenes/World.tscn" id="4_world"]
 [ext_resource type="Resource" path="res://assets/cutscenes/opening.tres" id="5_opening"]
 

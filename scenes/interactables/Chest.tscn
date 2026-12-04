@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c2dww0l1seve8"]
 
-[ext_resource type="PackedScene" path="res://scenes/huds/InteractionPrompt.tscn" id="prompt_scene"]
+[ext_resource type="PackedScene" path="res://scenes/ui/InteractionPrompt.tscn" id="prompt_scene"]
 [ext_resource type="Script" uid="uid://d1xdxiq7xhpj4" path="res://scripts/interactables/chest.gd" id="1_x5ulw"]
 [ext_resource type="Texture2D" uid="uid://2nsgr54p5kqr" path="res://assets/sprites/tiles/doors_lever_chest_animation.png" id="2_kc3xc"]
 

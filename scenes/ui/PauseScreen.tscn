@@ -1,0 +1,84 @@
+[gd_scene format=3 uid="uid://nbdoqwcgx5x5"]
+
+[ext_resource type="Script" uid="uid://bogdo4xej7qqw" path="res://scripts/ui/pause_screen.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://cjkx22fm2fih6" path="res://assets/ui/beastbond_theme.tres" id="2_theme"]
+[ext_resource type="FontFile" uid="uid://byg858c4lqmgb" path="res://assets/fonts/pixel.ttf" id="3_title"]
+
+[sub_resource type="LabelSettings" id="title_56"]
+font = ExtResource("3_title")
+font_size = 56
+font_color = Color(0.93, 0.78, 0.47, 1)
+outline_size = 10
+outline_color = Color(0.06, 0.03, 0.02, 1)
+shadow_size = 0
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_offset = Vector2(4, 4)
+
+[node name="PauseScreen" type="Control" unique_id=1578325486]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=756801005]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.015, 0.02, 0.78)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=829601090]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center" unique_id=1830638676]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Center/VBox" unique_id=1797911255]
+layout_mode = 2
+text = "PAUSADO"
+label_settings = SubResource("title_56")
+horizontal_alignment = 1
+
+[node name="Objective" type="Label" parent="Center/VBox" unique_id=1745232319]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.65, 0.55, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Spacer" type="Control" parent="Center/VBox" unique_id=1054295242]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Resume" type="Button" parent="Center/VBox" unique_id=741715697]
+custom_minimum_size = Vector2(320, 46)
+layout_mode = 2
+text = "Retomar"
+
+[node name="Controls" type="Button" parent="Center/VBox" unique_id=1425339273]
+custom_minimum_size = Vector2(320, 46)
+layout_mode = 2
+text = "Controles"
+
+[node name="Restart" type="Button" parent="Center/VBox" unique_id=735959189]
+custom_minimum_size = Vector2(320, 46)
+layout_mode = 2
+text = "Reiniciar (Tutorial)"
+
+[node name="Quit" type="Button" parent="Center/VBox" unique_id=496703605]
+custom_minimum_size = Vector2(320, 46)
+layout_mode = 2
+text = "Sair para o menu"
