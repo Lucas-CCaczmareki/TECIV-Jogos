@@ -224,6 +224,11 @@ func end_command() -> void:
 func is_moving() -> bool:
 	return move_velocity != Vector2.ZERO
 
+## Skill que tirou o lobo do lugar (ex: Trocar posição): ao fechar o menu, fica onde está
+func mark_moved_in_command() -> void:
+	if state == State.COMMANDED:
+		_moved_in_command = true
+
 # ordens do menu (COMMANDED e as que voltam pra ele) andam em tempo real
 func _in_command() -> bool:
 	return state == State.COMMANDED or state == State.ATTACK
