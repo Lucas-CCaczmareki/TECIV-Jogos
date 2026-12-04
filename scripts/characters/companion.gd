@@ -22,6 +22,13 @@ enum State { FOLLOW, COMMANDED, ATTACK, HOLD, DEAD }
 @export var follow_distance: float = 120.0
 @export_range(0.5, 3.0, 0.1) var teleport_distance_screens: float = 0.5
 
+@export_group("Corrida")
+## Corre quando o alvo (jogador ou ponto da ordem) está mais longe que isso
+@export var run_start_distance: float = 320.0
+## Volta a andar quando chega mais perto que isso (menor que o start, pra não ficar alternando)
+@export var run_stop_distance: float = 200.0
+@export var run_speed_mult: float = 2.5
+
 @export_group("Comando")
 ## Vínculo gasto por uso do comando (uma vez por abertura do Q). A regeneração é a recarga
 @export var command_cost: float = 100.0
@@ -48,6 +55,7 @@ signal command_cooldown_started(duration: float)
 var command_target := Vector2.ZERO
 var _command_stay_timer := 0.0
 var _command_used := false # já gastou Vínculo nesta abertura do menu
+var is_running := false
 
 # ==============================================================================
 # NÓS
@@ -110,7 +118,7 @@ func _update_movement(delta: float) -> void:
 			move_velocity = Vector2.ZERO
 
 	sprite.update_facing(move_velocity)
-	sprite.play_move(move_velocity != Vector2.ZERO)
+	sprite.play_move(move_velocity != Vector2.ZERO, is_running)
 
 func _follow_player() -> void:
 	if not is_instance_valid(player):
@@ -123,19 +131,29 @@ func _follow_player() -> void:
 		return
 
 	if distance > follow_distance:
-		move_velocity = _nav_velocity(player.global_position, get_speed())
+		move_velocity = _nav_velocity(player.global_position, _move_speed(distance))
 	else:
+		is_running = false
 		move_velocity = Vector2.ZERO # para de se mover
 
 func _move_to_command_target(delta: float) -> void:
-	move_velocity = _nav_velocity(command_target, get_speed())
+	move_velocity = _nav_velocity(command_target, _move_speed(global_position.distance_to(command_target)))
 	if move_velocity != Vector2.ZERO:
 		return
+	is_running = false
 
 	# chegou (ou o ponto é inalcançável): espera e volta a seguir
 	_command_stay_timer -= delta
 	if _command_stay_timer <= 0.0:
 		follow()
+
+# longe do alvo corre (run_* e mais rápido); perto volta pro walk
+func _move_speed(distance_to_target: float) -> float:
+	if distance_to_target > run_start_distance:
+		is_running = true
+	elif distance_to_target < run_stop_distance:
+		is_running = false
+	return get_speed() * (run_speed_mult if is_running else 1.0)
 
 func _teleport_distance() -> float:
 	var screen_size := get_viewport_rect().size
@@ -182,6 +200,7 @@ func hold() -> void:
 		return
 	state = State.HOLD
 	move_velocity = Vector2.ZERO
+	is_running = false
 
 func summon_to_player() -> void:
 	if not is_instance_valid(player) or state == State.DEAD:
@@ -193,6 +212,7 @@ func summon_to_player() -> void:
 	global_position = player.global_position + direction * minf(follow_distance * 0.5, 64.0)
 	move_velocity = Vector2.ZERO
 	_has_path_target = false
+	is_running = false
 
 func _on_room_started(_room_id: StringName) -> void:
 	summon_to_player()
