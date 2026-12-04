@@ -53,9 +53,8 @@ enum State { FOLLOW, COMMANDED, ATTACK, HOLD, DEAD }
 
 @export_group("Skills")
 ## TODO (TDD 08): o jogador equipa 2 skills (3 com a Runa extra) no inventário.
-## Por enquanto são só ids; quando existirem, viram Resources com custo/efeito.
-@export var equipped_skills: Array[StringName] = [&"taunt", &"swap", &"protect"]
-@export var skill_costs := {&"taunt": 40.0, &"restrain": 50.0, &"swap": 30.0, &"protect": 60.0}
+## Cada skill é um WolfSkill (resources/wolf_skills/), na ordem das teclas 1, 2, 3
+@export var equipped_skills: Array[WolfSkill] = []
 @export_group("")
 
 # ==============================================================================
@@ -173,6 +172,10 @@ func _follow_player() -> void:
 
 # menu aberto: WASD move o lobo (correr com o sprint). Sem malha: o jogador desvia das paredes
 func _move_by_input() -> void:
+	if sprite.is_acting():
+		move_velocity = Vector2.ZERO # uivo/animação de skill: termina antes de andar
+		is_running = false
+		return
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if input != Vector2.ZERO:
 		_moved_in_command = true
@@ -388,51 +391,20 @@ func _update_hold_marker(delta: float) -> void:
 		_recall_hint.set_shown(true)
 
 # ==============================================================================
-# SKILLS (TDD 08) — STUBS
-# O WolfCommandController (menu com câmera lenta) vai chamar use_skill(i) pela tecla ou botão.
+# SKILLS (TDD 08)
+# O WolfCommandController (menu com câmera lenta) valida, cobra o Vínculo e chama skill.use().
 # ==============================================================================
-const SKILL_NAMES := {
-	&"taunt": "Atrair inimigos",
-	&"restrain": "Restringir",
-	&"swap": "Trocar posição",
-	&"protect": "Proteger aliados",
-}
-
 ## Nome e custo das skills equipadas, na ordem das teclas (pra HUD do menu)
 func equipped_skill_info() -> Array:
 	var info := []
 	for skill in equipped_skills:
-		info.append({"name": SKILL_NAMES.get(skill, String(skill)), "cost": float(skill_costs.get(skill, 0.0))})
+		info.append({"name": skill.display_name, "cost": skill.cost, "icon": skill.icon, "needs_target": skill.needs_target})
 	return info
 
-func use_skill(index: int) -> bool:
-	if state == State.DEAD or index < 0 or index >= equipped_skills.size():
-		return false
-	var skill := equipped_skills[index]
-	if not stamina.spend(skill_costs.get(skill, 0.0)):
-		return false
-	match skill:
-		&"taunt": _skill_taunt()
-		&"restrain": _skill_restrain()
-		&"swap": _skill_swap()
-		&"protect": _skill_protect()
-	return true
-
-# Atrair: define taunt_target = self nos inimigos com visão, por alguns segundos
-func _skill_taunt() -> void:
-	push_warning("TODO: skill Atrair")
-
-# Restringir: modo de mira; alvo válido recebe freeze(t). Bosses são imunes
-func _skill_restrain() -> void:
-	push_warning("TODO: skill Restringir")
-
-# Trocar posição: troca global_position com o jogador
-func _skill_swap() -> void:
-	push_warning("TODO: skill Trocar posição")
-
-# Proteger: add_shield(percentual da vida, duração) no lobo e no jogador
-func _skill_protect() -> void:
-	push_warning("TODO: skill Proteger")
+func get_skill(index: int) -> WolfSkill:
+	if index < 0 or index >= equipped_skills.size():
+		return null
+	return equipped_skills[index]
 
 # ==============================================================================
 # MORTE

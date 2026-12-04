@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ShieldSkill" format=3]
+
+[ext_resource type="Script" uid="uid://30cqe243gie2" path="res://scripts/characters/wolf_skills/shield_skill.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"protect"
+display_name = "Proteger aliados"
+cost = 200.0
+needs_target = false
+max_range = 0.0
