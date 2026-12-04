@@ -27,6 +27,7 @@ const CURSOR_TIP_OFFSET := Vector2(22, 14)
 @onready var _warning: Label = $Warning
 @onready var _aim_hint: Label = $Content/AimHint
 @onready var _cursor_tip: Label = $Content/CursorTip
+@onready var _keys_hint: Label = $Content/KeysHint # "Esquivar [Espaço]": com o mouse em cima, mostra o custo
 # um botão por tecla (1, 2, 3); os que não têm skill equipada ficam escondidos
 @onready var _skill_buttons: Array[Button] = [
 	$Content/Bottom/Skills/Skill1, $Content/Bottom/Skills/Skill2, $Content/Bottom/Skills/Skill3,
@@ -38,6 +39,8 @@ var _slot_reasons: Array[String] = [] # motivo de cada skill estar indisponível
 var _hover_cost := 0.0 # custo do que o clique faria (contexto)
 var _hovered_button := -1
 var _aiming_index := -1
+var _dodge_cost := 0.0
+var _hovering_dodge := false
 var _tween: Tween
 var _warning_tween: Tween
 
@@ -45,6 +48,9 @@ func _ready() -> void:
 	# as teclas vêm do InputMap: mudar o atalho atualiza os textos
 	_close_button.text = "Encerrar [%s]" % UIKeys.key_name(&"wolf_menu")
 	_close_button.pressed.connect(func(): close_pressed.emit())
+	_keys_hint.text = "Esquivar [%s]   Correr [%s]" % [UIKeys.key_name(&"dodge"), UIKeys.key_name(&"sprint")]
+	_keys_hint.mouse_entered.connect(func(): _hovering_dodge = true)
+	_keys_hint.mouse_exited.connect(func(): _hovering_dodge = false)
 	for i in _skill_buttons.size():
 		_skill_buttons[i].pressed.connect(func(): skill_pressed.emit(i))
 		_skill_buttons[i].mouse_entered.connect(func(): _hovered_button = i)
@@ -80,6 +86,9 @@ func bind(stamina: StaminaComponent, skills: Array) -> void:
 	if not stamina.stamina_changed.is_connected(_on_bond_changed):
 		stamina.stamina_changed.connect(_on_bond_changed)
 	_on_bond_changed(stamina.stamina, stamina.max_stamina) # já entrega o valor atual
+
+func set_dodge_cost(cost: float) -> void:
+	_dodge_cost = cost
 
 func _on_bond_changed(current: float, maximum: float) -> void:
 	_bar.max_value = maximum
@@ -121,6 +130,8 @@ func _update_cost_preview() -> void:
 	var cost := 0.0
 	if _hovered_button >= 0 and _hovered_button < _skill_costs.size():
 		cost = _skill_costs[_hovered_button]
+	elif _hovering_dodge:
+		cost = _dodge_cost
 	elif _aiming_index >= 0 and _aiming_index < _skill_costs.size():
 		cost = _skill_costs[_aiming_index]
 	else:

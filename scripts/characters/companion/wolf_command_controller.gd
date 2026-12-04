@@ -85,6 +85,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif is_open and event.is_action_pressed("wolf_cancel"):
 		get_viewport().set_input_as_handled()
 		cancel_aim()
+	elif is_open and event.is_action_pressed("dodge"):
+		get_viewport().set_input_as_handled()
+		dodge()
 	elif is_open and event.is_action_pressed("fire"):
 		get_viewport().set_input_as_handled()
 		if aiming_index >= 0:
@@ -179,6 +182,17 @@ func recall() -> void:
 	if is_open:
 		close()
 	wolf.recall()
+
+# Espaço no menu: o lobo esquiva na direção do WASD (parado: pra onde olha). Gasta Vínculo
+func dodge() -> void:
+	if not is_open or wolf.state != Companion.State.COMMANDED or wolf.is_dodging:
+		return
+	if wolf.stamina.stamina < wolf.dodge_cost:
+		action_failed.emit("Vínculo insuficiente")
+		return
+	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if wolf.dodge(direction):
+		wolf.stamina.spend(wolf.dodge_cost)
 
 # clique no menu: ataca o alvo sob o cursor (ou golpeia na direção do clique)
 func attack_at(point: Vector2) -> void:
