@@ -28,6 +28,17 @@ func check_use(wolf: Companion, target: Node2D) -> String:
 		return "Fora do alcance"
 	return ""
 
+## Pra HUD contextual: motivo pra skill estar indisponível agora, sem olhar o Vínculo ("" = ok).
+## Skills com alvo: precisa existir pelo menos um alvo válido no alcance
+func check_available(wolf: Companion) -> String:
+	if not needs_target:
+		return check_use(wolf, null)
+	for node in wolf.get_tree().get_nodes_in_group("enemy"):
+		var target := pick_target(wolf, node as Node2D)
+		if target != null and check_use(wolf, target) == "":
+			return ""
+	return "Sem alvo no alcance"
+
 ## Escolhe o alvo da mira a partir do que está sob o cursor (o controller passa target_at()).
 ## Padrão: o próprio nó; quem só aceita um tipo (ex: Restringir, inimigos) filtra aqui
 func pick_target(_wolf: Companion, candidate: Node2D) -> Node2D:
