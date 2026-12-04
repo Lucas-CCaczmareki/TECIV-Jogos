@@ -640,8 +640,8 @@ size = Vector2(84.166664, 81.666664)
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 20.0
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_bite"]
-radius = 56.764618
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bite"]
+size = Vector2(110, 70)
 
 [node name="Companion" type="CharacterBody2D" unique_id=1455659718 node_paths=PackedStringArray("damage_flash_target") groups=["companion"]]
 z_index = -1
@@ -697,4 +697,4 @@ knockback = 300.0
 stun_duration = 0.4
 
 [node name="BiteShape" type="CollisionShape2D" parent="Hitbox" unique_id=1730429114]
-shape = SubResource("CircleShape2D_bite")
+shape = SubResource("RectangleShape2D_bite")
