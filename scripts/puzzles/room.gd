@@ -38,6 +38,7 @@ var _pending := 0 # inimigos da onda que ainda não nasceram (têm delay)
 var _tracked_enemies: Dictionary = {}
 var _wave_advance_queued := false
 var _pending_entry_player: Node2D
+var _was_active := false # já trancou nesta partida (a névoa some com fade só nesse caso)
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -65,6 +66,16 @@ func _ready() -> void:
 
 	if Game.is_room_cleared(room_id):
 		restore_as_cleared()
+	else:
+		_sync_fog_to_scene()
+
+# bloqueios que já começam ligados na cena (ex: saída trancada até limpar a sala) já têm névoa
+func _sync_fog_to_scene() -> void:
+	for blocker in entry_blockers + exit_blockers:
+		if is_instance_valid(blocker) and not blocker.disabled:
+			var fog := FogGate.of(blocker)
+			if fog:
+				fog.set_active(true, true)
 
 # Pro Game (G2): ao recarregar a chunk, salas já limpas voltam abertas e sem inimigos
 func restore_as_cleared() -> void:
@@ -115,6 +126,7 @@ func _activate() -> void:
 	_start.call_deferred()
 
 func _start() -> void:
+	_was_active = true
 	set_deferred("monitoring", false)
 	_set_all_gates(false)
 	started.emit()
@@ -219,3 +231,7 @@ func _set_blockers(blockers: Array[CollisionShape2D], blocked: bool) -> void:
 	for blocker in blockers:
 		if is_instance_valid(blocker):
 			blocker.set_deferred("disabled", not blocked)
+			# bloqueio sem porta visual: a névoa mostra que a passagem está trancada
+			var fog := FogGate.of(blocker)
+			if fog:
+				fog.set_active(blocked, state == State.CLEARED and not blocked and not _was_active)
