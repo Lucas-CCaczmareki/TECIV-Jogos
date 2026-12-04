@@ -65,6 +65,9 @@ var equipped_skills: Array[WolfSkill] = []
 @export_group("Animação")
 ## Na diagonal o lobo usa o sprite lateral; abaixo dessa fração de X (0-1) usa cima/baixo
 @export_range(0.0, 0.7) var facing_min_lateral: float = 0.2
+## Só vira o sprite com velocidade acima dessa fração da normal: empurrões e deslizes
+## pequenos (encostado num inimigo, por exemplo) não ficam trocando o lado a cada frame
+@export_range(0.0, 1.0) var facing_min_speed: float = 0.2
 @export_group("")
 
 # ==============================================================================
@@ -151,9 +154,18 @@ func _update_movement(_delta: float) -> void:
 		State.HOLD:
 			move_velocity = Vector2.ZERO
 
-	sprite.update_facing_lateral(move_velocity, facing_min_lateral) # diagonal = sprite lateral
+	_update_facing()
 	sprite.play_move(move_velocity != Vector2.ZERO, is_running)
 	_sync_animation_speed()
+
+# diagonal = sprite lateral. Indo atacar, olha pro alvo (não pro deslize em volta dele)
+func _update_facing() -> void:
+	if state == State.ATTACK and is_instance_valid(_attack_target) and not _swinging:
+		sprite.update_facing_lateral(_target_point(_attack_target) - _nav_anchor.global_position, facing_min_lateral)
+		return
+	var real_speed := move_velocity.length() * Engine.time_scale if _in_command() else move_velocity.length()
+	if real_speed > get_speed() * facing_min_speed:
+		sprite.update_facing_lateral(move_velocity, facing_min_lateral)
 
 # a animação acompanha a velocidade real: correndo a 2.5x com a mesma cadência do walk, as patas
 # "patinavam" (o lobo parecia deslizar). Também compensa a câmera lenta do menu
@@ -275,17 +287,35 @@ func _update_attack() -> void:
 		_finish_attack() # o alvo morreu no caminho
 		return
 
-	var to_target := _attack_target.global_position - _nav_anchor.global_position
-	if to_target.length() <= attack_reach:
+	# mede dos pés do lobo até os pés do alvo: a origem do inimigo fica bem acima dos pés,
+	# e vindo por baixo o corpo dele bloqueava antes do alcance (o lobo ficava empurrando)
+	var to_target := _target_point(_attack_target) - _nav_anchor.global_position
+	if to_target.length() <= attack_reach or _touching(_attack_target):
 		_start_swing(to_target)
 		return
 
 	_attack_timer -= get_physics_process_delta_time() / Engine.time_scale
 	var speed := get_speed() * run_speed_mult / Engine.time_scale # vai correndo, em tempo real
-	move_velocity = _nav_velocity(_attack_target.global_position, speed)
+	move_velocity = _nav_velocity(_target_point(_attack_target), speed) # rota até os pés do alvo
+	if move_velocity == Vector2.ZERO and nav_agent.is_navigation_finished():
+		# o alvo está fora da malha (encostado numa parede, onde a malha encolhe):
+		# a rota acaba antes do alcance, então o resto do caminho é em linha reta
+		move_velocity = to_target.normalized() * speed
 	is_running = move_velocity != Vector2.ZERO
 	if _attack_timer <= 0.0:
 		_finish_attack() # não alcançou (sem caminho): desiste sem golpear
+
+# ponto do alvo que conta pro alcance: os pés (FeetShape) se tiver, senão a origem
+func _target_point(target: Node2D) -> Vector2:
+	var feet := target.get_node_or_null("FeetShape") as Node2D
+	return feet.global_position if feet else target.global_position
+
+# encostou no alvo no último move_and_slide (o corpo dele está no caminho)
+func _touching(target: Node2D) -> bool:
+	for i in get_slide_collision_count():
+		if get_slide_collision(i).get_collider() == target:
+			return true
+	return false
 
 func _start_swing(direction: Vector2) -> void:
 	_swinging = true
@@ -293,7 +323,9 @@ func _start_swing(direction: Vector2) -> void:
 	is_running = false
 	sprite.update_facing(direction)
 	_aim_sprite(direction)
+	# retângulo à frente dos pés, girado na direção do golpe
 	hitbox.global_position = _nav_anchor.global_position + direction.normalized() * attack_hit_offset
+	hitbox.global_rotation = direction.angle()
 	sprite.play_action("attack", true)
 
 # gira o sprite em direção ao alvo durante o golpe (mesma ideia do Slime._aim_at_target).
@@ -322,6 +354,7 @@ func _finish_attack() -> void:
 func _cancel_attack() -> void:
 	if _swinging:
 		sprite.cancel_action()
+	hitbox.rotation = 0.0
 	sprite.rotation = 0.0 # volta a orientação normal fora do golpe
 	_swinging = false
 	_attack_target = null
@@ -445,6 +478,21 @@ func get_skill(index: int) -> WolfSkill:
 	if index < 0 or index >= equipped_skills.size():
 		return null
 	return equipped_skills[index]
+
+# ==============================================================================
+# STUN
+# ==============================================================================
+# atordoado no meio de um golpe ou skill: a ação é interrompida. Sem isso o sprite ficava
+# pausado numa ação travada (play_move não sobrescreve) e o action_finished nunca chegava:
+# o lobo travava no uivo/golpe pra sempre
+func stun(duration: float) -> void:
+	super(duration)
+	if not is_stunned():
+		return
+	if state == State.ATTACK or _swinging:
+		_finish_attack()
+	sprite.cancel_action()
+	sprite.rotation = 0.0
 
 # ==============================================================================
 # MORTE
