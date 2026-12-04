@@ -134,6 +134,7 @@ func bind_companion(companion: Character) -> void:
 
 	var controller := companion.get_node("WolfCommandController") as WolfCommandController
 	wolf_menu_hud.bind(companion.stamina, companion.equipped_skill_info())
+	companion.skills_changed.connect(func(): wolf_menu_hud.bind(companion.stamina, companion.equipped_skill_info()))
 	controller.opened.connect(_on_wolf_menu_opened)
 	controller.closed.connect(_on_wolf_menu_closed)
 	controller.open_failed.connect(wolf_menu_hud.show_warning.bind("Vínculo insuficiente"))

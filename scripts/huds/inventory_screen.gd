@@ -13,6 +13,12 @@ const POWERUP_SLOTS := 2
 @onready var owned_grid: GridContainer = $Center/Panel/VBox/Columns/Weapons/VBox/Owned
 @onready var powerup_slots: VBoxContainer = $Center/Panel/VBox/Columns/Powerups/VBox/Slots
 @onready var consumable_list: VBoxContainer = $Center/Panel/VBox/Columns/Consumables/VBox/List
+# skills do lobo (TDD 08/10): estado no Game; some até o lobo ser encontrado
+@onready var wolf_skills_panel: Control = $Center/Panel/VBox/WolfSkills
+@onready var wolf_equipped_row: HBoxContainer = $Center/Panel/VBox/WolfSkills/VBox/Row/Equipped
+@onready var wolf_owned_row: HBoxContainer = $Center/Panel/VBox/WolfSkills/VBox/Row/Owned
+
+const SKILL_SLOT_SIZE := Vector2(130, 60)
 
 func _ready() -> void:
 	for i in POWERUP_SLOTS:
@@ -27,7 +33,35 @@ var _weapon_manager: WeaponManager
 func open(weapon_manager: WeaponManager) -> void:
 	_weapon_manager = weapon_manager
 	_fill_weapons(weapon_manager)
+	_fill_wolf_skills()
 	show()
+
+func _on_wolf_skill_dropped(slot_index: int, skill_id: StringName) -> void:
+	Game.equip_wolf_skill(slot_index, skill_id) # o lobo e a HUD do menu releem pelo Events
+	_fill_wolf_skills.call_deferred() # deferido: estamos dentro do drop de um slot que vai ser recriado
+
+func _fill_wolf_skills() -> void:
+	for child in wolf_equipped_row.get_children() + wolf_owned_row.get_children():
+		child.queue_free()
+	wolf_skills_panel.visible = Game.companion_met
+	if not Game.companion_met:
+		return
+	for i in Game.wolf_skill_slots():
+		var id: StringName = Game.wolf_skills_equipped[i] if i < Game.wolf_skills_equipped.size() else &""
+		var slot := SkillSlot.new()
+		slot.custom_minimum_size = SKILL_SLOT_SIZE
+		slot.setup(Game.get_wolf_skill(id), i)
+		slot.skill_dropped.connect(_on_wolf_skill_dropped)
+		wolf_equipped_row.add_child(slot)
+	# todas as skills: as equipadas escurecidas (como as armas), as bloqueadas com aviso
+	for id in Game.WOLF_SKILLS:
+		var slot := SkillSlot.new()
+		slot.custom_minimum_size = SKILL_SLOT_SIZE
+		slot.setup(Game.get_wolf_skill(id), -1, not id in Game.wolf_skills_unlocked)
+		if id in Game.wolf_skills_equipped:
+			slot.modulate = Color(0.4, 0.4, 0.4)
+			slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wolf_owned_row.add_child(slot)
 
 func _on_weapon_dropped(slot_index: int, weapon: Weapon) -> void:
 	_weapon_manager.equip(slot_index, weapon)

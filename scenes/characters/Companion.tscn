@@ -12,8 +12,6 @@
 [ext_resource type="Script" uid="uid://cgnm36qyuwdbe" path="res://scripts/characters/hitbox.gd" id="12_hitbox"]
 [ext_resource type="Script" uid="uid://ckfo8x5vmwxsg" path="res://scripts/characters/wolf_command_controller.gd" id="20_wcmd"]
 [ext_resource type="Shader" uid="uid://c7mmqwx36vc37" path="res://scripts/huds/stun_highlight.gdshader" id="21_stun"]
-[ext_resource type="Resource" path="res://resources/wolf_skills/swap.tres" id="22_swap"]
-[ext_resource type="Resource" path="res://resources/wolf_skills/taunt.tres" id="23_taunt"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_stun"]
 shader = ExtResource("21_stun")
@@ -652,7 +650,6 @@ collision_layer = 8
 collision_mask = 33
 script = ExtResource("1_ax5w6")
 recall_hint_delay = 5.0
-equipped_skills = [ExtResource("22_swap"), ExtResource("23_taunt")]
 damage_flash_target = NodePath("Sprite")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=2072863999]

@@ -52,15 +52,16 @@ enum State { FOLLOW, COMMANDED, ATTACK, HOLD, DEAD }
 @export var attack_give_up_time: float = 3.0
 
 @export_group("Skills")
-## TODO (TDD 08): o jogador equipa 2 skills (3 com a Runa extra) no inventário.
+## O jogador equipa 2 skills (3 com a Runa extra) no inventário (TDD 08); o estado fica no Game.
 ## Cada skill é um WolfSkill (resources/wolf_skills/), na ordem das teclas 1, 2, 3
-@export var equipped_skills: Array[WolfSkill] = []
+var equipped_skills: Array[WolfSkill] = []
 @export_group("")
 
 # ==============================================================================
 # SIGNALS
 # ==============================================================================
 signal command_cooldown_started(duration: float)
+signal skills_changed # equipped_skills foi relida do Game (a HUD do menu refaz os botões)
 
 # ==============================================================================
 # ESTADO
@@ -100,6 +101,8 @@ func _ready() -> void:
 	Events.enemy_alerted.connect(_on_enemy_alerted)
 	Events.enemy_calmed.connect(_on_enemy_calmed)
 	sprite.action_finished.connect(_on_action_finished)
+	_load_skills()
+	Events.wolf_skills_changed.connect(_load_skills)
 	sprite.frame_changed.connect(_on_sprite_frame_changed)
 	# TODO: não tá funcionando, vou ter que arrumar. Enfim, ver oq tem que fazer agr
 	# acho que o principal é começar a focar nos scripts dos personagens ou das atk scenes
@@ -399,6 +402,10 @@ func _update_hold_marker(delta: float) -> void:
 # SKILLS (TDD 08)
 # O WolfCommandController (menu com câmera lenta) valida, cobra o Vínculo e chama skill.use().
 # ==============================================================================
+func _load_skills() -> void:
+	equipped_skills = Game.equipped_wolf_skills()
+	skills_changed.emit()
+
 ## Nome e custo das skills equipadas, na ordem das teclas (pra HUD do menu)
 func equipped_skill_info() -> Array:
 	var info := []
