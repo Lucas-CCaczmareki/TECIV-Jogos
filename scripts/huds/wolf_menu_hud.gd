@@ -5,11 +5,16 @@ class_name WolfMenuHUD
 # botões das skills e barra de Vínculo. Layout na cena WolfMenuHUD.tscn.
 # O mundo escurece pelo CanvasModulate do World; a HUD de jogo, pelo HudManager.
 # Não conhece o lobo: o HudManager liga tudo em bind() e repassa os botões por signal (TDD 04).
+#
+# Contextual: o WolfCommandController manda o contexto (context_changed) e a HUD mostra
+# o motivo de cada skill estar indisponível, uma dica junto ao cursor com o que o clique/tecla
+# faz no alvo sob ele e a prévia do custo na barra de Vínculo.
 
 signal skill_pressed(index: int)
 signal close_pressed
 
 const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3"]
+const CURSOR_TIP_OFFSET := Vector2(22, 14)
 
 @export var fade_time := 0.15
 
@@ -18,8 +23,10 @@ const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3"]
 @onready var _close_button: Button = $Content/ClockBox/CloseButton
 @onready var _bar: ProgressBar = $Content/Bottom/BondBar
 @onready var _bar_label: Label = $Content/Bottom/BondBar/Value
+@onready var _cost_preview: ColorRect = $Content/Bottom/BondBar/CostPreview
 @onready var _warning: Label = $Warning
 @onready var _aim_hint: Label = $Content/AimHint
+@onready var _cursor_tip: Label = $Content/CursorTip
 # um botão por tecla (1, 2, 3); os que não têm skill equipada ficam escondidos
 @onready var _skill_buttons: Array[Button] = [
 	$Content/Bottom/Skills/Skill1, $Content/Bottom/Skills/Skill2, $Content/Bottom/Skills/Skill3,
@@ -27,6 +34,10 @@ const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3"]
 
 var _skill_costs: Array[float] = []
 var _skill_names: Array[String] = []
+var _slot_reasons: Array[String] = [] # motivo de cada skill estar indisponível ("" = ok)
+var _hover_cost := 0.0 # custo do que o clique faria (contexto)
+var _hovered_button := -1
+var _aiming_index := -1
 var _tween: Tween
 var _warning_tween: Tween
 
@@ -36,25 +47,36 @@ func _ready() -> void:
 	_close_button.pressed.connect(func(): close_pressed.emit())
 	for i in _skill_buttons.size():
 		_skill_buttons[i].pressed.connect(func(): skill_pressed.emit(i))
+		_skill_buttons[i].mouse_entered.connect(func(): _hovered_button = i)
+		_skill_buttons[i].mouse_exited.connect(func(): if _hovered_button == i: _hovered_button = -1)
 		_skill_buttons[i].hide()
+
+func _process(_delta: float) -> void:
+	if not _content.visible:
+		return
+	if _cursor_tip.visible:
+		_cursor_tip.position = get_global_mouse_position() - _content.global_position + CURSOR_TIP_OFFSET
+	_update_cost_preview()
 
 # ==============================================================================
 # BIND (HudManager)
 # ==============================================================================
-## skills: [{"name": String, "cost": float}, ...] na ordem das teclas 1, 2, 3
+## skills: [{"name": String, "cost": float, "icon": Texture2D}, ...] na ordem das teclas 1, 2, 3
 func bind(stamina: StaminaComponent, skills: Array) -> void:
 	_skill_costs.clear()
 	_skill_names.clear()
+	_slot_reasons.clear()
 	for i in _skill_buttons.size():
 		var button := _skill_buttons[i]
 		button.visible = i < skills.size()
 		if not button.visible:
 			continue
 		var cost: float = skills[i]["cost"]
-		button.text = "%s: %s" % [UIKeys.key_name(SKILL_ACTIONS[i]), skills[i]["name"]]
+		button.icon = skills[i].get("icon")
 		button.tooltip_text = "Custo: %d de Vínculo" % roundi(cost)
 		_skill_costs.append(cost)
 		_skill_names.append(skills[i]["name"])
+		_slot_reasons.append("")
 
 	if not stamina.stamina_changed.is_connected(_on_bond_changed):
 		stamina.stamina_changed.connect(_on_bond_changed)
@@ -65,9 +87,56 @@ func _on_bond_changed(current: float, maximum: float) -> void:
 	_bar.value = current
 	_bar_label.text = "Vínculo  %d / %d" % [ceili(current), roundi(maximum)]
 	_clock.ratio = current / maximum if maximum > 0.0 else 0.0
-	# skill sem Vínculo suficiente fica apagada
+	_refresh_buttons()
+
+# skill sem Vínculo suficiente (ou sem alvo, posição inválida...) fica apagada com o motivo
+func _refresh_buttons() -> void:
 	for i in _skill_costs.size():
-		_skill_buttons[i].disabled = current < _skill_costs[i]
+		var reason := _slot_reasons[i] if i < _slot_reasons.size() else ""
+		if reason == "" and _bar.value < _skill_costs[i]:
+			reason = "Sem Vínculo"
+		var button := _skill_buttons[i]
+		button.disabled = reason != ""
+		button.text = "%s  %s\n%s" % [
+			UIKeys.key_name(SKILL_ACTIONS[i]), _skill_names[i],
+			reason if reason != "" else "%d de Vínculo" % roundi(_skill_costs[i]),
+		]
+
+# ==============================================================================
+# CONTEXTO (WolfCommandController.context_changed)
+# ==============================================================================
+func set_context(context: Dictionary) -> void:
+	_slot_reasons.assign(context.get("slots", []))
+	_hover_cost = context.get("hover_cost", 0.0)
+	_refresh_buttons()
+
+	var lines: PackedStringArray = []
+	for hint in context.get("hints", []):
+		var text := "%s [%s]" % [hint["label"], UIKeys.key_name(hint["action"])]
+		lines.append(text if hint["enabled"] else text + " (indisponível)")
+	_cursor_tip.text = "\n".join(lines)
+	_cursor_tip.visible = not lines.is_empty()
+
+# trecho da barra que a ação vai gastar: botão sob o mouse > skill em mira > clique no alvo
+func _update_cost_preview() -> void:
+	var cost := 0.0
+	if _hovered_button >= 0 and _hovered_button < _skill_costs.size():
+		cost = _skill_costs[_hovered_button]
+	elif _aiming_index >= 0 and _aiming_index < _skill_costs.size():
+		cost = _skill_costs[_aiming_index]
+	else:
+		cost = _hover_cost
+	if cost <= 0.0 or _bar.max_value <= 0.0:
+		_cost_preview.visible = false
+		return
+	var width := _bar.size.x
+	var to_x := width * _bar.value / _bar.max_value
+	var from_x := width * maxf(_bar.value - cost, 0.0) / _bar.max_value
+	_cost_preview.visible = true
+	_cost_preview.position = Vector2(from_x, 0.0)
+	_cost_preview.size = Vector2(to_x - from_x, _bar.size.y)
+	# não dá pra pagar: a prévia fica vermelha
+	_cost_preview.color = Color(1.0, 0.95, 0.7, 0.55) if cost <= _bar.value else Color(0.95, 0.35, 0.3, 0.6)
 
 # ==============================================================================
 # ABRIR / FECHAR
@@ -84,12 +153,15 @@ func close() -> void:
 	if _tween:
 		_tween.kill()
 	hide_aim()
+	_cursor_tip.visible = false
+	_hovered_button = -1
 	_content.visible = false # some na hora: o jogador já voltou a controlar o personagem
 
 # ==============================================================================
 # MIRA (skills com alvo)
 # ==============================================================================
 func show_aim(index: int, _max_range: float) -> void:
+	_aiming_index = index
 	var skill_key := UIKeys.key_name(SKILL_ACTIONS[index])
 	_aim_hint.text = "%s: escolha o alvo  ·  Confirmar [%s / %s]  ·  Cancelar [%s]" % [
 		_skill_names[index] if index < _skill_names.size() else "Skill",
@@ -100,6 +172,7 @@ func show_aim(index: int, _max_range: float) -> void:
 		_skill_buttons[i].modulate = Color.WHITE if i == index else Color(1, 1, 1, 0.45)
 
 func hide_aim() -> void:
+	_aiming_index = -1
 	_aim_hint.visible = false
 	for button in _skill_buttons:
 		button.modulate = Color.WHITE

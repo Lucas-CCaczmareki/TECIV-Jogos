@@ -18,6 +18,9 @@ signal exit_reached(next_chunk: String, message: String)
 
 var _used := false
 
+func _ready() -> void:
+	add_to_group("chunk_exit") # a skill Trocar posição consulta (o jogador não pode cair aqui)
+
 func _physics_process(_delta: float) -> void:
 	if _used or (door != null and not door.is_open):
 		return

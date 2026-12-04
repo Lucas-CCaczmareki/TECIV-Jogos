@@ -60,7 +60,7 @@ func _destination(wolf: Companion, point: Vector2) -> Variant:
 	return closest if closest.distance_to(point) > 1.0 else point
 
 func _in_chunk_exit(wolf: Companion, point: Vector2) -> bool:
-	for node in wolf.get_tree().root.find_children("*", "ChunkExit", true, false):
+	for node in wolf.get_tree().get_nodes_in_group("chunk_exit"):
 		for shape_node in node.find_children("*", "CollisionShape2D", false, false):
 			var rect_shape := (shape_node as CollisionShape2D).shape as RectangleShape2D
 			if rect_shape == null:

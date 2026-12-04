@@ -141,6 +141,7 @@ func bind_companion(companion: Character) -> void:
 	controller.aim_started.connect(wolf_menu_hud.show_aim)
 	controller.aim_ended.connect(wolf_menu_hud.hide_aim)
 	controller.aim_target_changed.connect(_set_aim_cursor)
+	controller.context_changed.connect(wolf_menu_hud.set_context)
 	wolf_menu_hud.skill_pressed.connect(controller.use_skill)
 	wolf_menu_hud.close_pressed.connect(controller.close)
 

@@ -35,7 +35,7 @@ func _create_shield_bar() -> void:
 	_shield_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shield_bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var shield_fill := StyleBoxFlat.new()
-	shield_fill.bg_color = Color(0.5, 0.93, 1.0, 0.55)
+	shield_fill.bg_color = Color(0.45, 0.9, 1.0, 0.85)
 	shield_fill.border_color = Color(0.8, 1.0, 1.0, 0.9)
 	shield_fill.border_width_top = 2
 	_shield_bar.add_theme_stylebox_override("fill", shield_fill)

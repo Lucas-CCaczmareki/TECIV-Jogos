@@ -22,6 +22,11 @@ signal skill_used(index: int)
 signal aim_started(index: int, max_range: float)
 signal aim_ended
 signal aim_target_changed(valid: bool) # cursor sobre um alvo válido da mira (a HUD troca a mira)
+## Dados pra HUD contextual (só emite quando muda). Chaves:
+##   slots: Array[String] motivo de cada skill equipada estar indisponível ("" = pode)
+##   hints: Array[Dictionary] {"action": StringName, "label": String, "enabled": bool} sob o cursor
+##   hover_cost: float custo do que o clique faria agora (prévia na barra; 0 = nada)
+signal context_changed(context: Dictionary)
 
 @export_group("Vínculo")
 ## Vínculo mínimo pra abrir o menu
@@ -46,6 +51,10 @@ var is_open := false
 var aiming_index := -1 # skill em modo de mira (-1 = nenhuma)
 var _aim_indicator: WolfAimIndicator
 var _aim_valid := false
+var _hover_indicator: WolfAimIndicator # destaque do alvo sob o cursor fora da mira
+var _context := {}
+var _context_timer := 0.0
+const CONTEXT_INTERVAL := 0.08 # s reais entre atualizações do contexto
 
 var _player: Character
 var _camera: Camera2D
@@ -103,6 +112,10 @@ func _process(delta: float) -> void:
 		_camera.position = _camera_rest_position + _player.to_local(wolf.global_position)
 	if aiming_index >= 0:
 		_update_aim()
+	_context_timer -= real_delta
+	if _context_timer <= 0.0:
+		_context_timer = CONTEXT_INTERVAL
+		_update_context()
 
 # ==============================================================================
 # API (a HUD do menu chama estas também)
@@ -131,6 +144,11 @@ func open() -> void:
 
 	if not _player.health.died.is_connected(close):
 		_player.health.died.connect(close)
+	_hover_indicator = WolfAimIndicator.new()
+	_hover_indicator.show_line = false
+	wolf.get_parent().add_child(_hover_indicator)
+	_context = {}
+	_context_timer = 0.0
 	opened.emit()
 	Events.wolf_menu_opened.emit()
 
@@ -139,6 +157,9 @@ func close() -> void:
 		return
 	is_open = false
 	cancel_aim()
+	if is_instance_valid(_hover_indicator):
+		_hover_indicator.queue_free()
+	_hover_indicator = null
 
 	Engine.time_scale = 1.0
 	if is_instance_valid(_player):
@@ -264,6 +285,43 @@ func _update_aim() -> void:
 	if valid != _aim_valid:
 		_aim_valid = valid
 		aim_target_changed.emit(valid)
+
+# ==============================================================================
+# CONTEXTO (HUD contextual, GDD 11)
+# ==============================================================================
+func _update_context() -> void:
+	var mouse := wolf.get_global_mouse_position()
+	var bond := wolf.stamina.stamina
+	var slots: Array[String] = []
+	for skill in wolf.equipped_skills:
+		var reason := "Sem Vínculo" if bond < skill.cost else skill.check_available(wolf)
+		slots.append(reason)
+
+	var hints: Array[Dictionary] = []
+	var hover_cost := 0.0
+	var hover: Node2D = null
+	if aiming_index >= 0:
+		hover_cost = wolf.get_skill(aiming_index).cost
+	elif wolf.state == Companion.State.COMMANDED:
+		hover = target_at(mouse)
+		if hover != null:
+			hints.append({"action": &"fire", "label": "Atacar", "enabled": bond >= wolf.attack_cost})
+			hover_cost = wolf.attack_cost
+			for i in wolf.equipped_skills.size():
+				var skill := wolf.equipped_skills[i]
+				if not skill.needs_target:
+					continue
+				var target := skill.pick_target(wolf, hover)
+				if target != null:
+					var ok := slots[i] == "" and skill.check_use(wolf, target) == ""
+					hints.append({"action": SKILL_ACTIONS[i], "label": skill.display_name, "enabled": ok})
+	if is_instance_valid(_hover_indicator):
+		_hover_indicator.update_aim(wolf.global_position, mouse, hover)
+
+	var context := {"slots": slots, "hints": hints, "hover_cost": hover_cost}
+	if context != _context:
+		_context = context
+		context_changed.emit(context)
 
 func _execute(index: int, target: Node2D) -> void:
 	var skill := wolf.get_skill(index)

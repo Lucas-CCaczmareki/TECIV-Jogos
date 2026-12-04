@@ -13,6 +13,8 @@ var origin := Vector2.ZERO
 var cursor := Vector2.ZERO
 var max_range := 0.0
 var target: Node2D # alvo válido sob o cursor (null = nenhum)
+## false: só o anel no alvo (destaque do que está sob o cursor fora da mira)
+var show_line := true
 
 func _ready() -> void:
 	top_level = true
@@ -25,6 +27,10 @@ func update_aim(new_origin: Vector2, new_cursor: Vector2, new_target: Node2D) ->
 	queue_redraw()
 
 func _draw() -> void:
+	if not show_line:
+		if is_instance_valid(target):
+			draw_arc(target.global_position, 48.0, 0.0, TAU, 48, Color(IDLE_COLOR, 0.9), 3.0, true)
+		return
 	if max_range > 0.0:
 		draw_arc(origin, max_range, 0.0, TAU, 96, Color(VALID_COLOR, 0.35), 3.0, true)
 	var to_cursor := cursor - origin
