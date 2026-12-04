@@ -323,13 +323,3 @@ func _on_died() -> void:
 	move_velocity = Vector2.ZERO
 	weapon_pivot.process_mode = Node.PROCESS_MODE_DISABLED # desabilita a gerência de armas
 	weapon_manager.process_mode = Node.PROCESS_MODE_DISABLED
-
-# ==============================================================================
-# DEBUG
-# ==============================================================================
-# TESTE TEMPORÁRIO (apagar depois)
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.keycode == KEY_T:
-		hurtbox.take_damage(10)
-		hurtbox.apply_knockback(Vector2(400, 0))
-		#print(health.health)

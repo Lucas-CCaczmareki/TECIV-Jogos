@@ -87,7 +87,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var was_stunned := is_stunned() # guarda o estado antes de atualizar o timer
-	_character_stun_timer = maxf(_character_stun_timer - delta, 0.0)
+	_character_stun_timer = maxf(_character_stun_timer - _stun_delta(delta), 0.0)
 	if was_stunned and not is_stunned():
 		_end_stun_visual()
 
@@ -118,6 +118,10 @@ func _on_died() -> void:
 
 func _update_animation() -> void:
 	push_error("animation method must be overwritten on enemy")
+
+# quanto o stun avança neste frame (o lobo conta em tempo real com o menu aberto)
+func _stun_delta(delta: float) -> float:
+	return delta
 
 # ==============================================================================
 # NAVEGAÇÃO

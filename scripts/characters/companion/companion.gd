@@ -805,6 +805,10 @@ func apply_knockback(impulse: Vector2) -> void:
 # ==============================================================================
 # STUN
 # ==============================================================================
+# com o menu aberto o stun corre em tempo real, como o Vínculo (senão dura 4x mais na câmera lenta)
+func _stun_delta(delta: float) -> float:
+	return delta / Engine.time_scale if _in_command() else delta
+
 # atordoado no meio de um golpe ou skill: a ação é interrompida. Sem isso o sprite ficava
 # pausado numa ação travada (play_move não sobrescreve) e o action_finished nunca chegava:
 # o lobo travava no uivo/golpe pra sempre
