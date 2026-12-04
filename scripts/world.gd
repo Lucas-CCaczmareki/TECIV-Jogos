@@ -13,6 +13,10 @@ extends Node2D
 @export var start_with_all_weapons := false
 ## Nasce com o lobo junto, como se já tivesse feito o encontro do Puzzle 2. Ignorado no jogo exportado em release
 @export var start_with_companion := false
+## Nasce com as 4 skills do lobo liberadas. Ignorado no jogo exportado em release
+@export var start_with_all_wolf_skills := false
+## Nasce com a Runa extra (3º slot de skill do lobo). Ignorado no jogo exportado em release
+@export var start_with_wolf_rune := false
 @export_group("")
 
 var _run_failed := false
@@ -31,6 +35,11 @@ func _ready() -> void:
 	# PlayerSpawnPoint e a Chunk_1_1 não dispara o encontro (que criaria um segundo lobo)
 	if start_with_companion and OS.is_debug_build():
 		Game.companion_met = true
+	# antes do lobo nascer: ele lê as skills equipadas do Game no _ready
+	if start_with_wolf_rune and OS.is_debug_build():
+		Game.set_wolf_extra_slot(true)
+	if start_with_all_wolf_skills and OS.is_debug_build():
+		Game.unlock_all_wolf_skills()
 	var chunk_manager := chunks_scene.instantiate() as ChunkManager
 	var initial_chunk := chunk_manager.prepare_initial_chunk()
 	if initial_chunk == null:

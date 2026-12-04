@@ -9,6 +9,21 @@ var objective := "" # mostrado no pause
 var checkpoint_chunk := ""
 var checkpoint_weapons: Array[PackedScene] = []
 
+# Skills do lobo (TDD 08/10): liberadas e equipadas ficam aqui e voltam no respawn.
+# Começa com Trocar posição e Atrair; Restringir e Proteger são liberadas na partida.
+# 2 slots; a Runa extra (wolf_extra_slot) dá o 3º
+const WOLF_SKILLS := {
+	&"swap": "res://resources/wolf_skills/swap.tres",
+	&"taunt": "res://resources/wolf_skills/taunt.tres",
+	&"restrain": "res://resources/wolf_skills/restrain.tres",
+	&"protect": "res://resources/wolf_skills/protect.tres",
+}
+const WOLF_DEFAULT_SKILLS: Array[StringName] = [&"swap", &"taunt"]
+const WOLF_BASE_SLOTS := 2
+var wolf_skills_unlocked: Array[StringName] = WOLF_DEFAULT_SKILLS.duplicate()
+var wolf_skills_equipped: Array[StringName] = WOLF_DEFAULT_SKILLS.duplicate() # "" = slot vazio
+var wolf_extra_slot := false # Runa extra
+
 const MAIN_SCENE := "res://scenes/Main.tscn"
 
 func _ready() -> void:
@@ -44,6 +59,61 @@ func new_run() -> void:
 	objective = ""
 	checkpoint_chunk = ""
 	checkpoint_weapons.clear()
+	wolf_skills_unlocked = WOLF_DEFAULT_SKILLS.duplicate()
+	wolf_skills_equipped = WOLF_DEFAULT_SKILLS.duplicate()
+	wolf_extra_slot = false
+
+# ==============================================================================
+# SKILLS DO LOBO
+# ==============================================================================
+func wolf_skill_slots() -> int:
+	return WOLF_BASE_SLOTS + (1 if wolf_extra_slot else 0)
+
+func get_wolf_skill(id: StringName) -> WolfSkill:
+	return load(WOLF_SKILLS[id]) as WolfSkill if WOLF_SKILLS.has(id) else null
+
+## Skills equipadas, na ordem das teclas (slots vazios ficam de fora)
+func equipped_wolf_skills() -> Array[WolfSkill]:
+	var skills: Array[WolfSkill] = []
+	for i in mini(wolf_skills_equipped.size(), wolf_skill_slots()):
+		var skill := get_wolf_skill(wolf_skills_equipped[i])
+		if skill:
+			skills.append(skill)
+	return skills
+
+func unlock_wolf_skill(id: StringName) -> void:
+	if not WOLF_SKILLS.has(id) or id in wolf_skills_unlocked:
+		return
+	wolf_skills_unlocked.append(id)
+	# slot vazio sobrando: já equipa
+	var free := wolf_skills_equipped.find(&"")
+	if free == -1 and wolf_skills_equipped.size() < wolf_skill_slots():
+		wolf_skills_equipped.append(id)
+	elif free != -1:
+		wolf_skills_equipped[free] = id
+	Events.wolf_skills_changed.emit()
+
+func unlock_all_wolf_skills() -> void:
+	for id in WOLF_SKILLS:
+		unlock_wolf_skill(id)
+
+func set_wolf_extra_slot(value: bool) -> void:
+	wolf_extra_slot = value
+	Events.wolf_skills_changed.emit()
+
+## Põe a skill no slot. Se ela já estava em outro slot, os dois trocam
+func equip_wolf_skill(slot: int, id: StringName) -> void:
+	if slot < 0 or slot >= wolf_skill_slots() or not id in wolf_skills_unlocked:
+		return
+	while wolf_skills_equipped.size() < wolf_skill_slots():
+		wolf_skills_equipped.append(&"")
+	var previous := wolf_skills_equipped.find(id)
+	if previous == slot:
+		return
+	if previous != -1:
+		wolf_skills_equipped[previous] = wolf_skills_equipped[slot]
+	wolf_skills_equipped[slot] = id
+	Events.wolf_skills_changed.emit()
 
 func save_checkpoint(chunk_path: String, weapons: Array[PackedScene]) -> void:
 	checkpoint_chunk = chunk_path
