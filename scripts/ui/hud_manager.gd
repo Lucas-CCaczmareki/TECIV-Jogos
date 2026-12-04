@@ -134,6 +134,7 @@ func bind_companion(companion: Character) -> void:
 
 	var controller := companion.get_node("WolfCommandController") as WolfCommandController
 	wolf_menu_hud.bind(companion.stamina, companion.equipped_skill_info())
+	wolf_menu_hud.set_dodge_cost(companion.dodge_cost)
 	companion.skills_changed.connect(func(): wolf_menu_hud.bind(companion.stamina, companion.equipped_skill_info()))
 	controller.opened.connect(_on_wolf_menu_opened)
 	controller.closed.connect(_on_wolf_menu_closed)
