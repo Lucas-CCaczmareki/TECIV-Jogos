@@ -389,7 +389,7 @@ animations = [{
 }],
 "loop": false,
 "name": &"howl_down",
-"speed": 5.0
+"speed": 1.5
 }, {
 "frames": [{
 "duration": 1.0,
@@ -397,7 +397,7 @@ animations = [{
 }],
 "loop": false,
 "name": &"howl_left",
-"speed": 5.0
+"speed": 1.5
 }, {
 "frames": [{
 "duration": 1.0,
@@ -405,7 +405,7 @@ animations = [{
 }],
 "loop": false,
 "name": &"howl_right",
-"speed": 5.0
+"speed": 1.5
 }, {
 "frames": [{
 "duration": 1.0,
@@ -413,7 +413,7 @@ animations = [{
 }],
 "loop": false,
 "name": &"howl_up",
-"speed": 5.0
+"speed": 1.5
 }, {
 "frames": [{
 "duration": 1.0,
