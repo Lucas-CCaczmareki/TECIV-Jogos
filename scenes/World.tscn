@@ -5,11 +5,11 @@
 [ext_resource type="Script" uid="uid://dmeup5nle0jwx" path="res://scripts/hud_manager.gd" id="4_d1c63"]
 [ext_resource type="PackedScene" uid="uid://cdswflmlt8t05" path="res://scenes/huds/AmmoHUD.tscn" id="5_1lgw5"]
 [ext_resource type="PackedScene" uid="uid://d0qrnpy1453bv" path="res://scenes/world/Chunk_manager.tscn" id="6_chunkmgr"]
-[ext_resource type="PackedScene" path="res://scenes/huds/CharacterHUD.tscn" id="7_charhud"]
+[ext_resource type="PackedScene" uid="uid://tmcmt48sid7f" path="res://scenes/huds/CharacterHUD.tscn" id="7_charhud"]
 [ext_resource type="Texture2D" uid="uid://cqaayhxa13f1h" path="res://assets/art/mc_icon_hud.png" id="8_mcicon"]
 [ext_resource type="Texture2D" uid="uid://b74dov2iclmq8" path="res://assets/art/wolf_icon_hud.png" id="9_wolficon"]
 [ext_resource type="Texture2D" uid="uid://fjtef7pl0fw0" path="res://assets/sprites/ui/crosshair.png" id="10_cross"]
-[ext_resource type="PackedScene" path="res://scenes/huds/PauseScreen.tscn" id="11_pause"]
+[ext_resource type="PackedScene" uid="uid://nbdoqwcgx5x5" path="res://scenes/huds/PauseScreen.tscn" id="11_pause"]
 [ext_resource type="PackedScene" path="res://scenes/huds/ControlsScreen.tscn" id="12_controls"]
 [ext_resource type="PackedScene" path="res://scenes/huds/InventoryScreen.tscn" id="13_inventory"]
 [ext_resource type="PackedScene" path="res://scenes/huds/GameOverScreen.tscn" id="14_gameover"]
@@ -20,10 +20,9 @@ y_sort_enabled = true
 script = ExtResource("1_32lhk")
 player_scene = ExtResource("2_7g83o")
 chunks_scene = ExtResource("6_chunkmgr")
-start_with_all_weapons = true
 start_with_companion = true
 
-[node name="WolfMenuDim" type="PointLight2D" parent="."]
+[node name="WolfMenuDim" type="PointLight2D" parent="." unique_id=848447484]
 
 [node name="HudManager" type="CanvasLayer" parent="." unique_id=595160060]
 script = ExtResource("4_d1c63")

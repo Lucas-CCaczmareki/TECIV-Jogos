@@ -317,7 +317,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_ae4cq")
 }],
-"loop": false,
+"loop": 0,
 "name": &"attack_down",
 "speed": 9.0
 }, {
@@ -337,7 +337,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_aujvi")
 }],
-"loop": false,
+"loop": 0,
 "name": &"attack_left",
 "speed": 7.0
 }, {
@@ -357,7 +357,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_wk2is")
 }],
-"loop": false,
+"loop": 0,
 "name": &"attack_right",
 "speed": 7.0
 }, {
@@ -377,7 +377,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_d4h8b")
 }],
-"loop": false,
+"loop": 0,
 "name": &"attack_up",
 "speed": 8.0
 }, {
@@ -385,7 +385,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_jx834")
 }],
-"loop": false,
+"loop": 0,
 "name": &"howl_down",
 "speed": 1.5
 }, {
@@ -393,7 +393,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_3a6v7")
 }],
-"loop": false,
+"loop": 0,
 "name": &"howl_left",
 "speed": 1.5
 }, {
@@ -401,7 +401,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_2y16e")
 }],
-"loop": false,
+"loop": 0,
 "name": &"howl_right",
 "speed": 1.5
 }, {
@@ -409,7 +409,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_h7o06")
 }],
-"loop": false,
+"loop": 0,
 "name": &"howl_up",
 "speed": 1.5
 }, {
@@ -641,7 +641,7 @@ size = Vector2(84.166664, 81.666664)
 radius = 20.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_bite"]
-radius = 34.0
+radius = 56.764618
 
 [node name="Companion" type="CharacterBody2D" unique_id=1455659718 node_paths=PackedStringArray("damage_flash_target") groups=["companion"]]
 z_index = -1
@@ -657,6 +657,7 @@ material = SubResource("ShaderMaterial_stun")
 scale = Vector2(4, 4)
 sprite_frames = SubResource("SpriteFrames_dndu5")
 animation = &"run_up"
+frame_progress = 0.42465153
 script = ExtResource("7_au3n7")
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=1147145791]
@@ -677,12 +678,13 @@ script = ExtResource("20_wcmd")
 
 [node name="HealthComponent" type="Node" parent="." unique_id=1627601161]
 script = ExtResource("10_va1rq")
+max_health = 1000
 metadata/_custom_type_script = "uid://80wd66fc28hx"
 
 [node name="StaminaComponent" type="Node" parent="." unique_id=539180424]
 script = ExtResource("11_4yx2k")
 max_stamina = 500.0
-regen_rate = 50.0
+regen_rate = 150.0
 metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
 
 [node name="Hitbox" type="Area2D" parent="." unique_id=1730429113]
@@ -692,7 +694,7 @@ collision_mask = 2304
 script = ExtResource("12_hitbox")
 damage = 20.0
 knockback = 300.0
-stun_duration = 0.15
+stun_duration = 0.4
 
 [node name="BiteShape" type="CollisionShape2D" parent="Hitbox" unique_id=1730429114]
 shape = SubResource("CircleShape2D_bite")
