@@ -104,6 +104,25 @@ func _set_crosshair(value: bool) -> void:
 	else:
 		Input.set_custom_mouse_cursor(null)
 
+# mira de skill do lobo sobre um alvo válido: a mira fica na cor do Vínculo
+var _valid_crosshair: Texture2D
+
+func _set_aim_cursor(valid: bool) -> void:
+	if not valid or crosshair_texture == null:
+		_set_crosshair(true)
+		return
+	if _valid_crosshair == null:
+		var image := crosshair_texture.get_image()
+		if image.is_compressed():
+			image.decompress()
+		image.convert(Image.FORMAT_RGBA8)
+		for y in image.get_height():
+			for x in image.get_width():
+				var c := image.get_pixel(x, y)
+				image.set_pixel(x, y, Color(0.5, 0.93, 1.0, c.a))
+		_valid_crosshair = ImageTexture.create_from_image(image)
+	Input.set_custom_mouse_cursor(_valid_crosshair, Input.CURSOR_ARROW, _valid_crosshair.get_size() / 2.0)
+
 func bind_player(player: Character) -> void:
 	player_hud.bind(player.health, player.stamina)
 	_weapon_manager = player.get_node_or_null("WeaponManager") as WeaponManager
@@ -121,6 +140,7 @@ func bind_companion(companion: Character) -> void:
 	controller.action_failed.connect(wolf_menu_hud.show_warning)
 	controller.aim_started.connect(wolf_menu_hud.show_aim)
 	controller.aim_ended.connect(wolf_menu_hud.hide_aim)
+	controller.aim_target_changed.connect(_set_aim_cursor)
 	wolf_menu_hud.skill_pressed.connect(controller.use_skill)
 	wolf_menu_hud.close_pressed.connect(controller.close)
 
