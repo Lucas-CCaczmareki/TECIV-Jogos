@@ -5,12 +5,15 @@ class_name SewerHazard
 #   1. jogador no ar durante a esquiva  (player.airborne)
 #   2. jogador sobre uma plataforma móvel ou beirada fixa (grupo "sewer_platforms")
 # Morrer aqui NÃO é game over: o jogador volta ao `respawn_point`, o começo do desafio.
+# O lobo segue a mesma regra (esquiva no ar ou plataforma) e também volta ao começo; ele não
+# reinicia o puzzle (companion_fell). A IA dele nem entra: o canal é obstáculo na malha.
 #
 # A checagem é por frame (não por body_entered) porque o jogador pode entrar no
 # canal no ar e aterrissar na água quando a janela do airborne acaba.
-# Sem colisão física: é só uma Area2D (mask = layer do player).
+# Sem colisão física: é só uma Area2D (mask = layers do player e do lobo).
 
 signal player_fell(body: Node2D)
+signal companion_fell(body: Node2D)
 
 ## Marker2D no começo do desafio (lado de onde o jogador parte)
 @export var respawn_point: Marker2D
@@ -20,14 +23,21 @@ signal player_fell(body: Node2D)
 func _ready() -> void:
 	if respawn_point == null:
 		push_error("SewerHazard '%s' precisa de respawn_point." % name)
+	if hazard_enabled:
+		add_to_group("nav_obstacle") # a Chunk tira o canal da malha (a IA do lobo desvia)
 	queue_redraw()
 
 func _physics_process(_delta: float) -> void:
 	if not hazard_enabled or respawn_point == null:
 		return
 	for body in get_overlapping_bodies():
-		if body.is_in_group("player") and _area_has_point(self, _feet_position(body)) and not _is_safe(body):
-			_send_back(body)
+		if not (body.is_in_group("player") or body.is_in_group("companion")):
+			continue
+		if _area_has_point(self, _feet_position(body)) and not _is_safe(body):
+			if body.is_in_group("companion"):
+				_send_companion_back(body)
+			else:
+				_send_back(body)
 
 # Tudo é decidido pelo centro dos pés: encostar só a borda da colisão não conta.
 func _feet_position(body: Node2D) -> Vector2:
@@ -66,6 +76,14 @@ func _send_back(body: Node2D) -> void:
 	if "move_velocity" in body:
 		body.move_velocity = Vector2.ZERO
 	player_fell.emit(body)
+
+# o lobo volta pro começo do desafio, num ponto seguro perto do respawn_point
+func _send_companion_back(wolf: Node2D) -> void:
+	if wolf.has_method("fall_to"):
+		wolf.call("fall_to", respawn_point.global_position)
+	else:
+		wolf.global_position = respawn_point.global_position
+	companion_fell.emit(wolf)
 
 # PLACEHOLDER visual: pinta o shape retangular até existir o tile do esgoto
 func _draw() -> void:

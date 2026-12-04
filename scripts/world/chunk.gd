@@ -73,7 +73,30 @@ func _nav_source_geometry() -> NavigationMeshSourceGeometryData2D:
 	# Sem isso o inimigo traçava a rota através de uma porta fechada e ficava empurrando ela
 	for outline in _static_obstacle_outlines():
 		data.add_obstruction_outline(outline)
+	# áreas que a IA não pisa (ex: canal de esgoto): grupo "nav_obstacle", shapes retangulares
+	for outline in _area_obstacle_outlines():
+		data.add_obstruction_outline(outline)
 	return data
+
+func _area_obstacle_outlines() -> Array[PackedVector2Array]:
+	var outlines: Array[PackedVector2Array] = []
+	for area in get_tree().get_nodes_in_group("nav_obstacle"):
+		if not is_ancestor_of(area):
+			continue
+		for child in area.get_children():
+			var shape_node := child as CollisionShape2D
+			if shape_node == null or shape_node.disabled or not shape_node.shape is RectangleShape2D:
+				continue
+			outlines.append(_rect_outline(shape_node))
+	return outlines
+
+func _rect_outline(shape_node: CollisionShape2D) -> PackedVector2Array:
+	var rect := shape_node.shape.get_rect()
+	var xf := shape_node.global_transform
+	var outline := PackedVector2Array()
+	for corner in [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]:
+		outline.append(_nav_region.to_local(xf * corner))
+	return outline
 
 # vários avisos no mesmo frame viram um bake só. Espera a física aplicar os set_deferred
 # (collision_layer/disabled) antes de ler o cenário, e faz o bake fora da thread principal
