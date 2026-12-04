@@ -644,7 +644,6 @@ radius = 20.0
 size = Vector2(110, 70)
 
 [node name="Companion" type="CharacterBody2D" unique_id=1455659718 node_paths=PackedStringArray("damage_flash_target") groups=["companion"]]
-z_index = -1
 scale = Vector2(1.2, 1.2)
 collision_layer = 8
 collision_mask = 33
