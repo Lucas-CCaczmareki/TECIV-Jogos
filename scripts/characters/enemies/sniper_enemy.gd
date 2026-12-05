@@ -111,7 +111,10 @@ func _update_position(delta: float) -> void:
 			_search_retry = 0.5
 	if not _has_spot():
 		if too_close:
-			move_velocity = _avoid_enemies(_nav_velocity(_feet() + target.global_position.direction_to(global_position) * 200.0, get_speed()))
+			# sem posição boa e perto demais: recua (vira a posição, pra rota não brigar com a da base)
+			var map := nav_agent.get_navigation_map()
+			_go_to_spot(NavigationServer2D.map_get_closest_point(map, _feet() + target.global_position.direction_to(global_position) * 250.0))
+			_move_to_spot(delta)
 		else:
 			_move_toward(target.global_position) # sem ponto com visão: chega mais perto
 
