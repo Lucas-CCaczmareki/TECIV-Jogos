@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://bkyw5k5ef71fd" path="res://scenes/characters/enemies/SoldierA_Spear.tscn" id="e_spear"]
 [ext_resource type="PackedScene" uid="uid://dutvmva6w5ctg" path="res://scenes/characters/enemies/SoldierA_Hammer.tscn" id="e_hammer"]
 [ext_resource type="PackedScene" uid="uid://bniweslcyva8d" path="res://scenes/characters/enemies/Slime.tscn" id="e_slime"]
+[ext_resource type="PackedScene" uid="uid://c2dww0l1seve8" path="res://scenes/interactables/Chest.tscn" id="chest"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_54snl"]
 texture = ExtResource("3_x223h")
@@ -7258,3 +7259,36 @@ position = Vector2(648, 1288)
 
 [node name="CorredorSul_Lanca" parent="Inimigos" instance=ExtResource("e_spear")]
 position = Vector2(1240, 1160)
+
+[node name="Baus" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Bau_Puzzle" parent="Baus" instance=ExtResource("chest")]
+position = Vector2(184, 126)
+reward_type = 1
+reward_id = &"c2_puzzle"
+
+[node name="Bau_Ilha" parent="Baus" instance=ExtResource("chest")]
+position = Vector2(72, 910)
+reward_type = 1
+reward_id = &"c2_ilha"
+
+[node name="Bau_Torre" parent="Baus" instance=ExtResource("chest")]
+position = Vector2(1128, 78)
+reward_type = 1
+reward_id = &"c2_torre"
+
+[node name="Bau_Alcova" parent="Baus" instance=ExtResource("chest")]
+position = Vector2(1048, 846)
+reward_type = 1
+reward_id = &"c2_alcova"
+
+[node name="Bau_SalaL" parent="Baus" instance=ExtResource("chest")]
+position = Vector2(904, 1198)
+reward_type = 1
+reward_id = &"c2_sala_l"
+
+[node name="Bau_Lateral" parent="Baus" instance=ExtResource("chest")]
+position = Vector2(1064, 1230)
+reward_type = 1
+reward_id = &"c2_lateral"
