@@ -21,8 +21,11 @@ func _ready() -> void:
 		water.modulate.a = 0.0
 
 
+# recebe posição global e compara em coordenadas da chunk (pai do divisor)
 func _is_castle_side(point: Vector2) -> bool:
-	return point.x > global_position.x
+	var local := (get_parent() as Node2D).to_local(point)
+	# a ala sul do castelo (inclui a sala do boss) avança pra esquerda do divisor
+	return local.x > position.x or (local.x > 500.0 and local.y > 1000.0)
 
 
 func _on_body_exited(body: Node2D) -> void:
