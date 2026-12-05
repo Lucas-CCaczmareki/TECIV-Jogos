@@ -42,6 +42,10 @@ func _ready() -> void:
 	weapon = weapon_manager.get_weapon() as RangedWeapon
 	if weapon == null:
 		push_error("%s: nenhuma RangedWeapon equipada." % name)
+		return
+	# as armas de fogo são do tamanho do jogador (escala 1). O inimigo herda a escala da chunk
+	# (5): sem isso a arma fica 5x maior. (As armas melee já têm a escala própria pra inimigo)
+	weapon.scale = Vector2.ONE / global_scale.abs()
 
 # ==============================================================================
 # POSIÇÕES (malha)
