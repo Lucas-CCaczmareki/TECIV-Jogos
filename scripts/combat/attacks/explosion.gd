@@ -47,6 +47,14 @@ func _ready() -> void:
 	tween.tween_interval(active_time)
 	tween.tween_callback(col_shape.set_deferred.bind("disabled", true))
 	_play_visual.call_deferred() # a posição é definida depois do add_child
+	# clarão: círculo cheio que some junto da explosão
+	z_index = 20
+	var fade := create_tween()
+	fade.tween_property(self, "modulate:a", 0.0, lifetime).set_ease(Tween.EASE_IN)
+
+func _draw() -> void:
+	draw_circle(Vector2.ZERO, radius, Color(color, 0.45))
+	draw_circle(Vector2.ZERO, radius * 0.55, Color(1.0, 0.92, 0.6, 0.6))
 
 # a explosão não se move
 func _physics_process(_delta: float) -> void:
