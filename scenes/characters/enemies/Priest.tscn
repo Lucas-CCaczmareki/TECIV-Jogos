@@ -7,7 +7,7 @@
 [ext_resource type="Script" uid="uid://kksdgc3nmou4" path="res://scripts/characters/components/directional_sprite.gd" id="3_vpiqf"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/components/stamina_component.gd" id="4_vpiqf"]
 [ext_resource type="PackedScene" uid="uid://d14tj3qvyyko8" path="res://scenes/ui/EnemyHealthBar.tscn" id="9_xyilc"]
-[ext_resource type="Resource" path="res://resources/items/drop_inimigo.tres" id="drop_table"]
+[ext_resource type="Resource" path="res://resources/items/drop_inimigo_forte.tres" id="drop_table"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 3.5

@@ -1021,7 +1021,7 @@
           <h3 data-e="">Tank</h3>
           <p><b>Como aparece:</b> <span data-e="">Primeiros combates do Level 1.</span></p>
           <p><b>Comportamento:</b> <span data-e="">Avança lentamente em direção ao jogador, protegido por um escudo elemental frontal.</span></p>
-          <p><b>Habilidades:</b> <span data-e="">Escudo frontal que deflete balas. Ataque de dano médio.</span></p>
+          <p><b>Habilidades:</b> <span data-e="">Escudo frontal (180°) que bloqueia tiro, golpe e mordida; a bala some com uma faísca. Gira devagar para encarar o alvo. Ataque de dano médio. O Pulso temporal ignora o escudo.</span></p>
           <p><b>Atributos:</b> <span data-e="">Vida alta, dano médio, velocidade muito baixa.</span></p>
           <p><b>Fraqueza:</b> <span data-e="">Só recebe dano pelas costas, onde não tem escudo.</span></p>
           <p><b>Com o lobo:</b> <span data-e="">O jogador usa o lobo para flanquear ou chamar a atenção do tank e atingir suas costas.</span></p>
@@ -1033,7 +1033,7 @@
           <h3 data-e="">Sniper</h3>
           <p><b>Como aparece:</b> <span data-e="">Primeiros combates do Level 2.</span></p>
           <p><b>Comportamento:</b> <span data-e="">Prefere os cantos do mapa e atira de longe. Ao atirar revela a sua posição. O tiro aparece como um laser/mira
-            para alertar o jogador antes do disparo ser efetuado.
+            para alertar o jogador antes do disparo ser efetuado: a mira segue o alvo e trava um instante antes do tiro (quem sai da linha travada não leva dano). Depois de atirar, troca de posição.
           </span></p>
           <p><b>Habilidades:</b> <span data-e="">Fica levemente invisível. Tiro à distância de dano alto.</span></p>
           <p><b>Atributos:</b> <span data-e="">Dano Alto, Vida baixa. Velocidade alta. Alcance alto. Cadência baixa.</span></p>
@@ -1042,18 +1042,18 @@
         </div>
       </div>
 
-      <!-- <div class="box card">
+      <div class="box card">
         <div class="pic" style="height:88px"></div>
         <div style="flex:1">
           <h3 data-e="">Bomber</h3>
-          <p><b>Como aparece:</b> <span data-e="" class="ph"></span></p>
-          <p><b>Comportamento:</b> <span data-e="" class="ph"></span></p>
-          <p><b>Habilidades:</b> <span data-e="">Se explode.</span></p>
-          <p><b>Atributos:</b> <span data-e="" class="ph"></span></p>
-          <p><b>Fraqueza:</b> <span data-e="" class="ph"></span></p>
-          <p><b>Com o lobo:</b> <span data-e="" class="ph"></span></p>
+          <p><b>Como aparece:</b> <span data-e="">Combates mistos do Level 2.</span></p>
+          <p><b>Comportamento:</b> <span data-e="">Corre direto até perto do alvo, para, pisca com o "!" sobre a cabeça e uma zona de perigo no chão (~0,6 s) e explode, morrendo junto. Se for morto antes, explode igual no lugar.</span></p>
+          <p><b>Habilidades:</b> <span data-e="">Se explode. A explosão fere jogador, lobo e outros inimigos no raio.</span></p>
+          <p><b>Atributos:</b> <span data-e="">Dano alto (em área). Vida baixa. Velocidade alta.</span></p>
+          <p><b>Fraqueza:</b> <span data-e="">Frágil: matar de longe, de preferência perto de outros inimigos. Congelar ou atordoar no pavio cancela a explosão.</span></p>
+          <p><b>Com o lobo:</b> <span data-e="">O lobo esquiva sozinho da zona de perigo e não morde o Bomber. Com o Atrair, o jogador pode levar o Bomber para perto de outros inimigos.</span></p>
         </div>
-      </div> -->
+      </div>
       
       <div class="box card">
         <img class="pic" alt="" data-sprite="sacerdote" style="width:200px">
@@ -1062,7 +1062,7 @@
           <p><b>Como aparece:</b> <span data-e="">Primeiros combates do Level 2.</span></p>
           <p><b>Comportamento:</b> <span data-e="">Prefere ficar atrás dos outros inimigos ou escondido atrás de coberturas no cenário.</span></p>
           <p><b>Habilidades:</b> <span data-e="">Cura aliados com um campo de cura que fica fixo no chão.
-            Ou protege os aliados, com uma esfera de força que anula golpes.</span></p>
+            Ou protege os aliados, com uma esfera de força que anula golpes. Cada magia tem a própria recarga e um aviso curto ("!") que o atordoamento cancela. O Pulso temporal atravessa a esfera.</span></p>
           <p><b>Atributos:</b> <span data-e="">Não causa dano. Vida baixa. Movimento Baixo.</span></p>
           <p><b>Fraqueza:</b> <span data-e="">Frágil e pouca movimentação.</span></p>
           <p><b>Com o lobo:</b> <span data-e="">O lobo pode ser usado para atrair os inimigos dentro do campo de cura/proteção para fora dele.</span></p>
@@ -1073,7 +1073,7 @@
         <div style="flex:1">
           <h3 data-e="">Investida</h3>
           <p><b>Como aparece:</b> <span data-e="">Primeiros combates do Level 2.</span></p>
-          <p><b>Comportamento:</b> <span data-e="">Avisa antes de atacar. Vira uma sombra e se move em linha reta contra o jogador. Sua movimentação normal é em diagonal (zigue-zague), buscando desviar de balas.</span></p>
+          <p><b>Comportamento:</b> <span data-e="">Avisa antes de atacar (faixa no chão). Vira uma sombra, invulnerável durante a carga, e se move em linha reta contra o jogador. Sua movimentação normal é em diagonal (zigue-zague), buscando desviar de balas.</span></p>
           <p><b>Habilidades:</b> <span data-e="">Investida em linha reta. Fica atordoado ao bater na parede; se acertar outro inimigo, atordoa os dois.</span></p>
           <p><b>Atributos:</b> <span data-e="">Dano médio, Vida média. Velocidade alta durante a carga e média fora dela.</span></p>
           <p><b>Fraqueza:</b> <span data-e="">Atordoado depois de bater na parede.</span></p>

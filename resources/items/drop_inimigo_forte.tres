@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DropTable" format=3]
+
+[ext_resource type="Script" uid="uid://b7grjl1svwi5l" path="res://scripts/interactables/drop_table.gd" id="1"]
+[ext_resource type="Script" uid="uid://qas2nn31dy17" path="res://scripts/interactables/drop_entry.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/HealPickup.tscn" id="heal"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/PowerupPickup.tscn" id="powerup"]
+
+[sub_resource type="Resource" id="nada"]
+script = ExtResource("2")
+weight = 50.0
+
+[sub_resource type="Resource" id="cura"]
+script = ExtResource("2")
+pickup_scene = ExtResource("heal")
+weight = 30.0
+
+[sub_resource type="Resource" id="temporario"]
+script = ExtResource("2")
+pickup_scene = ExtResource("powerup")
+weight = 20.0
+
+[resource]
+script = ExtResource("1")
+entries = Array[ExtResource("2")]([SubResource("nada"), SubResource("cura"), SubResource("temporario")])

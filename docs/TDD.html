@@ -935,7 +935,7 @@
             ["pl", 0.5, 2, "no", "Player\n◆ StaminaComponent\n◆ Inventory\n◆ WeaponManager"],
             ["co", 1.5, 2, "no", "Companion\n◆ StaminaComponent (Vínculo)\n◆ Hitbox\nestados FOLLOW · ATTACK…"],
             ["en", 2.5, 2, "base", "Enemy\n◆ Hitbox ou Weapon\n◆ DropTable\nIA por estados"],
-            ["ty", 2, 3, "no", "Slime · Soldado A e B\nTank · Sniper\nSacerdote · Investida"],
+            ["ty", 2, 3, "no", "Slime · Soldado A e B\nTank · Sniper · Bomber\nSacerdote · Investida"],
             ["bo", 3, 3, "no", "Boss\nRei Corrompido\nfases 1 a 3"],
           ],
           l: [
@@ -1327,6 +1327,13 @@
               por signal. Objetos feríveis (totem, barril) podem implementar <code>take_damage</code> direto, como corpo ou
               Area2D numa layer que a máscara do ataque alcance.
             </li>
+            <li>
+              <b>Bloqueio:</b> o ataque entrega o dano à <code>Hurtbox</code> com a direção do golpe
+              (<code>receive_hit(n, direção)</code>). A Hurtbox pode recusar (<code>blocks_hit</code>): aí emite
+              <code>hit_blocked</code> e o golpe não causa dano, empurrão nem stun. <code>set_guarded(t)</code> bloqueia tudo
+              por um tempo (esfera do Sacerdote); a <code>ShieldedHurtbox</code> bloqueia o que vem da frente (escudo do
+              Tank). O Pulso temporal chama <code>take_damage</code> direto e por isso ignora os dois.
+            </li>
           </ul>
         </div>
         <div class="box">
@@ -1551,12 +1558,18 @@
         <tr>
           <td>Explosão</td>
           <td><code>Explosion</code></td>
-          <td>Não é arma equipável. É usada por inimigos e objetos: dano em área circular, uma vez por alvo.</td>
+          <td>
+            Não é arma equipável. É usada por inimigos e objetos: dano em área circular, uma vez por alvo, empurrando
+            para fora do centro. Criada por <code>Explosion.spawn(contexto, posição, raio, dano, empurrão, máscara)</code>;
+            o Bomber usa a máscara das três hurtboxes (jogador, lobo e inimigos).
+          </td>
         </tr>
       </table>
       <p>
-        <b>Armas de inimigos:</b> a Sniper inimiga mostra uma linha de mira durante cerca de um segundo antes de o laser
-        sair. O Soldado B usa Revolver ou SMG com a mesma classe do jogador.
+        <b>Armas de inimigos:</b> a Sniper inimiga mostra uma linha de mira que segue o alvo (0,75 s) e trava (0,25 s)
+        antes de o laser sair (<code>EnemySniper.tscn</code>, herdada da Sniper do jogador). O Soldado B usa Revolver ou
+        SMG com a mesma classe do jogador. A arma de inimigo é contra-escalada pela escala da chunk
+        (<code>RangedEnemy</code>).
       </p>
     </section>
 
@@ -2008,7 +2021,23 @@
               <code>telegraph_time</code> (<code>@export</code>): Slime 0,12 s, Soldado A 0,3 s. A zona do Soldado A vem da
               área de dano da arma (<code>MeleeWeapon.hit_profile()</code>).
             </li>
-            <li><b>Cobertura:</b> pontos <code>Marker2D</code> na chunk, escolhidos pelo Soldado B.</li>
+            <li>
+              <b>Inimigos a distância:</b> <code>RangedEnemy</code> (base do Soldado B e do Sniper) procura posições na
+              malha (<code>_find_spot</code>: anéis ao redor de um centro, com ou sem linha de visão, alcançáveis) e
+              avisa o tiro com a cápsula do cano até o alvo.
+            </li>
+            <li>
+              <b>Cobertura:</b> o Soldado B prefere pontos <code>Marker2D</code> no grupo <code>cover_point</code>; sem eles,
+              acha sozinho um ponto da malha sem visão do alvo.
+            </li>
+            <li>
+              <b>IA do lobo:</b> <code>ai_priority</code> (<code>@export</code> do Enemy) pesa a escolha de alvo da mordida
+              (Sniper e Sacerdote 1,6; Bomber 0 = não morde).
+            </li>
+            <li>
+              <b>Arena de teste:</b> <code>scenes/_dev/EnemyArena.tscn</code>, uma chunk com um grupo de cada inimigo. O
+              toggle <code>test_start_chunk</code> do World começa nela.
+            </li>
           </ul>
         </div>
         <div class="box">
@@ -2045,34 +2074,46 @@
         </tr>
         <tr>
           <td>Soldado B</td>
-          <td>Atira de longe. Busca cobertura e reposiciona.</td>
-          <td>Arma de fogo + <code>Marker2D</code> de cobertura.</td>
+          <td>Atira de longe em rajadas com aviso. Depois de algumas rajadas, ou ao ser atingido, vai para a cobertura e volta por outro lado.</td>
+          <td><code>SoldierB extends RangedEnemy</code>, arma de fogo + cobertura automática ou <code>cover_point</code>.</td>
         </tr>
         <tr>
           <td>Tank</td>
           <td>Muito resistente e lento. Ataques frontais não causam dano.</td>
-          <td>Em <code>take_damage</code>, compara o ângulo do ataque com a direção do corpo.</td>
+          <td>
+            <code>Tank extends SoldierA</code>. <code>ShieldedHurtbox</code> compara a direção do golpe com o
+            <code>facing</code> (180° da frente bloqueiam), que gira devagar até o alvo.
+          </td>
         </tr>
         <tr>
           <td>Sniper</td>
           <td>Fica a distância com tiro de alto dano precedido de linha de mira.</td>
-          <td>Laser telegrafado, ligeiramente transparente até atirar.</td>
+          <td>
+            <code>SniperEnemy extends RangedEnemy</code>. Linha de mira (<code>Line2D</code>) que segue e trava; fade do
+            <code>CharacterFX</code> até atirar; prefere pontos perto de paredes.
+          </td>
         </tr>
         <tr>
           <td>Sacerdote</td>
           <td>Não causa dano. Cura aliados ou ergue escudo, e foge do jogador.</td>
-          <td><code>HealZone</code> (Area2D com tick de cura) e <code>ShieldBubble</code> (bloqueia dano).</td>
+          <td>
+            <code>HealZone</code> (Area2D criada por código, com tick de cura) e esfera: <code>Hurtbox.set_guarded</code> +
+            <code>ShieldBubble.attach_guard</code>.
+          </td>
         </tr>
-        <tr>1
+        <tr>
           <td>Investida</td>
-          <td>Move-se em zigue-zague, telegrafa e dispara em linha reta. Bater em parede ou aliado o atordoa.</td>
-          <td>Estado CHARGE com colisão que chama <code>stun()</code>.</td>
+          <td>
+            Move-se em zigue-zague, telegrafa e dispara em linha reta, invulnerável. Bater em parede o atordoa; em outro
+            inimigo, atordoa os dois.
+          </td>
+          <td><code>Charger</code>: carga como sub-estado do CHASE, colisões do deslize chamam <code>stun()</code>.</td>
         </tr>
-        <!-- <tr>
+        <tr>
           <td>Bomber</td>
-          <td>Corre até perto e explode.</td>
-          <td><code>Explosion</code> como ataque.</td>
-        </tr> -->
+          <td>Corre até perto, avisa (~0,6 s) e explode, morrendo. Morto antes, explode igual.</td>
+          <td><code>Explosion</code> como ataque; telegraph circular (de = até).</td>
+        </tr>
       </table>
       <h3>Boss: Rei Corrompido</h3>
       <div class="fx" id="d13"></div>
