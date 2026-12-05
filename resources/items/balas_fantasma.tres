@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"balas_fantasma"
+display_name = "Balas fantasma"
+description = "As armas não gastam munição por 10 s."
+type = 1
+color = Color(0.66, 0.45, 0.95, 1)
+duration = 10.0
+infinite_ammo = true

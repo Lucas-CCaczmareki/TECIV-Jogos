@@ -1,7 +1,8 @@
 extends ItemCollidable
 class_name ItemPickup
 
-# Item no chão: o jogador coleta ao pisar.
+# Item no chão: o jogador coleta ao pisar. Cura aplica na hora; power-up temporário vai pro slot
+# do Inventory (slot cheio: o item fica no chão).
 # Com `random_items`, sorteia um deles ao nascer, com mais peso pra quem perdeu mais vida.
 
 @export var item: ItemData
@@ -10,6 +11,7 @@ class_name ItemPickup
 @export var base_weight := 0.1
 
 @onready var _icon: Polygon2D = $Icone
+@onready var _outline: Polygon2D = $Contorno
 
 func _ready() -> void:
 	super()
@@ -21,18 +23,30 @@ func _ready() -> void:
 		return
 	effect_id = item.id
 	_icon.color = item.color
+	if item.type == ItemData.Type.CONSUMABLE:
+		_outline.color = Color.WHITE # contorno claro: diferente das curas
 
 func _can_collect(body: Node) -> bool:
 	var player := body as Character
-	return item != null and player != null and player.is_in_group("player") \
-		and player.health.health > 0 and item.can_apply(player, _companion())
+	if item == null or player == null or not player.is_in_group("player") or player.health.health <= 0:
+		return false
+	if item.type == ItemData.Type.CONSUMABLE:
+		var inventory := _inventory(player)
+		return inventory != null and inventory.has_free_slot()
+	return item.can_apply(player, _companion())
 
 func interact(actor: Node) -> void:
 	if not enabled or _interacted:
 		return
-	item.apply(actor as Character, _companion())
+	if item.type == ItemData.Type.CONSUMABLE:
+		_inventory(actor).take(item)
+	else:
+		item.apply(actor as Character, _companion())
 	Events.progress_notice.emit(item.display_name)
 	super(actor)
+
+func _inventory(actor: Node) -> Inventory:
+	return actor.get_node_or_null("Inventory") as Inventory
 
 func _companion() -> Character:
 	return get_tree().get_first_node_in_group("companion") as Character
@@ -44,7 +58,7 @@ func _pick() -> ItemData:
 	var weights: Array[float] = []
 	var total := 0.0
 	for option in random_items:
-		if companion == null and option.heal_player <= 0.0:
+		if companion == null and option.type == ItemData.Type.HEAL and option.heal_player <= 0.0:
 			continue # sem o lobo, cura só dele não serve
 		var weight := base_weight + option.heal_player * ItemData.missing(player) \
 			+ option.heal_companion * ItemData.missing(companion)

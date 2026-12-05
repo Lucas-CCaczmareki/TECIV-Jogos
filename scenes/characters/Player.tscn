@@ -17,6 +17,7 @@
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/components/health_component.gd" id="13_bpxo2"]
 [ext_resource type="Script" uid="uid://cntwy5yvxihmq" path="res://scripts/core/camera.gd" id="13_m0xnk"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/components/stamina_component.gd" id="14_bb7xv"]
+[ext_resource type="Script" path="res://scripts/items/inventory.gd" id="inventory"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lm3tt"]
 shader = ExtResource("2_q4687")
@@ -649,6 +650,9 @@ zoom = Vector2(0.5, 0.5)
 position_smoothing_enabled = true
 position_smoothing_speed = 2.0
 script = ExtResource("13_m0xnk")
+
+[node name="Inventory" type="Node" parent="." unique_id=1530972641]
+script = ExtResource("inventory")
 
 [node name="HealthComponent" type="Node" parent="." unique_id=1998743649]
 script = ExtResource("13_bpxo2")

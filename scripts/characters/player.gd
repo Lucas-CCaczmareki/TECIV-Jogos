@@ -262,6 +262,8 @@ func _on_weapon_changed(w: Weapon) -> void:
 		w.reload_started.connect(_reload_started)
 	if not w.reload_finished.is_connected(_hide_reload_bar):
 		w.reload_finished.connect(_hide_reload_bar)
+	if not w.reload_cancelled.is_connected(_hide_reload_bar):
+		w.reload_cancelled.connect(_hide_reload_bar)
 
 # TODO (L2): a barra conta o tempo por conta própria. Se a recarga for cancelada
 # (troca de arma), barra e arma dessincronizam. Quando a arma emitir um signal de

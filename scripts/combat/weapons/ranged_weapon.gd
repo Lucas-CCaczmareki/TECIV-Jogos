@@ -73,6 +73,24 @@ func _can_atk() -> bool:
 	# sobre escreve a função, fica mais simples de ler
 	return (not (blocked_by_reload or blocked_by_cooldown)) and ammo > 0
 	
+# Balas fantasma não gastam munição; Fúria do gatilho encurta a espera
+func _consume_ammo() -> void:
+	if _wielder_modifier("infinite_ammo", false):
+		return
+	ammo = ammo - 1
+	ammo_changed.emit(ammo, capacity)
+
+# blocks the next fire
+func _start_atk_cooldown() -> void:
+	blocked_by_cooldown = true
+	atk_cooldownTimer = atk_cooldown * _wielder_modifier("cooldown_mult", 1.0)
+
+# pente cheio na hora, sem recarga
+func refill() -> void:
+	cancel_reload()
+	ammo = capacity
+	ammo_changed.emit(ammo, capacity)
+
 # utilizada no revolver, smg e sniper (a shotgun sobrescreve)
 func atk() -> void:
 	atk_sfx.play()
@@ -92,9 +110,5 @@ func atk() -> void:
 	
 	# instancia a bala ligada na SceneTree atual
 	_spawn_atk(atkInstance)
-	ammo = ammo - 1
-	ammo_changed.emit(ammo, capacity)
-	
-	# blocks the next fire
-	blocked_by_cooldown = true
-	atk_cooldownTimer = atk_cooldown	
+	_consume_ammo()
+	_start_atk_cooldown()	

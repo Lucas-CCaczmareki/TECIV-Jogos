@@ -3,16 +3,22 @@
 [ext_resource type="Script" path="res://scripts/interactables/drop_table.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/interactables/drop_entry.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/HealPickup.tscn" id="heal"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/PowerupPickup.tscn" id="powerup"]
 
 [sub_resource type="Resource" id="nada"]
 script = ExtResource("2")
-weight = 78.0
+weight = 70.0
 
 [sub_resource type="Resource" id="cura"]
 script = ExtResource("2")
 pickup_scene = ExtResource("heal")
 weight = 22.0
 
+[sub_resource type="Resource" id="temporario"]
+script = ExtResource("2")
+pickup_scene = ExtResource("powerup")
+weight = 8.0
+
 [resource]
 script = ExtResource("1")
-entries = Array[ExtResource("2")]([SubResource("nada"), SubResource("cura")])
+entries = Array[ExtResource("2")]([SubResource("nada"), SubResource("cura"), SubResource("temporario")])

@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/interactables/ItemPickup.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/items/folego.tres" id="folego"]
+[ext_resource type="Resource" path="res://resources/items/veu.tres" id="veu"]
+[ext_resource type="Resource" path="res://resources/items/balas_fantasma.tres" id="balas_fantasma"]
+[ext_resource type="Resource" path="res://resources/items/furia.tres" id="furia"]
+
+[node name="PowerupPickup" instance=ExtResource("1")]
+random_items = Array[ExtResource("2")]([ExtResource("folego"), ExtResource("veu"), ExtResource("balas_fantasma"), ExtResource("furia")])

@@ -22,7 +22,10 @@ extends CanvasLayer
 @export var checkpoint_notice_time := 1.8 # tempo inteiro na tela, sem contar os fades
 @export_group("")
 
+const CONSUMABLE_HUD := preload("res://scenes/ui/ConsumableHUD.tscn")
+
 var ammo_hud: AmmoHUD
+var consumable_hud: ConsumableHUD
 var player_hud: CharacterHUD
 var companion_hud: CharacterHUD
 var pause_screen: PauseScreen
@@ -53,6 +56,8 @@ func _ready() -> void:
 
 	ammo_hud = ammo_hud_scene.instantiate()
 	_game_hud.add_child(ammo_hud)
+	consumable_hud = CONSUMABLE_HUD.instantiate()
+	_game_hud.add_child(consumable_hud)
 
 	var row := HBoxContainer.new()
 	row.position = Vector2(20, 12)
@@ -137,6 +142,7 @@ func _set_aim_cursor(valid: bool) -> void:
 func bind_player(player: Character) -> void:
 	player_hud.bind(player.health, player.stamina)
 	_weapon_manager = player.get_node_or_null("WeaponManager") as WeaponManager
+	consumable_hud.bind(player.get_node_or_null("Inventory") as Inventory)
 
 func bind_companion(companion: Character) -> void:
 	companion_hud.bind(companion.health, companion.stamina)

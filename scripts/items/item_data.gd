@@ -2,7 +2,8 @@ extends Resource
 class_name ItemData
 
 # Dados de um item (TDD 10). O mundo só tem pickups que apontam pra um destes.
-# Por enquanto só as curas; power-ups temporários e permanentes entram nas próximas etapas.
+# apply() liga o efeito; remove() desfaz os modificadores quando o tempo acaba.
+# Os permanentes entram na próxima etapa.
 
 enum Type { HEAL, CONSUMABLE, PERMANENT }
 
@@ -16,6 +17,14 @@ enum Type { HEAL, CONSUMABLE, PERMANENT }
 @export_range(0.0, 1.0, 0.01) var heal_player := 0.0
 @export_range(0.0, 1.0, 0.01) var heal_companion := 0.0
 
+@export_group("Power-up temporário")
+@export var duration := 0.0 # segundos de jogo
+@export var infinite_stamina := false
+@export var speed_mult := 1.0
+@export var infinite_ammo := false # também completa o pente das armas equipadas
+@export var cooldown_mult := 1.0 # espera entre disparos
+@export_range(0.0, 1.0, 0.01) var shield_percent := 0.0 # escudo nos dois, fração da vida máxima
+
 ## Serve pra alguém agora? (cura com a vida cheia fica no chão)
 func can_apply(player: Character, companion: Character) -> bool:
 	return (heal_player > 0.0 and missing(player) > 0.0) \
@@ -26,6 +35,42 @@ func apply(player: Character, companion: Character) -> void:
 		player.health.heal_percent(heal_player)
 	if heal_companion > 0.0 and companion != null:
 		companion.health.heal_percent(heal_companion)
+	if shield_percent > 0.0:
+		_shield(player)
+		_shield(companion)
+	if player != null:
+		_set_modifiers(player, true)
+
+func remove(player: Character) -> void:
+	_set_modifiers(player, false)
+
+# só mexe no que este item altera, pra um efeito não desligar o outro
+func _set_modifiers(player: Character, on: bool) -> void:
+	if infinite_stamina:
+		player.set_modifier("infinite_stamina", on)
+	if speed_mult != 1.0:
+		player.set_modifier("speed_mult", speed_mult if on else 1.0)
+	if cooldown_mult != 1.0:
+		player.set_modifier("cooldown_mult", cooldown_mult if on else 1.0)
+	if infinite_ammo:
+		player.set_modifier("infinite_ammo", on)
+		if on:
+			_refill_weapons(player)
+
+func _refill_weapons(player: Character) -> void:
+	var weapon_manager := player.get_node_or_null("WeaponManager") as WeaponManager
+	if weapon_manager == null:
+		return
+	for weapon in weapon_manager.slots:
+		if weapon is RangedWeapon:
+			weapon.refill()
+
+# mesmo escudo da skill Proteger (o HealthComponent conta a duração)
+func _shield(character: Character) -> void:
+	if character == null:
+		return
+	character.health.add_shield(roundi(character.health.max_health * shield_percent), duration)
+	ShieldBubble.attach(character)
 
 ## Fração da vida que falta (0 a 1)
 static func missing(character: Character) -> float:

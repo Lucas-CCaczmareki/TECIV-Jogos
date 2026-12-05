@@ -3,7 +3,7 @@ class_name InventoryScreen
 
 # Inventário (TDD 12). Armas: arraste do arsenal (ou de outro slot) pra um slot equipado,
 # que chama WeaponManager.equip(). O resto ainda espera outros sistemas:
-# TODO: consumíveis (equipado + mochila, popup de descrição) -> Inventory.equip()
+# Consumível: mostra o que está no slot (é um só, usado com a tecla própria).
 # TODO: power-ups permanentes (2 slots, escurecidos enquanto não liberados) -> Game.permanents
 
 const SLOT_SIZE := Vector2(120, 72)
@@ -23,10 +23,6 @@ const SKILL_SLOT_SIZE := Vector2(130, 60)
 func _ready() -> void:
 	for i in POWERUP_SLOTS:
 		powerup_slots.add_child(_make_slot(null, "Vazio", true))
-	var empty := Label.new()
-	empty.text = "Nenhum item"
-	empty.modulate = Color(0.6, 0.6, 0.6)
-	consumable_list.add_child(empty)
 
 var _weapon_manager: WeaponManager
 
@@ -34,7 +30,22 @@ func open(weapon_manager: WeaponManager) -> void:
 	_weapon_manager = weapon_manager
 	_fill_weapons(weapon_manager)
 	_fill_wolf_skills()
+	_fill_consumable(weapon_manager)
 	show()
+
+func _fill_consumable(weapon_manager: WeaponManager) -> void:
+	for child in consumable_list.get_children():
+		child.queue_free()
+	var inventory: Inventory = null
+	if weapon_manager != null:
+		inventory = weapon_manager.get_parent().get_node_or_null("Inventory") as Inventory
+	var item: ItemData = inventory.consumable if inventory else null
+	var label := Label.new()
+	label.text = "%s\n%s" % [item.display_name, item.description] if item else "Nenhum item"
+	label.modulate = item.color if item else Color(0.6, 0.6, 0.6)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = 160.0
+	consumable_list.add_child(label)
 
 func _on_wolf_skill_dropped(slot_index: int, skill_id: StringName) -> void:
 	Game.equip_wolf_skill(slot_index, skill_id) # o lobo e a HUD do menu releem pelo Events

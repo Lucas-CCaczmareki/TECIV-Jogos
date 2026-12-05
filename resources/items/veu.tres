@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"veu"
+display_name = "Véu espectral"
+description = "Escudo de 30% da vida no protagonista e no lobo por 20 s."
+type = 1
+color = Color(0.75, 0.9, 1, 1)
+duration = 20.0
+shield_percent = 0.3

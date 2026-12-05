@@ -29,9 +29,5 @@ func atk() -> void:
 		
 		_spawn_atk(bullet)
 		
-	ammo = ammo - 1
-	ammo_changed.emit(ammo, capacity)
-	
-	# blocks the next fire
-	blocked_by_cooldown = true
-	atk_cooldownTimer = atk_cooldown
+	_consume_ammo()
+	_start_atk_cooldown()
