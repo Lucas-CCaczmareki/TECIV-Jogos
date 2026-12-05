@@ -47,6 +47,11 @@ func _atk_cooldown(delta: float) -> void:
 		if atk_cooldownTimer <= 0:
 			blocked_by_cooldown = false
 
+# modificador de quem empunha (power-ups); sem dono, o valor neutro
+func _wielder_modifier(key: String, fallback: Variant) -> Variant:
+	var character := wielder as Character
+	return character.modifiers[key] if character != null else fallback
+
 func _can_atk() -> bool:
 	# depois vai empilhando os blockeds com or (nas subclasses)
 	# dessa maneira a própria arma gerencia o disparo (quando esse é solicitado pelo dono)

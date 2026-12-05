@@ -16,6 +16,27 @@ signal room_started(room_id: StringName)
 @warning_ignore("unused_signal")
 signal room_cleared(room_id: StringName)
 
+# um puzzle (com latch) foi concluído. O Game guarda o id pra ele voltar resolvido
+@warning_ignore("unused_signal")
+signal puzzle_solved(puzzle_id: StringName)
+
+# algo foi concluído (puzzle, sala, troca de mapa): salvar o checkpoint, renascendo em `position`.
+# Só o World escuta, é ele quem sabe o estado da partida
+@warning_ignore("unused_signal")
+signal checkpoint_requested(position: Vector2)
+
+# o World salvou o checkpoint (a HUD mostra o aviso)
+@warning_ignore("unused_signal")
+signal checkpoint_saved
+
+# baú aberto, inimigo do mapa derrotado ou totem que fica aceso. O Game guarda o id pro estado não voltar
+@warning_ignore("unused_signal")
+signal object_consumed(object_id: StringName)
+
+# progresso de um puzzle (ex.: "Totens 2/4"), mostrado pela HUD
+@warning_ignore("unused_signal")
+signal progress_notice(text: String)
+
 # a partida falhou (player morreu, ou o lobo com vidas conectadas). reason: &"player" / &"companion"
 @warning_ignore("unused_signal")
 signal run_failed(reason: StringName)
@@ -47,3 +68,7 @@ signal wolf_menu_closed
 # skills do lobo liberadas/equipadas mudaram (estado em Game; o lobo e a HUD releem)
 @warning_ignore("unused_signal")
 signal wolf_skills_changed
+
+# power-ups permanentes obtidos/equipados mudaram (estado em Game; jogador e lobo reaplicam)
+@warning_ignore("unused_signal")
+signal permanents_changed

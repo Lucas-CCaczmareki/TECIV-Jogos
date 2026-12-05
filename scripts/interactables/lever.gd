@@ -36,6 +36,10 @@ func is_active() -> bool:
 func reset_puzzle() -> void:
 	set_active(false)
 
+func restore_solved() -> void:
+	state = State.ON
+	_set_initial_visual()
+
 func set_active(value: bool) -> void:
 	var new_state := State.ON if value else State.OFF
 	if state == new_state:

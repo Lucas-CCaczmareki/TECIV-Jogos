@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/interactables/ItemPickup.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/items/cura_a.tres" id="a"]
+[ext_resource type="Resource" path="res://resources/items/cura_b.tres" id="b"]
+[ext_resource type="Resource" path="res://resources/items/cura_c.tres" id="c"]
+
+[node name="HealPickup" instance=ExtResource("1")]
+random_items = Array[ExtResource("2")]([ExtResource("a"), ExtResource("b"), ExtResource("c")])

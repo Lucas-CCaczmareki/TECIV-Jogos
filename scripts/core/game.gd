@@ -2,11 +2,14 @@ extends Node
 
 var cleared_rooms: Dictionary = {}
 var traversed_rooms: Dictionary = {}
+var solved_puzzles: Dictionary = {}
+var consumed_objects: Dictionary = {} # baús abertos e inimigos do mapa derrotados
 var companion_met := false
 var puzzle_2_completed := false
 var objective := "" # mostrado no pause
-# checkpoint da troca de chunk: vazio = chunk inicial
+# checkpoint (puzzle concluído, sala limpa ou troca de chunk): vazio = chunk inicial
 var checkpoint_chunk := ""
+var checkpoint_position := Vector2.INF # INF = PlayerSpawnPoint da chunk
 var checkpoint_weapons: Array[PackedScene] = []
 
 # Skills do lobo (TDD 08/10): liberadas e equipadas ficam aqui e voltam no respawn.
@@ -24,10 +27,23 @@ var wolf_skills_unlocked: Array[StringName] = WOLF_DEFAULT_SKILLS.duplicate()
 var wolf_skills_equipped: Array[StringName] = WOLF_DEFAULT_SKILLS.duplicate() # "" = slot vazio
 var wolf_extra_slot := false # Runa extra
 
+# Power-ups permanentes da partida (TDD 10): obtidos e equipados ficam aqui e voltam no respawn
+const PERMANENTS := {
+	&"cartucheira": "res://resources/items/cartucheira.tres",
+	&"elo_reforcado": "res://resources/items/elo_reforcado.tres",
+	&"coldre_extra": "res://resources/items/coldre_extra.tres",
+	&"runa_extra": "res://resources/items/runa_extra.tres",
+}
+const PERMANENT_SLOTS := 2
+var permanents_owned: Array[StringName] = []
+var permanents_equipped: Array[StringName] = [&"", &""] # "" = slot vazio
+
 const MAIN_SCENE := "res://scenes/Main.tscn"
 
 func _ready() -> void:
 	Events.room_cleared.connect(_on_room_cleared)
+	Events.puzzle_solved.connect(_on_puzzle_solved)
+	Events.object_consumed.connect(_on_object_consumed)
 
 func is_room_cleared(room_id: StringName) -> bool:
 	return cleared_rooms.has(room_id)
@@ -47,6 +63,24 @@ func _on_room_cleared(room_id: StringName) -> void:
 		return
 	cleared_rooms[room_id] = true
 
+func is_puzzle_solved(puzzle_id: StringName) -> bool:
+	return solved_puzzles.has(puzzle_id)
+
+func _on_puzzle_solved(puzzle_id: StringName) -> void:
+	solved_puzzles[puzzle_id] = true
+
+func is_consumed(object_id: StringName) -> bool:
+	return consumed_objects.has(object_id)
+
+func _on_object_consumed(object_id: StringName) -> void:
+	consumed_objects[object_id] = true
+
+# id que se repete a cada vez que a cena é montada: cena dona do nó + caminho dentro dela
+func persistent_id(node: Node) -> StringName:
+	if node.owner == null:
+		return StringName(str(node.get_path()))
+	return StringName("%s:%s" % [node.owner.scene_file_path, node.owner.get_path_to(node)])
+
 # ==============================================================================
 # FLUXO DA PARTIDA (TDD 11): quem monta as cenas é o Main
 # ==============================================================================
@@ -54,20 +88,73 @@ func _on_room_cleared(room_id: StringName) -> void:
 func new_run() -> void:
 	cleared_rooms.clear()
 	traversed_rooms.clear()
+	solved_puzzles.clear()
+	consumed_objects.clear()
 	companion_met = false
 	puzzle_2_completed = false
 	objective = ""
 	checkpoint_chunk = ""
-	checkpoint_weapons.clear()
+	checkpoint_position = Vector2.INF
+	checkpoint_weapons = [] # não usar clear(): o array pode ser o mesmo de quem salvou
 	wolf_skills_unlocked = WOLF_DEFAULT_SKILLS.duplicate()
 	wolf_skills_equipped = WOLF_DEFAULT_SKILLS.duplicate()
 	wolf_extra_slot = false
+	permanents_owned.clear()
+	permanents_equipped = [&"", &""]
+
+# ==============================================================================
+# POWER-UPS PERMANENTES
+# ==============================================================================
+func get_permanent(id: StringName) -> ItemData:
+	return load(PERMANENTS[id]) as ItemData if PERMANENTS.has(id) else null
+
+## Obtém o permanente; com slot livre, já equipa
+func add_permanent(id: StringName) -> void:
+	if not PERMANENTS.has(id) or id in permanents_owned:
+		return
+	permanents_owned.append(id)
+	var free := permanents_equipped.find(&"")
+	if free != -1:
+		permanents_equipped[free] = id
+	_permanents_changed()
+
+## Põe o permanente no slot. Se ele já estava no outro, os dois trocam
+func equip_permanent(slot: int, id: StringName) -> void:
+	if slot < 0 or slot >= PERMANENT_SLOTS or not id in permanents_owned:
+		return
+	var previous := permanents_equipped.find(id)
+	if previous == slot:
+		return
+	if previous != -1:
+		permanents_equipped[previous] = permanents_equipped[slot]
+	permanents_equipped[slot] = id
+	_permanents_changed()
+
+## Produto de um multiplicador (ex.: "ammo_mult") entre os equipados
+func permanent_mult(property: StringName) -> float:
+	var total := 1.0
+	for id in permanents_equipped:
+		var item := get_permanent(id)
+		if item:
+			total *= float(item.get(property))
+	return total
+
+## Algum equipado liga essa opção (ex.: "extra_weapon_slot")?
+func permanent_flag(property: StringName) -> bool:
+	return permanents_equipped.any(func(id): return get_permanent(id) != null and get_permanent(id).get(property))
+
+func _permanents_changed() -> void:
+	# sem a Runa, a 3ª skill deixa de estar equipada (senão ficaria presa no inventário)
+	if wolf_skills_equipped.size() > wolf_skill_slots():
+		wolf_skills_equipped.resize(wolf_skill_slots())
+	Events.permanents_changed.emit()
+	Events.wolf_skills_changed.emit()
 
 # ==============================================================================
 # SKILLS DO LOBO
 # ==============================================================================
 func wolf_skill_slots() -> int:
-	return WOLF_BASE_SLOTS + (1 if wolf_extra_slot else 0)
+	return WOLF_BASE_SLOTS + (1 if wolf_extra_slot or permanent_flag(&"extra_skill_slot") else 0)
 
 func get_wolf_skill(id: StringName) -> WolfSkill:
 	return load(WOLF_SKILLS[id]) as WolfSkill if WOLF_SKILLS.has(id) else null
@@ -115,12 +202,17 @@ func equip_wolf_skill(slot: int, id: StringName) -> void:
 	wolf_skills_equipped[slot] = id
 	Events.wolf_skills_changed.emit()
 
-func save_checkpoint(chunk_path: String, weapons: Array[PackedScene]) -> void:
+func save_checkpoint(chunk_path: String, position: Vector2, weapons: Array[PackedScene]) -> void:
 	checkpoint_chunk = chunk_path
+	checkpoint_position = position
+	checkpoint_weapons = weapons
+
+# armas ganhas valem na hora, sem mover o checkpoint: o baú que deu a arma não volta
+func save_weapons(weapons: Array[PackedScene]) -> void:
 	checkpoint_weapons = weapons
 
 # continua depois do game over: recarrega o mundo mantendo o progresso.
-# Volta pro PlayerSpawnPoint da chunk do último checkpoint (ou da inicial)
+# Volta pro ponto do último checkpoint (ou pro PlayerSpawnPoint da chunk inicial)
 func respawn() -> void:
 	_with_main(func(main: Main): main.start_world())
 

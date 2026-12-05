@@ -17,18 +17,17 @@ func _ready() -> void:
 	if animated_sprite == null:
 		push_error("SpikeBarrier '%s' precisa de animated_sprite." % name)
 
-	if pressure_plate == null:
-		push_error("SpikeBarrier '%s' precisa de pressure_plate." % name)
-		_set_raised(true)
+	if pressure_plate == null: # sem placa: começa levantado e quem controla chama set_raised()
+		set_raised(true)
 		return
 
 	pressure_plate.toggled.connect(_on_pressure_plate_toggled)
 	_on_pressure_plate_toggled(pressure_plate.is_active())
 
 func _on_pressure_plate_toggled(is_pressed: bool) -> void:
-	_set_raised(not is_pressed if lower_when_plate_pressed else is_pressed)
+	set_raised(not is_pressed if lower_when_plate_pressed else is_pressed)
 
-func _set_raised(value: bool) -> void:
+func set_raised(value: bool) -> void:
 	is_raised = value
 	if collision_shape != null:
 		collision_shape.set_deferred("disabled", not is_raised or disable_collision_for_test)

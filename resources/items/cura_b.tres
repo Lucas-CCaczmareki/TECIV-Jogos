@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cura_b"
+display_name = "Essência espectral"
+description = "Recupera 30% da vida do lobo."
+color = Color(0.36, 0.76, 0.86, 1)
+heal_companion = 0.3

@@ -5,6 +5,8 @@ class_name Room
 # ondas de inimigos (definidas por RoomSpawn filhos) -> sala limpa -> abre as portas.
 # Sala limpa não reativa.
 # Cada onda só começa quando todos os inimigos da anterior morreram.
+# Inimigo não nasce em cima do jogador: os Marker2D filhos da Room (SpawnPoints da cena
+# e os próprios RoomSpawn) são os pontos possíveis de nascimento.
 
 # ==============================================================================
 # SIGNALS
@@ -27,6 +29,10 @@ enum State { IDLE, ACTIVE, CLEARED }
 @export_range(1.0, 1000.0, 1.0) var return_entry_radius := 256.0
 @export_range(0.0, 1000.0, 1.0) var start_after_entry_distance := 320.0
 @export var enemy_container: Node2D
+## Distância mínima (pixels do mundo; 1 tile = 80) entre o jogador e o ponto onde o inimigo nasce
+@export_range(0.0, 1500.0, 10.0) var min_spawn_distance := 400.0
+## Onde o jogador renasce depois de limpar a sala. Vazio: o próprio nó da Room (centro da arena)
+@export var checkpoint_point: Marker2D
 ## Portas controladas pelo encontro; seus estados iniciais ficam configurados na cena.
 @export var entry_doors: Array[Door] = []
 @export var exit_doors: Array[Door] = []
@@ -40,6 +46,8 @@ enum State { IDLE, ACTIVE, CLEARED }
 var state: State = State.IDLE
 
 var _spawns: Array[RoomSpawn] = []
+var _spawn_points: Array[Marker2D] = []
+var _used_points: Array[Marker2D] = [] # já usados na onda atual
 var _wave := -1
 var _wave_count := 0
 var _alive := 0   # inimigos vivos da onda
@@ -75,6 +83,13 @@ func _ready() -> void:
 
 	if _spawns.is_empty():
 		push_warning("Room '%s' sem RoomSpawn." % name)
+
+	for node in find_children("*", "Marker2D", true, false):
+		if node != checkpoint_point:
+			_spawn_points.append(node as Marker2D)
+
+	if room_id == &"":
+		room_id = Game.persistent_id(self) # sala sem id também é lembrada
 
 	if Game.is_room_cleared(room_id):
 		restore_as_cleared()
@@ -169,6 +184,7 @@ func _next_wave() -> void:
 
 	wave_started.emit(_wave)
 	_pending = entries.size()
+	_used_points.clear()
 	for spawn in entries:
 		_spawn_enemy(spawn) # corrotinas rodam em paralelo (cada uma com seu delay)
 
@@ -188,7 +204,43 @@ func _spawn_enemy(spawn: RoomSpawn) -> void:
 	# usa a escala da chunk (owner), ignorando a do grupo da arena, que deforma o inimigo
 	enemy_container.global_scale = (owner as Node2D).global_scale
 	enemy_container.add_child(enemy)
-	enemy.global_position = spawn.global_position
+	enemy.global_position = _pick_spawn_point(spawn).global_position
+
+# Escolhido na hora de nascer (depois do delay). O marcador do próprio RoomSpawn tem
+# preferência; perto demais do jogador, sorteia outro afastado. Evita repetir ponto na onda
+func _pick_spawn_point(spawn: RoomSpawn) -> Marker2D:
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player == null:
+		return spawn
+
+	var farthest: Marker2D = spawn
+	var far: Array[Marker2D] = []
+	for point in _spawn_points:
+		if not _is_walkable(point.global_position):
+			continue
+		var distance := point.global_position.distance_to(player.global_position)
+		if distance >= min_spawn_distance:
+			far.append(point)
+		if distance > farthest.global_position.distance_to(player.global_position):
+			farthest = point
+
+	var free := far.filter(func(point: Marker2D) -> bool: return point not in _used_points)
+	if not free.is_empty():
+		far = free
+	var chosen: Marker2D = farthest # nenhum longe o bastante: o mais distante que houver
+	if spawn in far:
+		chosen = spawn
+	elif not far.is_empty():
+		chosen = far.pick_random()
+	_used_points.append(chosen)
+	return chosen
+
+# descarta ponto que caiu em parede ou fora do chão (a arena de cada sala tem um formato)
+func _is_walkable(point: Vector2) -> bool:
+	var map := get_world_2d().navigation_map
+	if NavigationServer2D.map_get_iteration_id(map) == 0: # malha ainda não sincronizada
+		return true
+	return NavigationServer2D.map_get_closest_point(map, point).distance_to(point) <= 8.0
 
 func _on_enemy_entered(node: Node) -> void:
 	if not node is Enemy:
@@ -230,6 +282,7 @@ func _clear() -> void:
 	_set_all_gates(true)
 	cleared.emit()
 	Events.room_cleared.emit(room_id)
+	Events.checkpoint_requested.emit((checkpoint_point if checkpoint_point else self).global_position)
 
 func _set_all_gates(open: bool) -> void:
 	_set_doors(entry_doors, open)

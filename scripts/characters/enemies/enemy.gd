@@ -75,6 +75,9 @@ var is_telegraphing := false # entre o aviso e o golpe
 var _telegraph_timer: float = 0.0
 var _threat_active := false # zona de perigo anunciada no Events (até _end_threat)
 var _telegraph_marker: Label # "!" sobre a cabeça
+## Id pra continuar morto depois do respawn. Inimigo colocado na cena ganha um sozinho; quem
+## nasce por código fica sem (as ondas são lembradas pela Room), a não ser que quem criou defina
+var persist_id: StringName
 
 # ==============================================================================
 # CICLO DE VIDA E MÁQUINA DE ESTADOS
@@ -93,6 +96,11 @@ func _ready() -> void:
 	add_child(vision_ray)
 	
 	_setup_navigation() # Character: agente da malha + modo flutuante (top-down)
+
+	if persist_id == &"" and owner != null:
+		persist_id = Game.persistent_id(self)
+	if persist_id != &"" and Game.is_consumed(persist_id):
+		queue_free()
 	
 	
 func _update_movement(delta: float) -> void:
@@ -514,15 +522,28 @@ func _drop_loot() -> void:
 	if scene == null: # se n retornou nenhum item, n droppa nada
 		return
 
+	# direto na chunk (a Room só conta Enemy), no chão onde estavam os pés
+	var holder := _pickup_holder()
+	var feet := get_node_or_null("FeetShape") as Node2D
+	var drop_position := feet.global_position if feet else global_position
 	var pickup := scene.instantiate() as Node2D
-	# Nasce como filho do WORLD
-	# TODO: pode ser necessário fazer nascer como filho de um node "Pickups" no world,
-	# caso seja necessário centralizar alguma lógica de gerência dos itens.
-	get_parent().add_child.call_deferred(pickup)
-	pickup.set_deferred("global_position", global_position)
+	# transform local que dá escala 1 no mundo (a chunk tem escala 5)
+	pickup.transform = holder.global_transform.affine_inverse() * Transform2D(0.0, drop_position)
+	holder.add_child.call_deferred(pickup) # a morte acontece em callback de física
+
+func _pickup_holder() -> Node2D:
+	var node := get_parent()
+	while node != null and not node is Chunk:
+		node = node.get_parent()
+	return node as Node2D if node != null else get_parent() as Node2D
+
+func _mark_defeated() -> void:
+	if persist_id != &"":
+		Events.object_consumed.emit(persist_id)
 
 func _on_died() -> void:
 	_cancel_attack() # antes do DEAD, pelo mesmo motivo do stun
 	state = State.DEAD
+	_mark_defeated()
 	_drop_loot()
 	queue_free() # placeholder por enquanto, n droppa item e etc. Dps adiciona aq

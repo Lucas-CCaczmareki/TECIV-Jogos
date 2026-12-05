@@ -3,16 +3,17 @@ class_name InventoryScreen
 
 # Inventário (TDD 12). Armas: arraste do arsenal (ou de outro slot) pra um slot equipado,
 # que chama WeaponManager.equip(). O resto ainda espera outros sistemas:
-# TODO: consumíveis (equipado + mochila, popup de descrição) -> Inventory.equip()
-# TODO: power-ups permanentes (2 slots, escurecidos enquanto não liberados) -> Game.permanents
+# Consumível: mostra o que está no slot (é um só, usado com a tecla própria).
+# Permanentes: 2 slots; arraste um dos obtidos (ou o do outro slot) pra equipar -> Game.equip_permanent()
 
 const SLOT_SIZE := Vector2(120, 72)
-const POWERUP_SLOTS := 2
+const PERMANENT_SIZE := Vector2(130, 44)
 
 @onready var equipped_row: HBoxContainer = $Center/Panel/VBox/Columns/Weapons/VBox/Equipped
 @onready var owned_grid: GridContainer = $Center/Panel/VBox/Columns/Weapons/VBox/Owned
 @onready var powerup_slots: VBoxContainer = $Center/Panel/VBox/Columns/Powerups/VBox/Slots
-@onready var consumable_list: VBoxContainer = $Center/Panel/VBox/Columns/Consumables/VBox/List
+@onready var powerup_owned: VBoxContainer = $Center/Panel/VBox/Columns/Powerups/VBox/Owned
+@onready var consumable_label: Label = $Center/Panel/VBox/Columns/Consumables/VBox/EquippedItem
 # skills do lobo (TDD 08/10): estado no Game; some até o lobo ser encontrado
 @onready var wolf_skills_panel: Control = $Center/Panel/VBox/WolfSkills
 @onready var wolf_equipped_row: HBoxContainer = $Center/Panel/VBox/WolfSkills/VBox/Row/Equipped
@@ -20,21 +21,50 @@ const POWERUP_SLOTS := 2
 
 const SKILL_SLOT_SIZE := Vector2(130, 60)
 
-func _ready() -> void:
-	for i in POWERUP_SLOTS:
-		powerup_slots.add_child(_make_slot(null, "Vazio", true))
-	var empty := Label.new()
-	empty.text = "Nenhum item"
-	empty.modulate = Color(0.6, 0.6, 0.6)
-	consumable_list.add_child(empty)
-
 var _weapon_manager: WeaponManager
 
 func open(weapon_manager: WeaponManager) -> void:
 	_weapon_manager = weapon_manager
 	_fill_weapons(weapon_manager)
 	_fill_wolf_skills()
+	_fill_consumable(weapon_manager)
+	_fill_permanents()
 	show()
+
+func _fill_permanents() -> void:
+	for child in powerup_slots.get_children() + powerup_owned.get_children():
+		child.queue_free()
+	for i in Game.PERMANENT_SLOTS:
+		powerup_slots.add_child(_make_permanent(Game.permanents_equipped[i], i))
+	for id in Game.permanents_owned:
+		if not id in Game.permanents_equipped:
+			powerup_owned.add_child(_make_permanent(id, -1))
+
+func _make_permanent(id: StringName, slot_index: int) -> PermanentSlot:
+	var slot := PermanentSlot.new()
+	slot.custom_minimum_size = PERMANENT_SIZE
+	slot.setup(Game.get_permanent(id), slot_index)
+	slot.permanent_dropped.connect(_on_permanent_dropped)
+	return slot
+
+func _on_permanent_dropped(slot_index: int, item_id: StringName) -> void:
+	Game.equip_permanent(slot_index, item_id)
+	# deferido: estamos dentro do drop de um slot que vai ser recriado.
+	# Armas e skills também: Coldre e Runa mudam o número de slots
+	_refresh_after_permanent.call_deferred()
+
+func _refresh_after_permanent() -> void:
+	_fill_permanents()
+	_fill_weapons(_weapon_manager)
+	_fill_wolf_skills()
+
+func _fill_consumable(weapon_manager: WeaponManager) -> void:
+	var inventory: Inventory = null
+	if weapon_manager != null:
+		inventory = weapon_manager.get_parent().get_node_or_null("Inventory") as Inventory
+	var item: ItemData = inventory.consumable if inventory else null
+	consumable_label.text = "%s\n%s" % [item.display_name, item.description] if item else "Nenhum"
+	consumable_label.modulate = item.color if item else Color.WHITE
 
 func _on_wolf_skill_dropped(slot_index: int, skill_id: StringName) -> void:
 	Game.equip_wolf_skill(slot_index, skill_id) # o lobo e a HUD do menu releem pelo Events
@@ -90,35 +120,3 @@ func _fill_weapons(weapon_manager: WeaponManager) -> void:
 			slot.modulate = Color(0.4, 0.4, 0.4)
 			slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		owned_grid.add_child(slot)
-
-func _make_slot(weapon: Weapon, empty_text: String, dim: bool) -> Control:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.04, 0.035, 0.035, 0.9)
-	style.border_color = Color(0.32, 0.27, 0.19) if dim else Color(0.78, 0.74, 0.66)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(4)
-	style.set_content_margin_all(8)
-
-	var slot := PanelContainer.new()
-	slot.custom_minimum_size = SLOT_SIZE
-	slot.add_theme_stylebox_override("panel", style)
-
-	var sprite := weapon.get_node_or_null("Sprite2D") as Sprite2D if weapon else null
-	if sprite and sprite.texture:
-		var icon := TextureRect.new()
-		icon.texture = sprite.texture
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		slot.add_child(icon)
-		slot.tooltip_text = weapon.name
-	else:
-		var label := Label.new()
-		label.text = empty_text
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.modulate = Color(0.5, 0.5, 0.5)
-		slot.add_child(label)
-	if dim:
-		slot.modulate = Color(0.6, 0.6, 0.6)
-	return slot

@@ -10,9 +10,16 @@ enum RewardType {WEAPON, POWER_UP}
 @export var amount: float = 1.0
 @export var open_animation: StringName = &"open"
 
+@export_group("Recompensa")
+@export var weapon_scene: PackedScene
+@export var weapon_name := "" # mostrado no aviso
+@export var item: ItemData # só permanentes
+@export_group("")
+
 var is_collected := false
 var _player: Node2D
 var _input_down := false
+var _id: StringName
 
 @onready var _animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var _prompt: InteractionPrompt = $InteractionPrompt
@@ -21,6 +28,11 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	_prompt.set_shown(false)
+
+	_id = Game.persistent_id(self)
+	if Game.is_consumed(_id): # já foi aberto: não volta
+		is_collected = true
+		queue_free()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and not event.is_echo():
@@ -41,7 +53,9 @@ func _collect() -> void:
 	is_collected = true
 	_prompt.set_shown(false)
 
+	_grant(actor) # antes do signal: quem salva checkpoint ao abrir já leva a recompensa
 	collected.emit(actor, reward_type, reward_id, amount)
+	Events.object_consumed.emit(_id)
 	set_deferred("monitoring", false)
 
 	if _animated_sprite.sprite_frames.has_animation(open_animation):
@@ -49,6 +63,20 @@ func _collect() -> void:
 		await _animated_sprite.animation_finished
 
 	queue_free()
+
+func _grant(actor: Node) -> void:
+	if weapon_scene != null:
+		var weapon_manager := actor.get_node_or_null("WeaponManager") as WeaponManager
+		if weapon_manager == null:
+			push_error("Chest '%s' não encontrou o WeaponManager do jogador." % name)
+		elif weapon_manager.grant_weapon(weapon_scene):
+			Events.progress_notice.emit("Nova arma: %s" % weapon_name)
+	if item != null:
+		if item.type != ItemData.Type.PERMANENT:
+			push_warning("Chest '%s': só power-up permanente vem de baú." % name)
+			return
+		Game.add_permanent(item.id)
+		Events.progress_notice.emit("Power-up permanente: %s" % item.display_name)
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player") and not is_collected:

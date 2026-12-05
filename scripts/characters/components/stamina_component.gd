@@ -70,6 +70,12 @@ func refund(amount: float) -> void:
 	stamina = minf(stamina + amount, max_stamina)
 	stamina_changed.emit(stamina, max_stamina)
 
+# muda o tamanho da barra (ex: Elo reforçado)
+func set_max(value: float, fill := false) -> void:
+	max_stamina = value
+	stamina = value if fill else minf(stamina, value)
+	stamina_changed.emit(stamina, max_stamina)
+
 func reset() -> void:
 	stamina = max_stamina
 	_regen_cooldown = 0.0

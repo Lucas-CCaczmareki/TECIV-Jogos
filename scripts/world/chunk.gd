@@ -22,9 +22,10 @@ func _ready() -> void:
 	# respawn depois de já ter encontrado o lobo: ele volta junto do jogador.
 	# Na troca de chunk ele já existe (é filho do World), então não nasce outro
 	if Game.companion_met and companion_scene != null and get_tree().get_first_node_in_group("companion") == null:
-		var player_spawn := get_node_or_null("PlayerSpawnPoint") as Marker2D
-		if player_spawn != null:
-			_spawn_companion.call_deferred(_world_root(), player_spawn.global_position + Vector2(80, 0))
+		# ao lado do jogador, que pode ter renascido longe do PlayerSpawnPoint (checkpoint)
+		var player := get_tree().get_first_node_in_group("player") as Node2D
+		if player != null:
+			_spawn_companion.call_deferred(_world_root(), player.global_position + Vector2(80, 0))
 
 	_setup_navigation()
 
@@ -58,10 +59,15 @@ func _setup_navigation() -> void:
 		room.cleared.connect(_queue_rebake)
 	for plate in find_children("*", "PressurePlate", true, false):
 		plate.toggled.connect(_queue_rebake.unbind(1)) # espinhos sobem/descem
+	for spikes in find_children("*", "TimedSpikes", true, false):
+		spikes.layout_changed.connect(_queue_rebake)
 
 	var poly := _new_nav_polygon()
 	NavigationServer2D.bake_from_source_geometry_data(poly, _nav_source_geometry())
 	_nav_region.navigation_polygon = poly
+
+	# salas e puzzles já concluídos abrem as passagens de forma deferida: refaz depois disso
+	_queue_rebake()
 
 func _new_nav_polygon() -> NavigationPolygon:
 	var poly := NavigationPolygon.new()
@@ -113,9 +119,12 @@ func _queue_rebake() -> void:
 	if _rebake_pending:
 		return
 	_rebake_pending = true
-	await get_tree().physics_frame
-	await get_tree().physics_frame
+	var tree := get_tree()
+	await tree.physics_frame
+	await tree.physics_frame
 	_rebake_pending = false
+	if not is_inside_tree(): # a chunk saiu enquanto esperava (troca de mapa ou respawn)
+		return
 	var poly := _new_nav_polygon()
 	NavigationServer2D.bake_from_source_geometry_data_async(poly, _nav_source_geometry(), func():
 		if is_instance_valid(_nav_region):
@@ -129,7 +138,7 @@ func _static_obstacle_outlines() -> Array[PackedVector2Array]:
 	var doors := find_children("*", "Door", true, false)
 	for node in find_children("*", "StaticBody2D", true, false):
 		var body := node as StaticBody2D
-		if body.name == "WallsCollision" or body is AnimatableBody2D: # paredes já vêm dos tiles; plataforma se move
+		if body.name == "WallsCollision" or body is AnimatableBody2D or body.is_in_group("player_barriers"): # paredes já vêm dos tiles; plataforma se move
 			continue
 		var door := _door_of(body, doors)
 		if door != null and body == door.blocking_body:

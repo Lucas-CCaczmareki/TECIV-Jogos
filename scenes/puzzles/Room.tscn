@@ -12,3 +12,29 @@ script = ExtResource("1_room")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_room")
+
+[node name="SpawnPoints" type="Node2D" parent="."]
+
+[node name="Norte" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(0, -90)
+
+[node name="Nordeste" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(85, -65)
+
+[node name="Leste" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(120, 0)
+
+[node name="Sudeste" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(85, 65)
+
+[node name="Sul" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(0, 90)
+
+[node name="Sudoeste" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(-85, 65)
+
+[node name="Oeste" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(-120, 0)
+
+[node name="Noroeste" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(-85, -65)

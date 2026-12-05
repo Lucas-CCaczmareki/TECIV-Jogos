@@ -21,15 +21,15 @@ func _ready() -> void:
 	super()
 	atk_sfx = $FireSound # fica aqui pq é definido na weapon
 	reload_sfx = $ReloadSound
-	ammo = capacity
-	ammo_changed.emit(ammo, capacity)
+	ammo = get_capacity()
+	ammo_changed.emit(ammo, get_capacity())
 
 func _process(delta: float) -> void:
 	_atk_cooldown(delta) # 'delta' is the elapsed time since the previous frame.
 	_reload_cooldown(delta)
 
 func try_reload() -> void:
-	if blocked_by_reload or ammo == capacity:
+	if blocked_by_reload or ammo == get_capacity():
 		return # does nothing
 	
 	# toca o som dj
@@ -46,11 +46,20 @@ func _reload_cooldown(delta: float) -> void:
 	if blocked_by_reload:
 		reload_cooldownTimer -= delta
 		if reload_cooldownTimer <= 0:
-			ammo = capacity
-			ammo_changed.emit(ammo, capacity)
+			ammo = get_capacity()
+			ammo_changed.emit(ammo, get_capacity())
 			blocked_by_reload = false
 			reload_finished.emit()
 	pass
+
+# tamanho do pente com a Cartucheira (arredonda pra cima)
+func get_capacity() -> int:
+	return ceili(capacity * float(_wielder_modifier("ammo_mult", 1.0)))
+
+# o tamanho mudou: não sobra bala além do pente e a HUD redesenha
+func update_capacity() -> void:
+	ammo = mini(ammo, get_capacity())
+	ammo_changed.emit(ammo, get_capacity())
 
 # chamada quando o cara troca de arma no meio da recarga
 func cancel_reload() -> void:
@@ -73,6 +82,24 @@ func _can_atk() -> bool:
 	# sobre escreve a função, fica mais simples de ler
 	return (not (blocked_by_reload or blocked_by_cooldown)) and ammo > 0
 	
+# Balas fantasma não gastam munição; Fúria do gatilho encurta a espera
+func _consume_ammo() -> void:
+	if _wielder_modifier("infinite_ammo", false):
+		return
+	ammo = ammo - 1
+	ammo_changed.emit(ammo, get_capacity())
+
+# blocks the next fire
+func _start_atk_cooldown() -> void:
+	blocked_by_cooldown = true
+	atk_cooldownTimer = atk_cooldown * _wielder_modifier("cooldown_mult", 1.0)
+
+# pente cheio na hora, sem recarga
+func refill() -> void:
+	cancel_reload()
+	ammo = get_capacity()
+	ammo_changed.emit(ammo, get_capacity())
+
 # utilizada no revolver, smg e sniper (a shotgun sobrescreve)
 func atk() -> void:
 	atk_sfx.play()
@@ -92,9 +119,5 @@ func atk() -> void:
 	
 	# instancia a bala ligada na SceneTree atual
 	_spawn_atk(atkInstance)
-	ammo = ammo - 1
-	ammo_changed.emit(ammo, capacity)
-	
-	# blocks the next fire
-	blocked_by_cooldown = true
-	atk_cooldownTimer = atk_cooldown	
+	_consume_ammo()
+	_start_atk_cooldown()	
