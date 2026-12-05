@@ -391,11 +391,13 @@ func _cancel_attack() -> void:
 #   4. o golpe acabou: _end_threat() (stun, freeze e morte já chamam via _cancel_attack)
 # A zona de perigo é uma "cápsula": o segmento from → to com raio radius (from == to: círculo)
 
-## Começa o aviso. duration < 0 = usa telegraph_time. Com tempo 0 golpeia na hora
-func _start_telegraph(from: Vector2, to: Vector2, radius: float, duration := -1.0) -> void:
+## Começa o aviso. duration < 0 = usa telegraph_time. Com tempo 0 golpeia na hora.
+## hit_delay: quanto o dano demora depois do golpe sair (ex: frame de impacto da animação);
+## só entra no tempo avisado pelo Events, o "!" dura duration
+func _start_telegraph(from: Vector2, to: Vector2, radius: float, duration := -1.0, hit_delay := 0.0) -> void:
 	var time := telegraph_time if duration < 0.0 else duration
 	_threat_active = true
-	Events.enemy_attack_telegraphed.emit(get_instance_id(), from, to, radius, time)
+	Events.enemy_attack_telegraphed.emit(get_instance_id(), from, to, radius, time + hit_delay)
 	if time <= 0.0:
 		_on_telegraph_finished()
 		return

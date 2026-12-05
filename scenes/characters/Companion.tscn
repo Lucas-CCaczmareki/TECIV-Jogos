@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://scripts/characters/companion/ai/wolf_action.gd" id="32_action"]
 [ext_resource type="Resource" path="res://resources/wolf_ai/regroup.tres" id="33_regroup"]
 [ext_resource type="Resource" path="res://resources/wolf_ai/bite.tres" id="34_bite"]
+[ext_resource type="Resource" path="res://resources/wolf_ai/dodge.tres" id="35_dodge"]
+[ext_resource type="Resource" path="res://resources/wolf_ai/retreat.tres" id="36_retreat"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_stun"]
 shader = ExtResource("21_stun")
@@ -693,7 +695,7 @@ metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
 
 [node name="WolfBrain" type="Node" parent="."]
 script = ExtResource("31_brain")
-actions = Array[ExtResource("32_action")]([ExtResource("33_regroup"), ExtResource("34_bite")])
+actions = Array[ExtResource("32_action")]([ExtResource("33_regroup"), ExtResource("34_bite"), ExtResource("35_dodge"), ExtResource("36_retreat")])
 
 [node name="DodgeComponent" type="Node" parent="."]
 script = ExtResource("30_dodge")

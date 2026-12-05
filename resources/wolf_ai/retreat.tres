@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="RetreatAction" format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/companion/ai/actions/retreat_action.gd" id="1_action"]
+
+[resource]
+script = ExtResource("1_action")
+display_name = "Recuar"
+weight = 1.3

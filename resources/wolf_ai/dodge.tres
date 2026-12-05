@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="DodgeAction" format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/companion/ai/actions/dodge_action.gd" id="1_action"]
+
+[resource]
+script = ExtResource("1_action")
+display_name = "Esquivar"
+weight = 10.0

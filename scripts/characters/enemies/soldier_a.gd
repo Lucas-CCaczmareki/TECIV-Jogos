@@ -156,13 +156,17 @@ func _has_target_in_attack_range() -> bool:
 	# Evita atacar um alvo que está atrás de uma parede
 	return _can_see(target)
 	
-# zona de perigo do golpe: do soldado até um pouco além da ponta da arma (mais o avanço)
+# zona de perigo do golpe: a área de dano da arma (AtkScene) nasce na ponta e vai na direção
+# do alvo (mais o avanço). Como a área pode girar com o golpe, a cápsula usa o maior lado como
+# raio (cobre o arco inteiro). O dano só liga no frame de impacto: entra no tempo avisado
 func _start_attack_telegraph() -> void:
 	var tip: Vector2 = _melee_weapon.tip.global_position if is_instance_valid(_melee_weapon.tip) else global_position
 	var direction := global_position.direction_to(target.global_position)
-	var reach := _melee_weapon.attack_range
-	var to := tip + direction * (reach * 0.5 + lunge_distance * absf(global_scale.x))
-	_start_telegraph(global_position, to, reach * 0.6)
+	var profile := _melee_weapon.hit_profile()
+	var size: Vector2 = profile["size"]
+	var lunge := lunge_distance * absf(global_scale.x)
+	var to := tip + direction * (minf(size.x, size.y) * 0.5 + lunge)
+	_start_telegraph(tip, to, maxf(size.x, size.y) * 0.5, -1.0, profile["delay"])
 
 # fim do aviso: o golpe sai (se ainda estiver perseguindo: stun/freeze já cancelaram o aviso)
 func _on_telegraph_finished() -> void:

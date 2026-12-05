@@ -67,6 +67,38 @@ func _can_atk() -> bool:
 func can_attack() -> bool:
 	return _can_atk()
 
+# Tamanho da área de dano do golpe e quanto tempo depois do try_attack() ela liga (frame de
+# impacto da animação). O inimigo usa pra avisar a zona de perigo (telegraph). Lido da AtkScene
+# uma vez (instancia sem pôr na árvore e libera)
+var _hit_profile := {}
+
+## {"size": Vector2 (px no mundo, x = ao longo do golpe), "delay": float (s)}
+func hit_profile() -> Dictionary:
+	if not _hit_profile.is_empty():
+		return _hit_profile
+	_hit_profile = {"size": Vector2(attack_range, attack_range), "delay": 0.0}
+	if atk_scene == null:
+		return _hit_profile
+	var instance := atk_scene.instantiate() as Node2D
+	if instance == null:
+		return _hit_profile
+	var shape_node := instance.get_node_or_null("Area2D/CollisionShape2D") as CollisionShape2D
+	if shape_node and shape_node.shape:
+		var size := shape_node.shape.get_rect().size * shape_node.scale.abs() * instance.scale.abs()
+		_hit_profile["size"] = size * maxf(1.0, combo_hitbox_mult.max() if not combo_hitbox_mult.is_empty() else 1.0)
+	var anim := instance.get_node_or_null("Area2D/AnimatedSprite2D") as AnimatedSprite2D
+	var first_frame = instance.get("first_hit_frame")
+	if anim and anim.sprite_frames and first_frame is int:
+		var anim_name := StringName(attack_animation_prefix + "1")
+		if not anim.sprite_frames.has_animation(anim_name):
+			anim_name = StringName(attack_animation_prefix.trim_suffix("_"))
+		if anim.sprite_frames.has_animation(anim_name):
+			var fps := anim.sprite_frames.get_animation_speed(anim_name)
+			if fps > 0.0:
+				_hit_profile["delay"] = first_frame / fps
+	instance.free()
+	return _hit_profile
+
 func _combo_count() -> void:
 	# O combo avança a cada golpe executado, independentemente de acertar o alvo.
 	comboTimer = combo_window # inicia o timer
