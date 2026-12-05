@@ -66,22 +66,15 @@ enum State { FOLLOW, COMMANDED, ATTACK, HOLD, DEAD }
 ## Desiste de alcançar o alvo depois de tanto tempo (real)
 @export var attack_give_up_time: float = 3.0
 
-# Esquiva (no menu, gasta Vínculo; a IA da E9 pode chamar dodge() também). Como a do Player:
-# i-frames, atravessa inimigos, ignora empurrão e passa por cima do esgoto (airborne)
+# Esquiva (no menu, gasta Vínculo; a IA pode chamar dodge() também). Como a do Player:
+# i-frames, atravessa inimigos, ignora empurrão e passa por cima do esgoto (airborne).
+# Distância, duração (tempo real no menu), janelas e corpos atravessados ficam no nó
+# DodgeComponent do Companion.tscn
 @export_group("Esquiva")
 ## Custo de Vínculo de cada esquiva no menu
 @export var dodge_cost: float = 60.0
-## Distância percorrida (px)
-@export var dodge_distance: float = 260.0
-## Duração (s, tempo real no menu)
-@export var dodge_duration: float = 0.3
-## Janela sem dano e no ar, em fração da esquiva (0 = início, 1 = fim)
-@export_range(0.0, 1.0) var dodge_iframe_start: float = 0.1
-@export_range(0.0, 1.0) var dodge_iframe_end: float = 0.9
 ## Quanto o sprite some durante a esquiva (0 = nada, 1 = invisível)
 @export_range(0.0, 1.0) var dodge_fade: float = 0.65
-## Layers que o lobo atravessa durante a esquiva (corpos dos inimigos)
-@export_flags_2d_physics var dodge_phase_mask: int = 32
 
 @export_group("Skills")
 var equipped_skills: Array[WolfSkill] = []
@@ -115,7 +108,12 @@ signal skills_changed # equipped_skills foi relida do Game (a HUD do menu refaz 
 # ESTADO
 # ==============================================================================
 var is_running := false
-var airborne := false # no ar durante a esquiva: o esgoto não pega (SewerHazard lê isso)
+# no ar durante a esquiva: o esgoto não pega (SewerHazard lê isso)
+var airborne: bool:
+	get:
+		return dodge_component.airborne
+	set(value):
+		dodge_component.airborne = value
 var _state_before_command: State = State.FOLLOW
 var _moved_in_command := false # se foi movido no menu, fica onde foi deixado ao fechar
 var _hold_marker: Polygon2D
@@ -130,11 +128,10 @@ var _stuck_check_timer := 0.0
 var _progress_timer := 0.0
 var _progress_origin := Vector2.ZERO # onde estava no começo da janela de "sem progresso"
 var _unreachable_time := 0.0 # seguindo sem caminho até o jogador
-var is_dodging := false
-var _dodge_direction := Vector2.ZERO
-var _dodge_elapsed := 0.0
+var is_dodging: bool:
+	get:
+		return dodge_component.is_dodging
 var _dodge_trail: CPUParticles2D
-var _phased_enemies: Array[Node] = []
 
 # ==============================================================================
 # NÓS
@@ -162,6 +159,7 @@ func _ready() -> void:
 	_load_skills()
 	Events.wolf_skills_changed.connect(_load_skills)
 	sprite.frame_changed.connect(_on_sprite_frame_changed)
+	dodge_component.ended.connect(_on_dodge_ended)
 	# TODO: não tá funcionando, vou ter que arrumar. Enfim, ver oq tem que fazer agr
 	# acho que o principal é começar a focar nos scripts dos personagens ou das atk scenes
 	# e fazer as classes separadinhas direito
@@ -695,14 +693,11 @@ func dodge(direction: Vector2) -> bool:
 		return false
 	if direction == Vector2.ZERO:
 		direction = _facing_vector() # parado: esquiva pra onde está olhando
-	is_dodging = true
-	_dodge_direction = direction.normalized()
-	_dodge_elapsed = 0.0
-	knockback_velocity = Vector2.ZERO
+	if not dodge_component.start(direction):
+		return false
 	if state == State.COMMANDED:
 		_moved_in_command = true
-	sprite.update_facing_lateral(_dodge_direction, facing_min_lateral)
-	_set_dodge_phasing(true)
+	sprite.update_facing_lateral(dodge_component.direction, facing_min_lateral)
 	fx.set_effect(CharacterFX.FADE, dodge_fade, 0.06, true)
 	SkillFX.burst(get_parent(), _nav_anchor.global_position, SkillFX.SPECTRAL, 18, 120.0)
 	_start_dodge_trail()
@@ -710,32 +705,22 @@ func dodge(direction: Vector2) -> bool:
 	return true
 
 func _update_dodge(delta: float) -> void:
-	# no menu a esquiva corre em tempo real (como o resto do controle do lobo)
-	var real_delta := delta / Engine.time_scale if _in_command() else delta
-	_dodge_elapsed += real_delta
-	var progress := _dodge_elapsed / dodge_duration
-	var in_window := progress >= dodge_iframe_start and progress < dodge_iframe_end
-	hurtbox.set_detectable(not in_window)
-	airborne = in_window
-	if progress >= 1.0:
-		_end_dodge()
-		return
-	var speed := dodge_distance / dodge_duration
-	move_velocity = _dodge_direction * speed * (1.0 / Engine.time_scale if _in_command() else 1.0)
+	# no menu a esquiva corre em tempo real (como o resto do controle do lobo): _dodge_time_factor
+	move_velocity = dodge_component.step(delta)
+	if not is_dodging:
+		return # acabou neste frame (_on_dodge_ended já restaurou)
 	is_running = true
 	sprite.play_move(true, true)
 	if _dodge_trail:
 		_dodge_trail.speed_scale = 1.0 / Engine.time_scale
 
+## Encerra a esquiva agora (queda, stun, morte). O fim natural também passa por _on_dodge_ended
 func _end_dodge() -> void:
-	if not is_dodging:
-		return
-	is_dodging = false
-	airborne = false
+	dodge_component.stop()
+
+func _on_dodge_ended() -> void:
 	move_velocity = Vector2.ZERO
 	is_running = false
-	hurtbox.set_detectable(true)
-	_set_dodge_phasing(false)
 	fx.set_effect(CharacterFX.FADE, 0.0, 0.12, true)
 	SkillFX.burst(get_parent(), _nav_anchor.global_position, SkillFX.SPECTRAL, 14, 90.0)
 	if _dodge_trail:
@@ -743,21 +728,6 @@ func _end_dodge() -> void:
 		_dodge_trail.finished.connect(_dodge_trail.queue_free)
 		_dodge_trail = null
 	dodge_ended.emit()
-
-# mesmo esquema do Player._set_dodge_phasing: tira os corpos dos inimigos da máscara e cada
-# inimigo ganha uma exceção (senão eles empurram o lobo)
-func _set_dodge_phasing(value: bool) -> void:
-	if value:
-		collision_mask &= ~dodge_phase_mask
-		for enemy in get_tree().get_nodes_in_group("enemy"):
-			enemy.add_collision_exception_with(self)
-			_phased_enemies.append(enemy)
-	else:
-		collision_mask |= dodge_phase_mask
-		for enemy in _phased_enemies:
-			if is_instance_valid(enemy):
-				enemy.remove_collision_exception_with(self)
-		_phased_enemies.clear()
 
 # rastro de "vento": riscos espectrais que ficam pra trás no caminho (coordenadas do mundo)
 func _start_dodge_trail() -> void:
@@ -779,7 +749,7 @@ func _start_dodge_trail() -> void:
 	_dodge_trail.lifetime = 0.35
 	_dodge_trail.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
 	_dodge_trail.emission_sphere_radius = 26.0
-	_dodge_trail.direction = -_dodge_direction # sopra pra trás
+	_dodge_trail.direction = -dodge_component.direction # sopra pra trás
 	_dodge_trail.spread = 12.0
 	_dodge_trail.gravity = Vector2.ZERO
 	_dodge_trail.initial_velocity_min = 60.0
@@ -800,11 +770,11 @@ func _start_dodge_trail() -> void:
 func _facing_vector() -> Vector2:
 	return {"right": Vector2.RIGHT, "left": Vector2.LEFT, "up": Vector2.UP, "down": Vector2.DOWN}[sprite.facing]
 
-# esquivando, ignora empurrão (como o Player com dodge_ignores_knockback)
-func apply_knockback(impulse: Vector2) -> void:
-	if is_dodging:
-		return
-	super(impulse)
+# esquivando, ignora empurrão: DodgeComponent.ignore_knockback (Character.apply_knockback)
+
+# no menu (câmera lenta) a esquiva corre em tempo real, como o resto do controle do lobo
+func _dodge_time_factor() -> float:
+	return 1.0 / Engine.time_scale if _in_command() else 1.0
 
 # ==============================================================================
 # STUN

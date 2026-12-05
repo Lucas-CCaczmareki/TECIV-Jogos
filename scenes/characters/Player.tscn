@@ -17,6 +17,7 @@
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/components/health_component.gd" id="13_bpxo2"]
 [ext_resource type="Script" uid="uid://cntwy5yvxihmq" path="res://scripts/core/camera.gd" id="13_m0xnk"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/components/stamina_component.gd" id="14_bb7xv"]
+[ext_resource type="Script" path="res://scripts/characters/components/dodge_component.gd" id="30_dodge"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lm3tt"]
 shader = ExtResource("2_q4687")
@@ -603,9 +604,6 @@ script = ExtResource("1_rpfb3")
 sprint_mult = 1.8
 dodge_cost = 40.0
 sprint_cost = 15.0
-iframe_start = 0.1
-iframe_end = 0.8
-dodge_phase_mask = 40
 base_speed = 300.0
 damage_flash_target = NodePath("Sprite")
 damage_flash_duration = 0.6
@@ -660,6 +658,19 @@ script = ExtResource("14_bb7xv")
 max_stamina = 200.0
 regen_rate = 40.0
 metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
+
+[node name="DodgeComponent" type="Node" parent="."]
+script = ExtResource("30_dodge")
+duration = 0.6
+speed_mult = 2.8
+cooldown = 0.2
+iframe_start = 0.1
+iframe_end = 0.8
+airborne_start = 0.0
+airborne_end = 1.0
+clear_knockback_on_start = true
+ignore_knockback = true
+phase_mask = 40
 
 [node name="ReloadBar" type="TextureProgressBar" parent="." unique_id=955479209]
 visible = false

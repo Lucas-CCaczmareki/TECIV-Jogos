@@ -64,6 +64,7 @@ var _path_timer: float = 0.0
 @onready var health: HealthComponent = $HealthComponent
 @onready var stamina: StaminaComponent = $StaminaComponent
 @onready var hurtbox: Hurtbox = get_node_or_null("Hurtbox") # opcional: o Slime (script antigo) ainda não tem. Quem tem precisa chamar o nó de "Hurtbox"
+@onready var dodge_component: DodgeComponent = get_node_or_null("DodgeComponent") # opcional: quem esquiva (Player, lobo)
 
 # ==============================================================================
 # CICLO DE VIDA
@@ -122,6 +123,11 @@ func _update_animation() -> void:
 # quanto o stun avança neste frame (o lobo conta em tempo real com o menu aberto)
 func _stun_delta(delta: float) -> float:
 	return delta
+
+# quanto o tempo da esquiva corre (DodgeComponent): 1 = tempo de jogo.
+# O lobo esquiva em tempo real com o menu aberto (câmera lenta)
+func _dodge_time_factor() -> float:
+	return 1.0
 
 # ==============================================================================
 # NAVEGAÇÃO
@@ -199,6 +205,8 @@ func _flash_damage() -> void:
 # ==============================================================================
 ### Sistema de KNOCKBACK
 func apply_knockback(impulse: Vector2) -> void:
+	if dodge_component and dodge_component.blocks_knockback():
+		return # esquivando com ignore_knockback: o empurrão não pega
 	# 1.0 (100%) - o quanto diminui(X% ex 40%)
 	# se fizesse direto * o qnt diminui, ele moveria 40% só, não 60%.
 	knockback_velocity = impulse * (1.0 - knockback_resistance)

@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://cgnm36qyuwdbe" path="res://scripts/characters/components/hitbox.gd" id="12_hitbox"]
 [ext_resource type="Script" uid="uid://ckfo8x5vmwxsg" path="res://scripts/characters/companion/wolf_command_controller.gd" id="20_wcmd"]
 [ext_resource type="Shader" uid="uid://c7mmqwx36vc37" path="res://scripts/shaders/character_fx.gdshader" id="21_stun"]
+[ext_resource type="Script" path="res://scripts/characters/components/dodge_component.gd" id="30_dodge"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_stun"]
 shader = ExtResource("21_stun")
@@ -685,6 +686,18 @@ script = ExtResource("11_4yx2k")
 max_stamina = 500.0
 regen_rate = 150.0
 metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
+
+[node name="DodgeComponent" type="Node" parent="."]
+script = ExtResource("30_dodge")
+duration = 0.3
+distance = 260.0
+iframe_start = 0.1
+iframe_end = 0.9
+airborne_start = 0.1
+airborne_end = 0.9
+clear_knockback_on_start = true
+ignore_knockback = true
+phase_mask = 32
 
 [node name="Hitbox" type="Area2D" parent="." unique_id=1730429113]
 position = Vector2(2.5, 52.5)
