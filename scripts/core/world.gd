@@ -17,6 +17,8 @@ extends Node2D
 @export var start_with_all_wolf_skills := false
 ## Nasce com a Runa extra (3º slot de skill do lobo). Ignorado no jogo exportado em release
 @export var start_with_wolf_rune := false
+## Nasce com os 4 power-ups permanentes (2 equipados). Ignorado no jogo exportado em release
+@export var start_with_all_permanents := false
 @export_group("")
 
 var _run_failed := false
@@ -43,6 +45,9 @@ func _ready() -> void:
 		Game.set_wolf_extra_slot(true)
 	if start_with_all_wolf_skills and OS.is_debug_build():
 		Game.unlock_all_wolf_skills()
+	if start_with_all_permanents and OS.is_debug_build():
+		for id in Game.PERMANENTS:
+			Game.add_permanent(id)
 	var chunk_manager := chunks_scene.instantiate() as ChunkManager
 	var initial_chunk := chunk_manager.prepare_initial_chunk()
 	if initial_chunk == null:

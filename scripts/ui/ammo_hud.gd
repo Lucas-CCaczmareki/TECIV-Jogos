@@ -46,7 +46,7 @@ func bind_weapon(w: Weapon) -> void:
 		w.reload_started.connect(_on_reload_started)
 		w.reload_finished.connect(_stop_reload)
 		w.reload_cancelled.connect(_stop_reload)
-		_update_ammo(w.ammo, w.capacity)
+		_update_ammo(w.ammo, w.get_capacity())
 	else:
 		_capacity = 0 # corpo a corpo: sem munição
 		ammo_label.text = ""

@@ -59,3 +59,7 @@ signal wolf_menu_closed
 # skills do lobo liberadas/equipadas mudaram (estado em Game; o lobo e a HUD releem)
 @warning_ignore("unused_signal")
 signal wolf_skills_changed
+
+# power-ups permanentes obtidos/equipados mudaram (estado em Game; jogador e lobo reaplicam)
+@warning_ignore("unused_signal")
+signal permanents_changed

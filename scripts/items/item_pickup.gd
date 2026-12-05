@@ -2,7 +2,7 @@ extends ItemCollidable
 class_name ItemPickup
 
 # Item no chão: o jogador coleta ao pisar. Cura aplica na hora; power-up temporário vai pro slot
-# do Inventory (slot cheio: o item fica no chão).
+# do Inventory (slot cheio: o item fica no chão); permanente vai pro Game.
 # Com `random_items`, sorteia um deles ao nascer, com mais peso pra quem perdeu mais vida.
 
 @export var item: ItemData
@@ -30,6 +30,8 @@ func _can_collect(body: Node) -> bool:
 	var player := body as Character
 	if item == null or player == null or not player.is_in_group("player") or player.health.health <= 0:
 		return false
+	if item.type == ItemData.Type.PERMANENT:
+		return not item.id in Game.permanents_owned
 	if item.type == ItemData.Type.CONSUMABLE:
 		var inventory := _inventory(player)
 		return inventory != null and inventory.has_free_slot()
@@ -38,10 +40,13 @@ func _can_collect(body: Node) -> bool:
 func interact(actor: Node) -> void:
 	if not enabled or _interacted:
 		return
-	if item.type == ItemData.Type.CONSUMABLE:
-		_inventory(actor).take(item)
-	else:
-		item.apply(actor as Character, _companion())
+	match item.type:
+		ItemData.Type.CONSUMABLE:
+			_inventory(actor).take(item)
+		ItemData.Type.PERMANENT:
+			Game.add_permanent(item.id)
+		_:
+			item.apply(actor as Character, _companion())
 	Events.progress_notice.emit(item.display_name)
 	super(actor)
 

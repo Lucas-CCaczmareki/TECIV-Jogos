@@ -148,6 +148,13 @@ var _phased_enemies: Array[Node] = []
 
 const PROMPT_SCENE := preload("res://scenes/ui/InteractionPrompt.tscn")
 
+var _base_max_bond := 0.0
+
+# Elo reforçado: barra de Vínculo maior
+func _apply_permanents(fill := false) -> void:
+	set_modifier("bond_mult", Game.permanent_mult(&"bond_mult"))
+	stamina.set_max(_base_max_bond * modifiers["bond_mult"], fill)
+
 # ==============================================================================
 # CICLO DE VIDA
 # ==============================================================================
@@ -166,6 +173,9 @@ func _ready() -> void:
 	sprite.action_finished.connect(_on_action_finished)
 	_load_skills()
 	Events.wolf_skills_changed.connect(_load_skills)
+	_base_max_bond = stamina.max_stamina
+	_apply_permanents(true)
+	Events.permanents_changed.connect(_apply_permanents)
 	sprite.frame_changed.connect(_on_sprite_frame_changed)
 	# TODO: não tá funcionando, vou ter que arrumar. Enfim, ver oq tem que fazer agr
 	# acho que o principal é começar a focar nos scripts dos personagens ou das atk scenes

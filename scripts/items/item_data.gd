@@ -3,7 +3,8 @@ class_name ItemData
 
 # Dados de um item (TDD 10). O mundo só tem pickups que apontam pra um destes.
 # apply() liga o efeito; remove() desfaz os modificadores quando o tempo acaba.
-# Os permanentes entram na próxima etapa.
+# Os permanentes não usam apply(): quem lê os campos é o Inventory (jogador) e o lobo,
+# a partir dos equipados em Game.
 
 enum Type { HEAL, CONSUMABLE, PERMANENT }
 
@@ -24,6 +25,12 @@ enum Type { HEAL, CONSUMABLE, PERMANENT }
 @export var infinite_ammo := false # também completa o pente das armas equipadas
 @export var cooldown_mult := 1.0 # espera entre disparos
 @export_range(0.0, 1.0, 0.01) var shield_percent := 0.0 # escudo nos dois, fração da vida máxima
+
+@export_group("Power-up permanente")
+@export var ammo_mult := 1.0 # tamanho do pente (arredonda pra cima)
+@export var bond_mult := 1.0 # barra de Vínculo do lobo
+@export var extra_weapon_slot := false # 3ª arma equipada
+@export var extra_skill_slot := false # 3ª skill do lobo
 
 ## Serve pra alguém agora? (cura com a vida cheia fica no chão)
 func can_apply(player: Character, companion: Character) -> bool:

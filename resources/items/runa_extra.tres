@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"runa_extra"
+display_name = "Runa extra"
+description = "Permite ao lobo equipar uma 3ª habilidade."
+type = 2
+color = Color(0.72, 0.55, 1, 1)
+extra_skill_slot = true

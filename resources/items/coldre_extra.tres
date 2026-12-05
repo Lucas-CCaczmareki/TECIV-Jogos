@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"coldre_extra"
+display_name = "Coldre extra"
+description = "Permite equipar uma 3ª arma."
+type = 2
+color = Color(0.8, 0.8, 0.85, 1)
+extra_weapon_slot = true

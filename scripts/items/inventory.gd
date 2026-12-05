@@ -3,6 +3,7 @@ class_name Inventory
 
 # Filho do Player (TDD 10). Guarda UM power-up temporário (GDD: máximo de 1), usa com a tecla própria
 # e controla o tempo dos efeitos. Mora no Player, então se perde ao voltar pro checkpoint.
+# Os permanentes ficam em Game; aqui eles são aplicados no jogador (o lobo aplica os dele).
 
 signal changed # slot ou efeitos mudaram (HUD e inventário releem)
 
@@ -12,6 +13,21 @@ var _effects := {} # ItemData -> segundos restantes (tempo de jogo)
 var _latest: ItemData # último efeito usado: é o da barra na HUD
 
 @onready var _player := get_parent() as Character
+
+func _ready() -> void:
+	Events.permanents_changed.connect(_apply_permanents)
+	# já na entrada: as armas do checkpoint são devolvidas depois, com o 3º slot valendo
+	_apply_permanents()
+
+func _apply_permanents() -> void:
+	_player.set_modifier("ammo_mult", Game.permanent_mult(&"ammo_mult"))
+	var weapon_manager := _player.get_node_or_null("WeaponManager") as WeaponManager
+	if weapon_manager == null:
+		return
+	weapon_manager.set_extra_slot(Game.permanent_flag(&"extra_weapon_slot"))
+	for weapon in weapon_manager.weapons:
+		if weapon is RangedWeapon:
+			weapon.update_capacity()
 
 func has_free_slot() -> bool:
 	return consumable == null

@@ -13,6 +13,7 @@ var weapons: Array[Weapon] = [] # todas as possuídas (arsenal)
 var slots: Array[Weapon] = [] # aqui vão só as armas equipadas.
 var active_weapon_idx: int = 0
 var _unlocked_scenes: Array[PackedScene] = []
+@onready var _base_slots := max_slots
 
 # envia a ref da weapon ativa
 signal weapon_changed(weapon: Weapon)
@@ -69,6 +70,16 @@ func _process(_delta: float) -> void:
 	# tem um bug que a atk scene nunca é liberada se eu fizer isso
 	if Input.is_action_just_pressed("switch_weapon"):
 		switch_weapon();
+
+# Coldre extra: um slot a mais. Sem ele, a 3ª arma volta pro arsenal
+func set_extra_slot(value: bool) -> void:
+	max_slots = _base_slots + (1 if value else 0)
+	if slots.size() <= max_slots:
+		return
+	slots.resize(max_slots)
+	if not slots.has(active_weapon):
+		active_weapon_idx = 0
+		_set_active(slots[0])
 
 func switch_weapon() -> void:
 	if slots.size() < 2 or active_weapon == null:
