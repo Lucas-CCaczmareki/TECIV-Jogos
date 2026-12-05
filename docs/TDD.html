@@ -1757,7 +1757,8 @@
         O <code>WolfBrain</code> é filho do <code>Companion</code>, como o <code>WolfCommandController</code>. Ele só age
         com o lobo livre (FOLLOW) e em combate: menu aberto, ordem de ataque, HOLD, stun e morte o deixam parado. Não gasta
         Vínculo e não usa skills. A cada 0,2 s cada ação dá uma nota (0 = não dá), a maior vence e a ação atual ganha um
-        bônus de compromisso. As ações são <code>WolfAction</code> (<code>Resource</code>, em
+        bônus de compromisso. Ações <code>urgent</code> (a esquiva, que tem uma janela curta) são checadas a cada
+        frame. As ações são <code>WolfAction</code> (<code>Resource</code>, em
         <code>resources/wolf_ai/</code>), com os ajustes no Inspector, e mexem no lobo pela API <code>ai_*</code> do
         <code>Companion</code>.
       </p>
@@ -1769,8 +1770,16 @@
         </tr>
         <tr>
           <td>Reagrupar</td>
-          <td>Nota mínima sempre; cresce perto da borda da coleira; vence tudo (menos a esquiva) depois do C.</td>
-          <td>Segue o jogador.</td>
+          <td>Só depois do C: vence tudo, menos a esquiva.</td>
+          <td>Segue o jogador. Em combate, o lobo só volta pro jogador com o C ou quando o combate acaba.</td>
+        </tr>
+        <tr>
+          <td>Na luta</td>
+          <td>Nota mínima sempre (a ação de sobra em combate).</td>
+          <td>
+            Fica a <code>keep_distance</code> do alvo escolhido, esperando a próxima mordida. Sem alvo, vai até o
+            inimigo em alerta mais perto.
+          </td>
         </tr>
         <tr>
           <td>Morder</td>
@@ -1778,7 +1787,11 @@
             Inimigo em alerta por perto, mordida fora do cooldown (<code>cooldown</code>, 1,2 s). Prefere quem ataca o
             jogador. Ignora inimigos congelados e quem está avisando um golpe no próprio lobo.
           </td>
-          <td>O mesmo golpe da ordem do menu, de graça (estado ATTACK com <code>_attack_by_ai</code>).</td>
+          <td>
+            O mesmo golpe da ordem do menu, de graça (estado ATTACK com <code>_attack_by_ai</code>). O inimigo mordido
+            vira o alvo do lobo (<code>WolfBrain.focus_target</code>) e é preferido nas próximas mordidas. O alvo é
+            esquecido se morrer, congelar, sair da coleira, com o C ou com o menu.
+          </td>
         </tr>
         <tr>
           <td>Esquivar</td>
@@ -1803,8 +1816,9 @@
       </table>
       <ul>
         <li>
-          <b>Coleira da tela:</b> o lobo fica num retângulo em volta do jogador do tamanho da área visível da câmera ×
-          <code>leash_screen_fraction</code> (0,8), lido em tempo real. Nenhum destino da IA sai dele.
+          <b>Coleira da tela:</b> desligada por padrão (<code>combat_leash</code>): em combate o lobo vai aonde a luta
+          estiver. Ligada, ele fica num retângulo em volta do jogador do tamanho da área visível da câmera ×
+          <code>leash_screen_fraction</code> (0,8) e nenhum destino da IA sai dele.
         </li>
         <li>
           <b>C em combate:</b> o lobo volta para o jogador e fica com ele <code>recall_hold_time</code> (3 s) depois de
