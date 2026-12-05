@@ -4629,12 +4629,13 @@ position = Vector2(-66.199974, 156.59995)
 scale = Vector2(0.99999994, 0.99999994)
 player_can_open = false
 
-[node name="Node" type="Node" parent="Puzzle_1" unique_id=479484216 node_paths=PackedStringArray("elements", "doors")]
+[node name="Puzzle_1_controler" type="Node" parent="Puzzle_1" unique_id=479484216 node_paths=PackedStringArray("elements", "doors", "checkpoint_point")]
 script = ExtResource("12_yc7dj")
 elements = [NodePath("../PuzzleKey")]
 doors = [NodePath("../Puzzle_Door")]
 open_doors_on_solve = false
 reset_on_player_death = true
+checkpoint_point = NodePath("../puzzle_restart")
 
 [node name="puzzle_restart" type="Marker2D" parent="Puzzle_1" unique_id=332017028]
 position = Vector2(71.799904, 90.00004)
@@ -4666,10 +4667,11 @@ collision_mask = 2
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Puzzle_2/CompanionEncounter" unique_id=1196152749]
 shape = SubResource("RectangleShape2D_companion_encounter")
 
-[node name="Puzzle_2_controler" type="Node" parent="Puzzle_2" unique_id=603630751 node_paths=PackedStringArray("elements", "doors")]
+[node name="Puzzle_2_controler" type="Node" parent="Puzzle_2" unique_id=603630751 node_paths=PackedStringArray("elements", "doors", "checkpoint_point")]
 script = ExtResource("12_yc7dj")
 elements = [NodePath("../Lever")]
 doors = [NodePath("../Door2"), NodePath("../Door3")]
+checkpoint_point = NodePath("../puzzle_2_restart")
 
 [node name="puzzle_2_restart" type="Marker2D" parent="Puzzle_2" unique_id=1006654884]
 position = Vector2(-7.4000006, -85.00003)
@@ -4795,11 +4797,12 @@ shape = SubResource("RectangleShape2D_8lefu")
 position = Vector2(937, 668.7999)
 scale = Vector2(1.0074928, 0.6299545)
 
-[node name="Room" parent="coliseum3" unique_id=517995864 node_paths=PackedStringArray("enemy_container", "entry_blockers", "exit_blockers") instance=ExtResource("11_ghal5")]
+[node name="Room" parent="coliseum3" unique_id=517995864 node_paths=PackedStringArray("enemy_container", "checkpoint_point", "entry_blockers", "exit_blockers") instance=ExtResource("11_ghal5")]
 position = Vector2(-6.2000365, 24.8)
 scale = Vector2(0.95521957, 1.099171)
 room_id = &"chunk_1_1_coliseum3"
 enemy_container = NodePath("../Enemies")
+checkpoint_point = NodePath("../CheckpointPoint")
 entry_blockers = [NodePath("entryColiseum/CollisionShape2D")]
 exit_blockers = [NodePath("StaticBody2D2/CollisionShape2D")]
 
@@ -4845,17 +4848,21 @@ scale = Vector2(0.78920394, 2.161411)
 position = Vector2(1.4906616, 6.7323465)
 shape = SubResource("RectangleShape2D_8lefu")
 
+[node name="CheckpointPoint" type="Marker2D" parent="coliseum3" unique_id=278282208]
+position = Vector2(6, 71.7)
+
 [node name="Enemies" type="Node2D" parent="coliseum3" unique_id=1164489102]
 
 [node name="coliseum4" type="Node2D" parent="." unique_id=296351658]
 position = Vector2(1322.6, 638.8)
 scale = Vector2(1.0468681, 0.91880757)
 
-[node name="Room" parent="coliseum4" unique_id=192163011 node_paths=PackedStringArray("enemy_container", "entry_blockers", "exit_blockers") instance=ExtResource("11_ghal5")]
+[node name="Room" parent="coliseum4" unique_id=192163011 node_paths=PackedStringArray("enemy_container", "checkpoint_point", "entry_blockers", "exit_blockers") instance=ExtResource("11_ghal5")]
 position = Vector2(-6.2000365, 24.8)
 scale = Vector2(0.9352663, 0.83540463)
 room_id = &"chunk_1_1_coliseum4"
 enemy_container = NodePath("../Enemies")
+checkpoint_point = NodePath("../CheckpointPoint")
 entry_blockers = [NodePath("entryColiseum/CollisionShape2D")]
 exit_blockers = [NodePath("StaticBody2D2/CollisionShape2D")]
 
@@ -4899,6 +4906,9 @@ position = Vector2(118.364334, -143.55115)
 position = Vector2(1.4906616, 6.7323465)
 shape = SubResource("RectangleShape2D_8lefu")
 
+[node name="CheckpointPoint" type="Marker2D" parent="coliseum4" unique_id=663933321]
+position = Vector2(12.9, 24.8)
+
 [node name="Enemies" type="Node2D" parent="coliseum4" unique_id=1561764287]
 
 [node name="coliseum5" type="Node2D" parent="." unique_id=1210542187]
@@ -4906,11 +4916,12 @@ y_sort_enabled = true
 position = Vector2(1441.7999, 358.8)
 scale = Vector2(0.9999998, 0.9999998)
 
-[node name="Room" parent="coliseum5" unique_id=1296099787 node_paths=PackedStringArray("enemy_container", "exit_doors", "entry_blockers") instance=ExtResource("11_ghal5")]
+[node name="Room" parent="coliseum5" unique_id=1296099787 node_paths=PackedStringArray("enemy_container", "checkpoint_point", "exit_doors", "entry_blockers") instance=ExtResource("11_ghal5")]
 position = Vector2(-3.9999385, 18.399998)
 scale = Vector2(1.0380682, 1.1010865)
 room_id = &"chunk_1_1_coliseum5"
 enemy_container = NodePath("../Enemies")
+checkpoint_point = NodePath("../CheckpointPoint")
 exit_doors = [NodePath("../Door")]
 entry_blockers = [NodePath("entryColiseum/CollisionShape2D")]
 
@@ -4946,6 +4957,9 @@ scale = Vector2(-0.77378446, 0.634811)
 position = Vector2(0, 5.8263474)
 shape = SubResource("RectangleShape2D_8lefu")
 disabled = true
+
+[node name="CheckpointPoint" type="Marker2D" parent="coliseum5" unique_id=616789589]
+position = Vector2(40, 18.4)
 
 [node name="Enemies" type="Node2D" parent="coliseum5" unique_id=1066245487]
 
@@ -5049,4 +5063,4 @@ position = Vector2(312.4, -20.8)
 [node name="SoldierA5" parent="." unique_id=2081672047 instance=ExtResource("25_n765f")]
 position = Vector2(226.19998, 97.2)
 
-[connection signal="player_fell" from="Puzzle_1/SewerHazard" to="Puzzle_1/Node" method="_on_player_fell"]
+[connection signal="player_fell" from="Puzzle_1/SewerHazard" to="Puzzle_1/Puzzle_1_controler" method="_on_player_fell"]

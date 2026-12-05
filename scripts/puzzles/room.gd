@@ -27,6 +27,8 @@ enum State { IDLE, ACTIVE, CLEARED }
 @export_range(1.0, 1000.0, 1.0) var return_entry_radius := 256.0
 @export_range(0.0, 1000.0, 1.0) var start_after_entry_distance := 320.0
 @export var enemy_container: Node2D
+## Onde o jogador renasce depois de limpar a sala. Vazio: o próprio nó da Room (centro da arena)
+@export var checkpoint_point: Marker2D
 ## Portas controladas pelo encontro; seus estados iniciais ficam configurados na cena.
 @export var entry_doors: Array[Door] = []
 @export var exit_doors: Array[Door] = []
@@ -75,6 +77,9 @@ func _ready() -> void:
 
 	if _spawns.is_empty():
 		push_warning("Room '%s' sem RoomSpawn." % name)
+
+	if room_id == &"":
+		room_id = Game.persistent_id(self) # sala sem id também é lembrada
 
 	if Game.is_room_cleared(room_id):
 		restore_as_cleared()
@@ -230,6 +235,7 @@ func _clear() -> void:
 	_set_all_gates(true)
 	cleared.emit()
 	Events.room_cleared.emit(room_id)
+	Events.checkpoint_requested.emit((checkpoint_point if checkpoint_point else self).global_position)
 
 func _set_all_gates(open: bool) -> void:
 	_set_doors(entry_doors, open)

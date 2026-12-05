@@ -13,6 +13,7 @@ enum RewardType {WEAPON, POWER_UP}
 var is_collected := false
 var _player: Node2D
 var _input_down := false
+var _id: StringName
 
 @onready var _animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var _prompt: InteractionPrompt = $InteractionPrompt
@@ -21,6 +22,11 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	_prompt.set_shown(false)
+
+	_id = Game.persistent_id(self)
+	if Game.is_consumed(_id): # já foi aberto: não volta
+		is_collected = true
+		queue_free()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and not event.is_echo():
@@ -42,6 +48,7 @@ func _collect() -> void:
 	_prompt.set_shown(false)
 
 	collected.emit(actor, reward_type, reward_id, amount)
+	Events.object_consumed.emit(_id)
 	set_deferred("monitoring", false)
 
 	if _animated_sprite.sprite_frames.has_animation(open_animation):

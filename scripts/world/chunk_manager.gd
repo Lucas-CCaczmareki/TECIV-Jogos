@@ -34,6 +34,9 @@ func _ready() -> void:
 	if chunk != null:
 		_enter_chunk(chunk)
 
+func current_chunk_path() -> String:
+	return _chunk.scene_file_path
+
 func _enter_chunk(chunk: Node2D) -> void:
 	_chunk = chunk
 	add_child(chunk)
@@ -76,12 +79,13 @@ func _transition(scene: PackedScene, path: String, message: String) -> void:
 
 	var chunk := scene.instantiate() as Node2D
 	var spawn := chunk.get_node_or_null("PlayerSpawnPoint") as Marker2D
+	var spawn_pos := player.global_position
 	if spawn == null:
 		push_error("A chunk '%s' precisa de um PlayerSpawnPoint." % path)
 	else:
 		# move antes de a chunk entrar, pra ninguém dela ver o jogador na posição antiga
 		# a chunk ainda está fora da árvore: global_position ignoraria a escala/posição dela
-		var spawn_pos := global_transform * chunk.transform * spawn.position
+		spawn_pos = global_transform * chunk.transform * spawn.position
 		player.global_position = spawn_pos
 		player.velocity = Vector2.ZERO
 		if companion != null:
@@ -97,8 +101,7 @@ func _transition(scene: PackedScene, path: String, message: String) -> void:
 	if camera != null:
 		camera.reset_smoothing()
 
-	var weapon_manager := player.get_node_or_null("WeaponManager") as WeaponManager
-	Game.save_checkpoint(path, weapon_manager.get_owned_scenes() if weapon_manager else ([] as Array[PackedScene]))
+	Events.checkpoint_requested.emit(spawn_pos)
 
 	await get_tree().create_timer(MESSAGE_TIME).timeout
 	await _fade_to(0.0)

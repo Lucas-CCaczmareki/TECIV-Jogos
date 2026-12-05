@@ -20,6 +20,8 @@ extends Node2D
 @export_group("")
 
 var _run_failed := false
+var _player: Character
+var _chunk_manager: ChunkManager
 var _dim_tween: Tween
 
 # Escurecimento do menu do lobo: uma luz de subtração do tamanho da tela que só afeta a camada
@@ -31,6 +33,7 @@ func _ready() -> void:
 	_setup_world_dim()
 	Events.wolf_menu_opened.connect(_fade_world.bind(true))
 	Events.wolf_menu_closed.connect(_fade_world.bind(false))
+	Events.checkpoint_requested.connect(_on_checkpoint_requested)
 	# antes da chunk entrar: com companion_met ligado, a Chunk faz o lobo nascer ao lado do
 	# PlayerSpawnPoint e a Chunk1 não dispara o encontro (que criaria um segundo lobo)
 	if start_with_companion and OS.is_debug_build():
@@ -52,7 +55,11 @@ func _ready() -> void:
 	var player := player_scene.instantiate() as Node2D
 	# a chunk ainda está fora da árvore: global_position ignoraria a escala/posição dela
 	player.global_position = initial_chunk.transform * spawn_point.position
+	if Game.checkpoint_position.is_finite():
+		player.global_position = Game.checkpoint_position
 	add_child(player)
+	_player = player as Character
+	_chunk_manager = chunk_manager
 	$HudManager.bind_player(player as Character)
 	(player as Character).health.died.connect(_fail.bind(&"player"))
 	# o lobo nasce no meio da partida: liga a HUD quando ele entrar na árvore
@@ -65,8 +72,19 @@ func _ready() -> void:
 		weapon_manager.grant_weapon(scene)
 	if start_with_all_weapons and OS.is_debug_build():
 		weapon_manager.unlock_configured_weapons()
+	# só depois de devolver as armas, pra não salvar a lista pela metade
+	weapon_manager.weapon_granted.connect(func(): Game.save_weapons(weapon_manager.get_owned_scenes()))
 	weapon_manager.weapon_changed.connect($HudManager.bind_weapon)
 	$HudManager.bind_weapon(weapon_manager.get_weapon())
+
+# único lugar que salva checkpoint
+func _on_checkpoint_requested(spawn_position: Vector2) -> void:
+	# o lobo pode limpar a sala durante o game over: salvar ali renasceria numa partida perdida
+	if _run_failed or _player.health.health <= 0:
+		return
+	var weapon_manager := _player.get_node("WeaponManager") as WeaponManager
+	Game.save_checkpoint(_chunk_manager.current_chunk_path(), spawn_position, weapon_manager.get_owned_scenes())
+	Events.checkpoint_saved.emit()
 
 func _setup_world_dim() -> void:
 	var image := Image.create(8, 8, false, Image.FORMAT_RGBA8)

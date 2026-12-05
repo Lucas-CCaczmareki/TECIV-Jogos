@@ -17,6 +17,11 @@ extends CanvasLayer
 
 @export var crosshair_texture: Texture2D
 
+@export_group("Aviso de checkpoint")
+@export var checkpoint_text := "Checkpoint salvo"
+@export var checkpoint_notice_time := 1.8 # tempo inteiro na tela, sem contar os fades
+@export_group("")
+
 var ammo_hud: AmmoHUD
 var player_hud: CharacterHUD
 var companion_hud: CharacterHUD
@@ -26,6 +31,8 @@ var inventory_screen: InventoryScreen
 var game_over_screen: GameOverScreen
 var wolf_menu_hud: WolfMenuHUD
 var _game_hud: Control # tudo que some quando o inventário abre
+var _checkpoint_label: Label
+var _checkpoint_tween: Tween
 var _weapon: Weapon
 var _weapon_manager: WeaponManager
 var _game_over := false
@@ -81,6 +88,8 @@ func _ready() -> void:
 	controls_screen.closed.connect(pause_screen.focus_default)
 
 	Events.run_failed.connect(_on_run_failed)
+	_create_checkpoint_notice()
+	Events.checkpoint_saved.connect(_show_checkpoint_notice)
 	_set_crosshair(true)
 
 func _create_character_hud(parent: Node, portrait: Texture2D, stamina_color := Color(0.25, 0.47, 0.22), accent := Color(0.95, 0.82, 0.45)) -> CharacterHUD:
@@ -162,6 +171,34 @@ func _fade_game_hud(color: Color) -> void:
 		_game_hud_tween.kill()
 	_game_hud_tween = create_tween().set_ignore_time_scale(true)
 	_game_hud_tween.tween_property(_game_hud, "modulate", color, 0.15)
+
+# ==============================================================================
+# AVISO DE CHECKPOINT
+# ==============================================================================
+func _create_checkpoint_notice() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 6 # acima do fade da troca de mapa (ChunkManager usa 5)
+	add_child(layer)
+
+	_checkpoint_label = Label.new()
+	_checkpoint_label.text = checkpoint_text
+	_checkpoint_label.modulate.a = 0.0
+	_checkpoint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_checkpoint_label.add_theme_font_size_override("font_size", 18)
+	_checkpoint_label.add_theme_color_override("font_color", Color(0.95, 0.82, 0.45))
+	_checkpoint_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_checkpoint_label.add_theme_constant_override("outline_size", 6)
+	layer.add_child(_checkpoint_label)
+	# canto superior direito (o esquerdo tem as barras)
+	_checkpoint_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 20)
+
+func _show_checkpoint_notice() -> void:
+	if _checkpoint_tween:
+		_checkpoint_tween.kill()
+	_checkpoint_tween = create_tween().set_ignore_time_scale(true)
+	_checkpoint_tween.tween_property(_checkpoint_label, "modulate:a", 1.0, 0.2)
+	_checkpoint_tween.tween_interval(checkpoint_notice_time)
+	_checkpoint_tween.tween_property(_checkpoint_label, "modulate:a", 0.0, 0.5)
 
 # ==============================================================================
 # TELAS

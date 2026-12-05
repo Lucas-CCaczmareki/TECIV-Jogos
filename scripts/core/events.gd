@@ -16,6 +16,23 @@ signal room_started(room_id: StringName)
 @warning_ignore("unused_signal")
 signal room_cleared(room_id: StringName)
 
+# um puzzle (com latch) foi concluído. O Game guarda o id pra ele voltar resolvido
+@warning_ignore("unused_signal")
+signal puzzle_solved(puzzle_id: StringName)
+
+# algo foi concluído (puzzle, sala, troca de mapa): salvar o checkpoint, renascendo em `position`.
+# Só o World escuta, é ele quem sabe o estado da partida
+@warning_ignore("unused_signal")
+signal checkpoint_requested(position: Vector2)
+
+# o World salvou o checkpoint (a HUD mostra o aviso)
+@warning_ignore("unused_signal")
+signal checkpoint_saved
+
+# baú aberto ou inimigo do mapa derrotado. O Game guarda o id pra ele não voltar
+@warning_ignore("unused_signal")
+signal object_consumed(object_id: StringName)
+
 # a partida falhou (player morreu, ou o lobo com vidas conectadas). reason: &"player" / &"companion"
 @warning_ignore("unused_signal")
 signal run_failed(reason: StringName)

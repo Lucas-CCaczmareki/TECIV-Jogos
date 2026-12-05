@@ -26,6 +26,9 @@ var _attack_timer: float = 0.0 # controla o tempo entre ataques
 var _active_timer: float = 0.0 # controla quanto tempo a hitbox do slime fica ligada no ataque
 var _windup_timer: float = 0.0
 var _attack_direction: Vector2 = Vector2.RIGHT # direção do ataque atual (usada no lunge)
+# vivos da mesma divisão (array compartilhado entre pai e filhos): só conta como derrotado
+# quando o último morre
+var _family: Array[int] = [1]
 var was_hurt: bool = false
 var is_attacking: bool = false
 var _current_animation: StringName = &"" # controla a animação atual para evitar reinícios desnecessários
@@ -244,6 +247,8 @@ func _split() -> void:
 	for i in split_count:
 		var child := packed.instantiate() as Slime
 		child.split_generation = split_generation + 1
+		child.persist_id = persist_id
+		child._family = _family
 		child.state = State.CHASE # já nasce perseguindo, sem pausa no IDLE
 
 		var angle := start_angle + TAU * i / split_count
@@ -284,6 +289,14 @@ func _find_free_spawn_position(angle: float, child_scale: float) -> Vector2:
 		return pos
 
 	return global_position # nada livre: nasce onde o pai morreu (que era um lugar válido)
+
+# chamado na morte, antes do _split (que é deferido): já conta os filhos que vão nascer
+func _mark_defeated() -> void:
+	if split_generation < max_splits:
+		_family[0] += split_count
+	_family[0] -= 1
+	if _family[0] == 0:
+		super()
 
 # Só dropa loot na última geração, se a flag estiver ligada
 func _drop_loot() -> void:

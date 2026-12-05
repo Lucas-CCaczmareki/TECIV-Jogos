@@ -11,6 +11,14 @@ func _ready() -> void:
 	get_tree().node_added.connect(_let_pass)
 
 
+# a chunk saiu (troca de mapa ou respawn): o lobo não pode ficar com exceção pra um corpo liberado,
+# nem a barreira velha pegar o lobo novo antes de ser apagada
+func _exit_tree() -> void:
+	get_tree().node_added.disconnect(_let_pass)
+	for companion in get_tree().get_nodes_in_group("companion"):
+		companion.remove_collision_exception_with(self)
+
+
 func _let_pass(node: Node) -> void:
 	if node is PhysicsBody2D and node.is_in_group("companion"):
 		node.add_collision_exception_with(self)

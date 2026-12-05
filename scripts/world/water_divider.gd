@@ -4,7 +4,7 @@ extends Area2D
 # Vale o lado por onde ele SAI da área: entrar e voltar pelo mesmo lado não muda nada
 
 @export var water: CanvasItem
-@export var spawn_point: Node2D # define se a chunk começa com a água visível
+@export var spawn_point: Node2D # sem jogador na cena, define se a chunk começa com a água visível
 @export var fade_time := 0.3
 
 var _tween: Tween
@@ -12,7 +12,11 @@ var _tween: Tween
 
 func _ready() -> void:
 	body_exited.connect(_on_body_exited)
-	if spawn_point != null and _is_castle_side(spawn_point.global_position):
+	# o jogador já está posicionado quando a chunk entra (spawn ou checkpoint)
+	var start := get_tree().get_first_node_in_group("player") as Node2D
+	if start == null:
+		start = spawn_point
+	if start != null and _is_castle_side(start.global_position):
 		water.visible = false
 		water.modulate.a = 0.0
 

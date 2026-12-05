@@ -30,6 +30,11 @@ func activate() -> void:
 func is_active() -> bool:
 	return _active
 
+# puzzle já concluído: fica aceso
+func restore_solved() -> void:
+	_active = true
+	queue_redraw()
+
 # Chamado pelo PuzzleController quando a janela de tempo estoura
 func reset_puzzle() -> void:
 	_active = false

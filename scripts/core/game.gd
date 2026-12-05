@@ -2,11 +2,14 @@ extends Node
 
 var cleared_rooms: Dictionary = {}
 var traversed_rooms: Dictionary = {}
+var solved_puzzles: Dictionary = {}
+var consumed_objects: Dictionary = {} # baús abertos e inimigos do mapa derrotados
 var companion_met := false
 var puzzle_2_completed := false
 var objective := "" # mostrado no pause
-# checkpoint da troca de chunk: vazio = chunk inicial
+# checkpoint (puzzle concluído, sala limpa ou troca de chunk): vazio = chunk inicial
 var checkpoint_chunk := ""
+var checkpoint_position := Vector2.INF # INF = PlayerSpawnPoint da chunk
 var checkpoint_weapons: Array[PackedScene] = []
 
 # Skills do lobo (TDD 08/10): liberadas e equipadas ficam aqui e voltam no respawn.
@@ -28,6 +31,8 @@ const MAIN_SCENE := "res://scenes/Main.tscn"
 
 func _ready() -> void:
 	Events.room_cleared.connect(_on_room_cleared)
+	Events.puzzle_solved.connect(_on_puzzle_solved)
+	Events.object_consumed.connect(_on_object_consumed)
 
 func is_room_cleared(room_id: StringName) -> bool:
 	return cleared_rooms.has(room_id)
@@ -47,6 +52,24 @@ func _on_room_cleared(room_id: StringName) -> void:
 		return
 	cleared_rooms[room_id] = true
 
+func is_puzzle_solved(puzzle_id: StringName) -> bool:
+	return solved_puzzles.has(puzzle_id)
+
+func _on_puzzle_solved(puzzle_id: StringName) -> void:
+	solved_puzzles[puzzle_id] = true
+
+func is_consumed(object_id: StringName) -> bool:
+	return consumed_objects.has(object_id)
+
+func _on_object_consumed(object_id: StringName) -> void:
+	consumed_objects[object_id] = true
+
+# id que se repete a cada vez que a cena é montada: cena dona do nó + caminho dentro dela
+func persistent_id(node: Node) -> StringName:
+	if node.owner == null:
+		return StringName(str(node.get_path()))
+	return StringName("%s:%s" % [node.owner.scene_file_path, node.owner.get_path_to(node)])
+
 # ==============================================================================
 # FLUXO DA PARTIDA (TDD 11): quem monta as cenas é o Main
 # ==============================================================================
@@ -54,11 +77,14 @@ func _on_room_cleared(room_id: StringName) -> void:
 func new_run() -> void:
 	cleared_rooms.clear()
 	traversed_rooms.clear()
+	solved_puzzles.clear()
+	consumed_objects.clear()
 	companion_met = false
 	puzzle_2_completed = false
 	objective = ""
 	checkpoint_chunk = ""
-	checkpoint_weapons.clear()
+	checkpoint_position = Vector2.INF
+	checkpoint_weapons = [] # não usar clear(): o array pode ser o mesmo de quem salvou
 	wolf_skills_unlocked = WOLF_DEFAULT_SKILLS.duplicate()
 	wolf_skills_equipped = WOLF_DEFAULT_SKILLS.duplicate()
 	wolf_extra_slot = false
@@ -115,12 +141,17 @@ func equip_wolf_skill(slot: int, id: StringName) -> void:
 	wolf_skills_equipped[slot] = id
 	Events.wolf_skills_changed.emit()
 
-func save_checkpoint(chunk_path: String, weapons: Array[PackedScene]) -> void:
+func save_checkpoint(chunk_path: String, position: Vector2, weapons: Array[PackedScene]) -> void:
 	checkpoint_chunk = chunk_path
+	checkpoint_position = position
+	checkpoint_weapons = weapons
+
+# armas ganhas valem na hora, sem mover o checkpoint: o baú que deu a arma não volta
+func save_weapons(weapons: Array[PackedScene]) -> void:
 	checkpoint_weapons = weapons
 
 # continua depois do game over: recarrega o mundo mantendo o progresso.
-# Volta pro PlayerSpawnPoint da chunk do último checkpoint (ou da inicial)
+# Volta pro ponto do último checkpoint (ou pro PlayerSpawnPoint da chunk inicial)
 func respawn() -> void:
 	_with_main(func(main: Main): main.start_world())
 

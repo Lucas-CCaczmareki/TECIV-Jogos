@@ -16,6 +16,7 @@ var _unlocked_scenes: Array[PackedScene] = []
 
 # envia a ref da weapon ativa
 signal weapon_changed(weapon: Weapon)
+signal weapon_granted # arma nova no arsenal
 
 func _ready() -> void:
 	if start_with_configured_weapons:
@@ -46,6 +47,7 @@ func grant_weapon(scene: PackedScene) -> bool:
 		active_weapon = weapon
 		weapon_pivot.add_child(weapon)
 		weapon_changed.emit(active_weapon)
+	weapon_granted.emit()
 	return true
 
 # cenas das armas possuídas, com as equipadas primeiro (pra voltarem nos mesmos slots)

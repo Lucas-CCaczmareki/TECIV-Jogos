@@ -20,6 +20,12 @@ func _ready() -> void:
 func is_active() -> bool:
 	return _collected
 
+# puzzle já concluído: a chave continua pega
+func restore_solved() -> void:
+	_collected = true
+	hide()
+	set_deferred("monitoring", false)
+
 # Chamado por PuzzleController.reset_puzzle(): a chave volta pro lugar
 func reset_puzzle() -> void:
 	_collected = false

@@ -60,6 +60,10 @@ var _taunt_marker: Node2D # losango sobre a cabeça enquanto está atraído
 var target: Node2D = null
 var vision_ray: RayCast2D
 
+## Id pra continuar morto depois do respawn. Inimigo colocado na cena ganha um sozinho; quem
+## nasce por código fica sem (as ondas são lembradas pela Room), a não ser que quem criou defina
+var persist_id: StringName
+
 # ==============================================================================
 # CICLO DE VIDA E MÁQUINA DE ESTADOS
 # ==============================================================================
@@ -77,6 +81,11 @@ func _ready() -> void:
 	add_child(vision_ray)
 	
 	_setup_navigation() # Character: agente da malha + modo flutuante (top-down)
+
+	if persist_id == &"" and owner != null:
+		persist_id = Game.persistent_id(self)
+	if persist_id != &"" and Game.is_consumed(persist_id):
+		queue_free()
 	
 	
 func _update_movement(delta: float) -> void:
@@ -424,8 +433,13 @@ func _drop_loot() -> void:
 	get_parent().add_child.call_deferred(pickup)
 	pickup.set_deferred("global_position", global_position)
 
+func _mark_defeated() -> void:
+	if persist_id != &"":
+		Events.object_consumed.emit(persist_id)
+
 func _on_died() -> void:
 	_cancel_attack() # antes do DEAD, pelo mesmo motivo do stun
 	state = State.DEAD
+	_mark_defeated()
 	_drop_loot()
 	queue_free() # placeholder por enquanto, n droppa item e etc. Dps adiciona aq

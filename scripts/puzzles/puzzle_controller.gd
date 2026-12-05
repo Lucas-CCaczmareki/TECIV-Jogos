@@ -9,6 +9,7 @@ class_name PuzzleController
 #   - signal toggled(is_on: bool)  OU  signal activated()
 #   - is_active() -> bool            (opcional, estado inicial)
 #   - reset_puzzle() -> void         (opcional, chamado quando o desafio falha)
+#   - restore_solved() -> void       (opcional, volta no estado resolvido, sem emitir signals)
 
 enum Rule {
 	ALL,         # todos ativos ao mesmo tempo (placa + alavanca, várias alavancas)
@@ -29,13 +30,19 @@ signal failed   # SEQUENCE errada ou janela de tempo estourada
 ## true: depois de resolvido fica resolvido. false (só Rule.ALL): se um elemento
 ## desativar, as portas fecham de novo (ex.: lobo saiu da placa).
 @export var latch: bool = true
+## Onde o jogador renasce depois de concluir o puzzle. Vazio: o nó raiz do puzzle (pai do controller).
+## Concluir = resolver, quando as portas abrem sozinhas; com open_doors_on_solve desligado, só quando
+## o jogador abre a porta (até lá a chave não é salva). Só puzzles com latch são concluídos
+@export var checkpoint_point: Marker2D
 
 var is_solved := false
+var is_completed := false # definitivo e salvo no checkpoint
 
 var _active: Dictionary = {} # Node -> bool
 var _progress := 0           # SEQUENCE: índice do próximo elemento esperado
 var _resetting := false      # ignora signals gerados pelo próprio reset
 var _timer: Timer
+var _id: StringName
 
 func _ready() -> void:
 	_timer = Timer.new()
@@ -57,6 +64,12 @@ func _ready() -> void:
 		else:
 			push_warning("'%s' não tem signal toggled/activated." % el.name)
 
+	_id = Game.persistent_id(self)
+	if not open_doors_on_solve:
+		for door in doors:
+			if is_instance_valid(door):
+				door.opened.connect(_on_door_opened)
+
 	if reset_on_player_death:
 		var player := get_tree().get_first_node_in_group("player")
 		if player == null:
@@ -69,13 +82,20 @@ func _ready() -> void:
 				health.died.connect(_on_player_died)
 
 	# as Doors podem não estar prontas ainda (ordem de _ready), então avalia depois
-	if rule == Rule.ALL:
+	if latch and Game.is_puzzle_solved(_id):
+		is_solved = true # já aqui, pra nada tentar resolver ou resetar antes do restore
+		is_completed = true
+		_restore_solved.call_deferred()
+	elif rule == Rule.ALL:
 		_check_all.call_deferred()
 
 # ---------- API pública ----------
 
 ## Volta o desafio ao início (fecha as portas e reseta os elementos).
+## Puzzle concluído é definitivo: nem morte nem queda desfazem.
 func reset_puzzle() -> void:
+	if is_completed:
+		return
 	_timer.stop()
 	if is_solved:
 		is_solved = false
@@ -148,6 +168,42 @@ func _solve() -> void:
 	_timer.stop()
 	_set_doors(true)
 	solved.emit()
+	# porta manual: falta o jogador abrir
+	if open_doors_on_solve or doors.is_empty():
+		_complete()
+
+func _on_door_opened() -> void:
+	if is_solved:
+		_complete()
+
+func _complete() -> void:
+	if not latch or is_completed:
+		return
+	is_completed = true
+	Events.puzzle_solved.emit(_id)
+	Events.checkpoint_requested.emit(_checkpoint_position())
+
+func _checkpoint_position() -> Vector2:
+	if checkpoint_point != null:
+		return checkpoint_point.global_position
+	var root := get_parent() as Node2D
+	if root == null:
+		root = owner as Node2D
+	return root.global_position
+
+# renascendo num checkpoint: elementos e portas voltam como concluídos, sem novo save
+func _restore_solved() -> void:
+	for el in elements:
+		if not is_instance_valid(el):
+			continue
+		if el.has_method("restore_solved"):
+			el.restore_solved()
+		_active[el] = true
+	# abre também as manuais: pra concluir o jogador já tinha aberto
+	for door in doors:
+		if is_instance_valid(door):
+			door.unlock()
+			door.open()
 
 func _unsolve() -> void:
 	is_solved = false

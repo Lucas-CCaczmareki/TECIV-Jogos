@@ -7,7 +7,9 @@ var _companion_spawn_pending := false
 func _ready() -> void:
 	var slime_spawn := get_node_or_null("SlimePosition1") as Marker2D
 	if slime_spawn != null:
-		var slime := slime_scene.instantiate() as Node2D
+		var slime := slime_scene.instantiate() as Enemy
+		# nasce por código mas é inimigo do mapa: derrotado, não volta
+		slime.persist_id = StringName("%s:SlimePosition1" % scene_file_path)
 		add_child(slime)
 		slime.global_position = slime_spawn.global_position
 
