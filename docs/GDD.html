@@ -889,7 +889,7 @@
           <p><b>Design:</b> <span data-e="">Lobo espectral silencioso, geralmente se comunica por postura, olhar e ação. Quando estritamente necessário usa a linguagem humana</span></p>
           <br>
           <p><b>Função no jogo:</b> <span data-e="">Companion controlável por menu contextual (mover, esquivar, atacar, ficar parado e 2 habilidades especiais equipadas, 3 com a Runa extra). 
-            Fora de combate, segue o jogador por IA simples. Sua vida é ligada à do protagonista. Possui barra de vida própria. A sua "barra de estamina" se traduz
+            Fora de combate, segue o jogador. Em combate, quando o jogador não está comandando, age sozinho: morde, esquiva de golpes avisados, protege o jogador, flanqueia e recua com pouca vida, sem gastar Vínculo e sem usar habilidades. Sua vida é ligada à do protagonista. Possui barra de vida própria. A sua "barra de estamina" se traduz
             em um limite de ações que podem ser realizadas quando sua habilidade de desacelerar o tempo é utilizada.</span></p>
           <br>
           <p><b>Natureza:</b> <span data-e="">Espírito místico criado para manter a ordem e o equilíbrio da torre. 
@@ -970,6 +970,7 @@
       <div class="box">
         <h3>Visão geral</h3>
         <p data-e="">Os inimigos têm comportamento controlado por IA e barra de vida sobre a cabeça. Atributos gerais: dano, vida, velocidade de movimento e tamanho (outros a definir). Dropam vida (comum) ou power-up temporário (raro). Dois tipos estão definidos, um corpo a corpo e um à distância; os demais ainda não foram desenvolvidos.</p>
+        <p data-e=""><strong>Aviso antes do golpe:</strong> todo inimigo pode avisar o ataque com um "!" sobre a cabeça, por um tempo próprio de cada tipo (Soldado A: 0,3 s, parado; Slime: 0,12 s). O aviso dá tempo de reação ao jogador e ao lobo, que esquiva sozinho. Atordoar ou congelar o inimigo durante o aviso cancela o golpe.</p>
       </div>
       <h3>Tipos</h3>
 
@@ -2073,6 +2074,8 @@
         <li data-e=""><strong>Ficar parado:</strong> se o lobo foi movido durante o menu, ele fica onde foi deixado ao fechar (só fora de combate). C o chama de volta.</li>
         <li data-e=""><strong>Habilidades iniciais:</strong> Trocar posição e Atrair inimigos. Restringir inimigos e Proteger aliados são liberadas ao longo da partida. A troca de habilidades equipadas é feita no inventário.</li>
         <li data-e=""><strong>Custos:</strong> cada habilidade tem um custo próprio de Vínculo, ajustado em playtest.</li>
+        <li data-e=""><strong>Sozinho em combate:</strong> com o menu fechado, o lobo decide o que fazer: morde o inimigo mais relevante (com um intervalo entre mordidas, de graça), esquiva quando um inimigo avisa um golpe nele, fica entre o jogador e um inimigo quando o jogador está ferido, vai pelas costas de quem está atacando o jogador e recua para trás do jogador com pouca vida. Nunca sai da área da tela em volta do jogador. Mordidas pelo menu continuam imediatas e no alvo escolhido.</li>
+        <li data-e=""><strong>Chamar (C) em combate:</strong> o lobo volta para o jogador, fica com ele por cerca de 3 segundos e depois volta a agir sozinho.</li>
       </ul>
       </div>
 

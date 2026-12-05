@@ -1095,6 +1095,19 @@
         </tr>
 
         <tr>
+          <td><code>DodgeComponent</code></td>
+          <td>
+            Esquiva de qualquer personagem (Player, lobo e, no futuro, inimigos): duração, distância ou velocidade,
+            cooldown, janela de i-frames (Hurtbox), janela <code>airborne</code> (o esgoto não pega), atravessar corpos
+            e ignorar empurrão. Custo, input, animação e efeitos ficam no dono.
+          </td>
+          <td>
+            <code>start(direção) → bool</code>, <code>step(delta) → velocidade</code>, <code>stop()</code>,
+            <code>can_start()</code>. Signals: <code>started</code>, <code>ended</code>. Tempo do dono:
+            <code>Character._dodge_time_factor()</code>.
+          </td>
+        </tr>
+        <tr>
           <td><code>modifiers</code> (em <code>Character</code>)</td>
           <td>
             Dicionário de multiplicadores e flags que itens alteram: <code>ammo_mult</code>, <code>cooldown_mult</code>,
@@ -1200,7 +1213,7 @@
               1,
               0,
               "glob",
-              "Events\nautoload, só signals\nenemy_died · room_started\nroom_cleared · chunk_changed\nboss_started · boss_defeated\nwolf_menu_opened/closed\nrun_failed · objective_changed",
+              "Events\nautoload, só signals\nenemy_died · room_started\nroom_cleared · chunk_changed\nboss_started · boss_defeated\nwolf_menu_opened/closed\nrun_failed · objective_changed\nenemy_attack_telegraphed/_ended",
               { rs: 6, h: 680 },
             ],
             ["c0", 2, 0, "no", "Room\ncontabiliza enemy_died"],
@@ -1234,6 +1247,11 @@
           <li>
             Puzzles têm o próprio canal local: elementos avisam o <code>PuzzleController</code>, que avisa a
             <code>Door</code> (ver 11).
+          </li>
+          <li>
+            Aviso de ataque: <code>enemy_attack_telegraphed(enemy_id, from, to, radius, delay)</code> descreve a zona de
+            perigo do golpe (uma cápsula de <code>from</code> a <code>to</code> com raio <code>radius</code>) e quanto falta
+            para o dano; <code>enemy_attack_ended(enemy_id)</code> a remove. Quem ouve hoje: a IA do lobo (ver 08).
           </li>
         </ul>
       </div>
@@ -1674,7 +1692,8 @@
         </div>
       </div>
       <p>
-        Fora do menu, o lobo age sozinho: segue o jogador. Ao abrir o menu, o tempo desacelera e o jogador passa a
+        Fora do menu, o lobo age sozinho: fora de combate segue o jogador; em combate, a IA autônoma
+        (<code>WolfBrain</code>) decide o que fazer. Ao abrir o menu, o tempo desacelera e o jogador passa a
         controlar o lobo diretamente por um período limitado, gastando <b>Vínculo</b> enquanto o menu está aberto e a cada ação
         (ataque e habilidades).
       </p>
@@ -1689,7 +1708,7 @@
           gx: 80,
           aria: "Estados do lobo",
           n: [
-            ["fo", 0, 1, "no", "FOLLOW\nsegue a distância fixa"],
+            ["fo", 0, 1, "no", "FOLLOW\nsegue o jogador\nem combate: IA (WolfBrain)"],
             ["cm", 1.5, 1, "comp", "COMMANDED\nWASD move · skills 1 2 3\nrelógio em contagem"],
             ["sk", 1.5, 0, "no", "SKILL\ngasta Vínculo\naplica o efeito"],
             ["at", 3, 0, "no", "ATTACK\nvai ao alvo e golpeia"],
@@ -1723,7 +1742,8 @@
         <b>Esquiva:</b> no menu, <code>dodge</code> + WASD. Gasta Vínculo (<code>dodge_cost</code>), percorre
         <code>dodge_distance</code> em tempo real, com i-frames e <code>airborne</code> (atravessa o esgoto), passa através
         de inimigos e ignora empurrão, como a do Player. O sprite fica parcialmente transparente e deixa um rastro de
-        vento. <code>Companion.dodge(direção)</code> serve também à IA futura.
+        vento. A parte comum fica no <code>DodgeComponent</code> (o mesmo do Player); <code>Companion.dodge(direção)</code>
+        serve ao menu e à IA.
       </p>
       <p>
         <b>Fila de ataques:</b> o <code>WolfCommandController</code> guarda as ordens clicadas durante um ATTACK
@@ -1732,6 +1752,69 @@
         (<code>attack_finished(interrupted)</code>) limpam a fila com <code>StaminaComponent.refund</code>.
         <code>WolfAttackQueueMarkers</code> desenha a ordem sobre os alvos.
       </p>
+      <h3>IA autônoma (Utility AI)</h3>
+      <p>
+        O <code>WolfBrain</code> é filho do <code>Companion</code>, como o <code>WolfCommandController</code>. Ele só age
+        com o lobo livre (FOLLOW) e em combate: menu aberto, ordem de ataque, HOLD, stun e morte o deixam parado. Não gasta
+        Vínculo e não usa skills. A cada 0,2 s cada ação dá uma nota (0 = não dá), a maior vence e a ação atual ganha um
+        bônus de compromisso. As ações são <code>WolfAction</code> (<code>Resource</code>, em
+        <code>resources/wolf_ai/</code>), com os ajustes no Inspector, e mexem no lobo pela API <code>ai_*</code> do
+        <code>Companion</code>.
+      </p>
+      <table>
+        <tr>
+          <th>Ação</th>
+          <th>Quando</th>
+          <th>O que faz</th>
+        </tr>
+        <tr>
+          <td>Reagrupar</td>
+          <td>Nota mínima sempre; cresce perto da borda da coleira; vence tudo (menos a esquiva) depois do C.</td>
+          <td>Segue o jogador.</td>
+        </tr>
+        <tr>
+          <td>Morder</td>
+          <td>
+            Inimigo em alerta por perto, mordida fora do cooldown (<code>cooldown</code>, 1,2 s). Prefere quem ataca o
+            jogador. Ignora inimigos congelados e quem está avisando um golpe no próprio lobo.
+          </td>
+          <td>O mesmo golpe da ordem do menu, de graça (estado ATTACK com <code>_attack_by_ai</code>).</td>
+        </tr>
+        <tr>
+          <td>Esquivar</td>
+          <td>Pés do lobo numa zona de perigo avisada, faltando até <code>react_window</code> para o dano.</td>
+          <td>Esquiva de lado, longe da linha do golpe, sem parede no caminho e dentro da coleira.</td>
+        </tr>
+        <tr>
+          <td>Recuar</td>
+          <td>Pouca vida (vidas conectadas) e inimigo perto.</td>
+          <td>Vai para trás do jogador, do lado oposto aos inimigos.</td>
+        </tr>
+        <tr>
+          <td>Proteger</td>
+          <td>Inimigo com o jogador como alvo perto dele; vale mais com o jogador ferido.</td>
+          <td>Fica entre o jogador e o inimigo.</td>
+        </tr>
+        <tr>
+          <td>Flanquear</td>
+          <td>Inimigo focado no jogador; vale menos com o jogador ferido.</td>
+          <td>Vai para as costas do inimigo e espera a mordida ficar pronta.</td>
+        </tr>
+      </table>
+      <ul>
+        <li>
+          <b>Coleira da tela:</b> o lobo fica num retângulo em volta do jogador do tamanho da área visível da câmera ×
+          <code>leash_screen_fraction</code> (0,8), lido em tempo real. Nenhum destino da IA sai dele.
+        </li>
+        <li>
+          <b>C em combate:</b> o lobo volta para o jogador e fica com ele <code>recall_hold_time</code> (3 s) depois de
+          chegar perto; então a IA volta a decidir.
+        </li>
+        <li>
+          <b>Percepção:</b> inimigos em alerta (grupo <code>"enemy"</code>) e os avisos de ataque do <code>Events</code>.
+        </li>
+        <li><b>Debug:</b> <code>show_wolf_ai_debug</code> no grupo "Testes" do <code>World</code> mostra a ação e as notas sobre o lobo.</li>
+      </ul>
       <h3>Ciclo do menu</h3>
       <div class="fx" id="d11"></div>
       <script>
@@ -1902,6 +1985,14 @@
             <li>
               <b>Controle de IA:</b> <code>stun(t)</code> e <code>freeze(t)</code> interrompem qualquer estado e
               devolvem ao CHASE.
+            </li>
+            <li>
+              <b>Aviso do ataque (telegraph):</b> padrão de todo inimigo. A classe filha chama
+              <code>_start_telegraph(from, to, raio)</code> ao decidir atacar, avança com <code>_tick_telegraph</code> e
+              golpeia em <code>_on_telegraph_finished()</code>. Durante o aviso aparece um "!" sobre a cabeça e o
+              <code>Events</code> anuncia a zona de perigo. Stun, freeze e morte cancelam o aviso. Tempo em
+              <code>telegraph_time</code> (<code>@export</code>): Slime 0,12 s, Soldado A 0,3 s. A zona do Soldado A vem da
+              área de dano da arma (<code>MeleeWeapon.hit_profile()</code>).
             </li>
             <li><b>Cobertura:</b> pontos <code>Marker2D</code> na chunk, escolhidos pelo Soldado B.</li>
           </ul>
