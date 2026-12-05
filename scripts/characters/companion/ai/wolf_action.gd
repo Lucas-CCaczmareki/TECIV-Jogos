@@ -10,6 +10,9 @@ class_name WolfAction
 @export var display_name: String = ""
 ## Peso da ação: multiplica a nota
 @export var weight: float = 1.0
+## Urgente: a nota é checada a cada frame, não só a cada decision_interval (ex: esquivar,
+## que tem uma janela curta pra acontecer)
+@export var urgent: bool = false
 
 ## Nota desta ação agora (0 = não dá). brain traz o lobo, o jogador, inimigos e ameaças
 func score(_brain: WolfBrain) -> float:

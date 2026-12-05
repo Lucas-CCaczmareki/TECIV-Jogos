@@ -204,7 +204,7 @@ func _update_movement(_delta: float) -> void:
 	match state:
 		State.FOLLOW:
 			if ai_on:
-				brain.act(_delta) # em combate: a IA decide (seguir é uma das ações)
+				brain.act(_delta) # em combate: a IA decide (seguir o jogador só depois do C)
 			else:
 				_follow_player()
 		State.COMMANDED:

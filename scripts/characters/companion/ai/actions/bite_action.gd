@@ -11,6 +11,8 @@ class_name BiteAction
 @export var max_distance: float = 650.0
 ## Bônus (multiplica) pra quem está com o jogador como alvo
 @export var targets_player_bonus: float = 1.5
+## Bônus (multiplica) pro alvo já escolhido: o lobo continua a luta com o mesmo inimigo
+@export var focus_bonus: float = 1.5
 ## Com a vida (fração) abaixo disso o lobo evita morder (Recuar cuida dele)
 @export_range(0.0, 1.0) var low_health: float = 0.3
 ## Desiste de alcançar o alvo depois de tanto tempo (s)
@@ -33,6 +35,8 @@ func score(brain: WolfBrain) -> float:
 func start(brain: WolfBrain) -> void:
 	_target = _pick_target(brain).get("enemy")
 	_started = _target != null and brain.wolf.ai_bite(_target, give_up_time)
+	if _started:
+		brain.focus_target = _target # escolheu: fica nessa luta (RegroupAction)
 
 func update(brain: WolfBrain, _delta: float) -> bool:
 	if not _started:
@@ -55,6 +59,7 @@ func can_interrupt(brain: WolfBrain) -> bool:
 func _pick_target(brain: WolfBrain) -> Dictionary:
 	var best := {}
 	var wolf_feet := brain.wolf_feet()
+	var focus: Enemy = brain.focus_target if brain.has_focus() else null
 	for enemy in brain.alert_enemies():
 		var feet := brain.feet_of(enemy)
 		var dist := wolf_feet.distance_to(feet)
@@ -68,6 +73,8 @@ func _pick_target(brain: WolfBrain) -> Dictionary:
 		var value := 1.0 - dist / max_distance * 0.7 # longe ainda vale um pouco
 		if enemy.target == brain.player:
 			value *= targets_player_bonus
+		if enemy == focus:
+			value *= focus_bonus
 		if best.is_empty() or value > best["value"]:
 			best = {"enemy": enemy, "value": value}
 	return best

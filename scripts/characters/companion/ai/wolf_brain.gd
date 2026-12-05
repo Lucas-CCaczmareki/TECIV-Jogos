@@ -17,6 +17,8 @@ class_name WolfBrain
 # ==============================================================================
 # AJUSTES (editáveis no Inspector)
 # ==============================================================================
+## Liga a IA. Desligada, em combate o lobo só segue o jogador (como antes da IA)
+@export var enabled: bool = true
 ## Ações que a IA pode escolher (cada uma um .tres em resources/wolf_ai/)
 @export var actions: Array[WolfAction] = []
 ## De quanto em quanto tempo (s) as notas são recalculadas
@@ -25,6 +27,9 @@ class_name WolfBrain
 @export var commitment_bonus: float = 0.15
 
 @export_group("Coleira (tela)")
+## Em combate a coleira limita o lobo (as ações não levam ele pra fora da tela).
+## Desligada: em combate o lobo vai aonde a luta estiver; só o C ou o fim do combate trazem ele de volta
+@export var combat_leash: bool = false
 ## O lobo fica dentro de um retângulo em volta do jogador: esta fração da área visível
 ## da câmera (1 = a tela inteira). A câmera tem que continuar mostrando o lobo
 @export_range(0.2, 1.0) var leash_screen_fraction: float = 0.8
@@ -53,6 +58,9 @@ var scores := {} # WolfAction -> última nota (overlay de debug)
 var threats := {} # enemy_id -> {"from", "to", "radius", "hit_time"} (avisos de ataque ativos)
 var clock := 0.0 # tempo de jogo desde o início (as ações marcam cooldowns com isso)
 var recall_state: Recall = Recall.NONE
+## Inimigo que o lobo escolheu pra lutar (a Morder marca). Entre uma mordida e outra o
+## lobo fica perto dele em vez de voltar pro jogador (ver HoldFightAction)
+var focus_target: Enemy
 var _recall_timer := 0.0
 var _decision_timer := 0.0
 var _debug_label: Label
@@ -78,7 +86,7 @@ func _ready() -> void:
 # ==============================================================================
 ## A IA está no controle agora (o Companion chama think/act só quando true)
 func is_active() -> bool:
-	if not is_instance_valid(wolf) or wolf.state == Companion.State.DEAD:
+	if not enabled or not is_instance_valid(wolf) or wolf.state == Companion.State.DEAD:
 		return false
 	if not _find_player():
 		return false
@@ -91,7 +99,7 @@ func think(delta: float) -> void:
 	_expire_threats()
 	_update_recall(delta)
 	_decision_timer -= delta
-	if _decision_timer <= 0.0 or current == null:
+	if _decision_timer <= 0.0 or current == null or _urgent_wants_in():
 		_decision_timer = decision_interval
 		_decide()
 	_update_debug_label()
@@ -99,19 +107,20 @@ func think(delta: float) -> void:
 ## Executa a ação atual (move o lobo). Chamado no estado FOLLOW, depois do think()
 func act(delta: float) -> void:
 	if current == null:
-		wolf.ai_follow()
+		wolf.ai_move_to(wolf_feet()) # nenhuma ação: espera parado (seguir o jogador é o C)
 		return
 	if not current.update(self, delta):
 		current.stop(self)
 		current = null
 		_decision_timer = 0.0 # escolhe outra já no próximo frame
-		wolf.ai_follow()
+		wolf.ai_move_to(wolf_feet())
 
 ## Para tudo (menu abriu, ordem de ataque, combate acabou, morte)
 func interrupt() -> void:
 	if current:
 		current.stop(self)
 	current = null
+	focus_target = null # o jogador assumiu (ou a luta acabou): escolhe de novo depois
 	_decision_timer = 0.0
 	_update_debug_label()
 
@@ -119,12 +128,20 @@ func interrupt() -> void:
 func force_recall() -> void:
 	recall_state = Recall.RETURNING
 	_recall_timer = 0.0
+	focus_target = null
 	if current and current.can_interrupt(self):
 		interrupt()
 
 # ==============================================================================
 # DECISÃO
 # ==============================================================================
+# alguma ação urgente (que não é a atual) quer entrar agora
+func _urgent_wants_in() -> bool:
+	for action in actions:
+		if action.urgent and action != current and action.score(self) > 0.0:
+			return true
+	return false
+
 func _decide() -> void:
 	if current and not current.can_interrupt(self):
 		return
@@ -176,6 +193,20 @@ func alert_enemies() -> Array[Enemy]:
 		list.append(enemy)
 	return list
 
+## O alvo escolhido ainda vale: vivo, em alerta, não congelado e dentro da coleira.
+## Senão é esquecido
+func has_focus() -> bool:
+	if focus_target == null:
+		return false
+	var valid := is_instance_valid(focus_target) and not focus_target.is_queued_for_deletion() \
+		and focus_target.health.health > 0 \
+		and focus_target.state != Enemy.State.IDLE and focus_target.state != Enemy.State.DEAD \
+		and focus_target.state != Enemy.State.FREEZE \
+		and leash_ratio(feet_of(focus_target)) <= 1.0
+	if not valid:
+		focus_target = null
+	return valid
+
 func health_ratio(character: Character) -> float:
 	return float(character.health.health) / maxf(1.0, float(character.health.max_health))
 
@@ -188,12 +219,16 @@ func leash_extents() -> Vector2:
 
 ## Quão perto da borda da coleira o ponto está (0 = no jogador, 1 = na borda, >1 = fora)
 func leash_ratio(point: Vector2) -> float:
+	if not combat_leash:
+		return 0.0 # coleira desligada: tudo "perto do jogador"
 	var ext := leash_extents()
 	var offset := (point - player_feet()).abs()
 	return maxf(offset.x / ext.x, offset.y / ext.y)
 
 ## Traz o ponto pra dentro da coleira (margin < 1 deixa uma folga da borda)
 func clamp_to_leash(point: Vector2, margin := 0.9) -> Vector2:
+	if not combat_leash:
+		return point
 	var ext := leash_extents() * margin
 	var center := player_feet()
 	return Vector2(clampf(point.x, center.x - ext.x, center.x + ext.x), clampf(point.y, center.y - ext.y, center.y + ext.y))

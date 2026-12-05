@@ -12,15 +12,16 @@
 [ext_resource type="Script" uid="uid://cgnm36qyuwdbe" path="res://scripts/characters/components/hitbox.gd" id="12_hitbox"]
 [ext_resource type="Script" uid="uid://ckfo8x5vmwxsg" path="res://scripts/characters/companion/wolf_command_controller.gd" id="20_wcmd"]
 [ext_resource type="Shader" uid="uid://c7mmqwx36vc37" path="res://scripts/shaders/character_fx.gdshader" id="21_stun"]
-[ext_resource type="Script" path="res://scripts/characters/components/dodge_component.gd" id="30_dodge"]
-[ext_resource type="Script" path="res://scripts/characters/companion/ai/wolf_brain.gd" id="31_brain"]
-[ext_resource type="Script" path="res://scripts/characters/companion/ai/wolf_action.gd" id="32_action"]
+[ext_resource type="Script" uid="uid://bcqblqq1ltyma" path="res://scripts/characters/components/dodge_component.gd" id="30_dodge"]
+[ext_resource type="Script" uid="uid://d24033hhcbjhm" path="res://scripts/characters/companion/ai/wolf_brain.gd" id="31_brain"]
+[ext_resource type="Script" uid="uid://pw0i5wyhrbli" path="res://scripts/characters/companion/ai/wolf_action.gd" id="32_action"]
 [ext_resource type="Resource" path="res://resources/wolf_ai/regroup.tres" id="33_regroup"]
 [ext_resource type="Resource" path="res://resources/wolf_ai/bite.tres" id="34_bite"]
 [ext_resource type="Resource" path="res://resources/wolf_ai/dodge.tres" id="35_dodge"]
 [ext_resource type="Resource" path="res://resources/wolf_ai/retreat.tres" id="36_retreat"]
 [ext_resource type="Resource" path="res://resources/wolf_ai/guard.tres" id="37_guard"]
 [ext_resource type="Resource" path="res://resources/wolf_ai/flank.tres" id="38_flank"]
+[ext_resource type="Resource" path="res://resources/wolf_ai/hold_fight.tres" id="39_hold"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_stun"]
 shader = ExtResource("21_stun")
@@ -695,19 +696,14 @@ max_stamina = 500.0
 regen_rate = 150.0
 metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
 
-[node name="WolfBrain" type="Node" parent="."]
+[node name="WolfBrain" type="Node" parent="." unique_id=793637865]
 script = ExtResource("31_brain")
-actions = Array[ExtResource("32_action")]([ExtResource("33_regroup"), ExtResource("34_bite"), ExtResource("35_dodge"), ExtResource("36_retreat"), ExtResource("37_guard"), ExtResource("38_flank")])
+actions = Array[ExtResource("32_action")]([ExtResource("33_regroup"), ExtResource("34_bite"), ExtResource("35_dodge"), ExtResource("36_retreat"), ExtResource("37_guard"), ExtResource("38_flank"), ExtResource("39_hold")])
 
-[node name="DodgeComponent" type="Node" parent="."]
+[node name="DodgeComponent" type="Node" parent="." unique_id=1360868549]
 script = ExtResource("30_dodge")
 duration = 0.3
 distance = 260.0
-iframe_start = 0.1
-iframe_end = 0.9
-airborne_start = 0.1
-airborne_end = 0.9
-clear_knockback_on_start = true
 ignore_knockback = true
 phase_mask = 32
 

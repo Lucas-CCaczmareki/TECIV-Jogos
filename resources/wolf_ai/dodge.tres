@@ -6,3 +6,4 @@
 script = ExtResource("1_action")
 display_name = "Esquivar"
 weight = 10.0
+urgent = true
