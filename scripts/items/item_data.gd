@@ -26,6 +26,8 @@ enum Type { HEAL, CONSUMABLE, PERMANENT }
 @export var cooldown_mult := 1.0 # espera entre disparos
 @export_range(0.0, 1.0, 0.01) var shield_percent := 0.0 # escudo nos dois, fração da vida máxima
 
+@export var pulse_damage := 0.0 # Pulso temporal: dano nos inimigos visíveis na tela
+
 @export_group("Power-up permanente")
 @export var ammo_mult := 1.0 # tamanho do pente (arredonda pra cima)
 @export var bond_mult := 1.0 # barra de Vínculo do lobo
@@ -42,6 +44,8 @@ func apply(player: Character, companion: Character) -> void:
 		player.health.heal_percent(heal_player)
 	if heal_companion > 0.0 and companion != null:
 		companion.health.heal_percent(heal_companion)
+	if pulse_damage > 0.0 and player != null:
+		_pulse(player)
 	if shield_percent > 0.0:
 		_shield(player)
 		_shield(companion)
@@ -71,6 +75,16 @@ func _refill_weapons(player: Character) -> void:
 	for weapon in weapon_manager.slots:
 		if weapon is RangedWeapon:
 			weapon.refill()
+
+# dano em todo inimigo que aparece na tela
+func _pulse(player: Character) -> void:
+	var viewport := player.get_viewport()
+	var screen := viewport.get_canvas_transform().affine_inverse() * viewport.get_visible_rect()
+	for node in player.get_tree().get_nodes_in_group("enemy"):
+		var enemy := node as Enemy
+		if enemy != null and screen.has_point(enemy.global_position):
+			SkillFX.burst(enemy.get_parent().get_parent(), enemy.global_position, color, 24, 200.0)
+			enemy.take_damage(roundi(pulse_damage))
 
 # mesmo escudo da skill Proteger (o HealthComponent conta a duração)
 func _shield(character: Character) -> void:

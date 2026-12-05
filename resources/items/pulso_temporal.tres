@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pulso_temporal"
+display_name = "Pulso temporal"
+description = "Causa dano em todos os inimigos visíveis na tela."
+type = 1
+color = Color(1, 0.95, 0.55, 1)
+pulse_damage = 55.0

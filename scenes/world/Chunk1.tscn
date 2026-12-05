@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" uid="uid://balpjudmjcb5b" path="res://scenes/characters/enemies/SoldierA_Sword.tscn" id="25_n765f"]
 [ext_resource type="PackedScene" path="res://scenes/world/ChunkExit.tscn" id="30_chunkexit"]
 [ext_resource type="Script" uid="uid://g2mm6bioifvi" path="res://scripts/world/player_barrier.gd" id="90_barreira"]
+[ext_resource type="PackedScene" path="res://scenes/combat/weapons/Shotgun.tscn" id="reward_shotgun"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_63kva"]
 size = Vector2(39.666687, 3.4717407)
@@ -5037,6 +5038,8 @@ player_can_open = false
 [node name="Chest" parent="." unique_id=571007979 instance=ExtResource("9_d6rck")]
 position = Vector2(180.00003, -179.2)
 reward_id = &"w"
+weapon_scene = ExtResource("reward_shotgun")
+weapon_name = "Escopeta"
 
 [node name="Test" parent="." unique_id=1338832582 instance=ExtResource("10_fo6r2")]
 position = Vector2(823.2, -405.19998)

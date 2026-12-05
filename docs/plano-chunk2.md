@@ -163,7 +163,9 @@ quando fizer sentido).
 ## Pendências
 - **Boss:** a sala está vazia, só com o `BossSpawn`. Se usar `Room`, ela precisa de `RoomSpawn`.
 - **Depois do boss:** o Chunk2 não tem `ChunkExit`.
-- **Recompensas dos baús:** os 6 abrem sem dar nada; ligar pelo `reward_id`.
+- **Recompensas dos baús (feito):** `c2_ilha` SMG, `c2_torre` Sniper, `c2_alcova` Cartucheira, `c2_sala_l` Elo
+  reforçado, `c2_lateral` Runa extra, `c2_puzzle` Coldre extra; o baú do Chunk1 dá a Escopeta. Configuradas no
+  próprio baú (`weapon_scene`/`item`). O Pulso temporal fica solto antes da porta do boss.
 - **Lobo:** definir onde liberar Restringir, Proteger e a Runa extra.
 - **Arte:** totens.
 

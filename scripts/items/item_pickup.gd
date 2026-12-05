@@ -10,11 +10,18 @@ class_name ItemPickup
 ## Peso mínimo no sorteio, pra qualquer opção poder sair mesmo com a vida cheia
 @export var base_weight := 0.1
 
+var _id: StringName # só item colocado na cena: coletado, não volta (drop não é salvo)
+
 @onready var _icon: Polygon2D = $Icone
 @onready var _outline: Polygon2D = $Contorno
 
 func _ready() -> void:
 	super()
+	if owner != null:
+		_id = Game.persistent_id(self)
+		if Game.is_consumed(_id):
+			queue_free()
+			return
 	if not random_items.is_empty():
 		item = _pick()
 	if item == null:
@@ -48,6 +55,8 @@ func interact(actor: Node) -> void:
 		_:
 			item.apply(actor as Character, _companion())
 	Events.progress_notice.emit(item.display_name)
+	if _id != &"":
+		Events.object_consumed.emit(_id)
 	super(actor)
 
 func _inventory(actor: Node) -> Inventory:

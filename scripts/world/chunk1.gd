@@ -23,12 +23,6 @@ func _ready() -> void:
 	else:
 		puzzle_controller.solved.connect(_on_puzzle_2_solved)
 
-	var reward_chest := get_node_or_null("Chest") as Chest
-	if reward_chest == null:
-		push_error("Chunk1 precisa de um Chest para a recompensa do Puzzle 2.")
-	else:
-		reward_chest.collected.connect(_on_puzzle_2_chest_collected)
-
 	super()
 
 func _on_companion_encounter_body_entered(body: Node2D) -> void:
@@ -56,13 +50,3 @@ func _on_puzzle_2_solved() -> void:
 	if Game.puzzle_2_completed:
 		return
 	Game.puzzle_2_completed = true
-
-func _on_puzzle_2_chest_collected(actor: Node, reward_type: int, _reward_id: StringName, _amount: float) -> void:
-	if reward_type != Chest.RewardType.WEAPON:
-		return
-
-	var weapon_manager := actor.get_node_or_null("WeaponManager") as WeaponManager
-	if weapon_manager == null:
-		push_error("Não foi possível desbloquear as armas: WeaponManager não encontrado no ator.")
-		return
-	weapon_manager.unlock_configured_weapons()

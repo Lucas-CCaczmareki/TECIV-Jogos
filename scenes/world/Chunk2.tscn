@@ -20,6 +20,14 @@
 [ext_resource type="Script" uid="uid://diilqg8oy5og7" path="res://scripts/puzzles/puzzle_controller.gd" id="puzzle_ctrl"]
 [ext_resource type="Script" uid="uid://c28bw503hk2pu" path="res://scripts/puzzles/timed_spikes.gd" id="timed_spikes"]
 [ext_resource type="PackedScene" path="res://scenes/puzzles/Totem.tscn" id="totem"]
+[ext_resource type="PackedScene" path="res://scenes/combat/weapons/Smg.tscn" id="reward_smg"]
+[ext_resource type="PackedScene" path="res://scenes/combat/weapons/Sniper.tscn" id="reward_sniper"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/ItemPickup.tscn" id="item_pickup"]
+[ext_resource type="Resource" path="res://resources/items/cartucheira.tres" id="item_cartucheira"]
+[ext_resource type="Resource" path="res://resources/items/elo_reforcado.tres" id="item_elo_reforcado"]
+[ext_resource type="Resource" path="res://resources/items/runa_extra.tres" id="item_runa_extra"]
+[ext_resource type="Resource" path="res://resources/items/coldre_extra.tres" id="item_coldre_extra"]
+[ext_resource type="Resource" path="res://resources/items/pulso_temporal.tres" id="item_pulso_temporal"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_54snl"]
 texture = ExtResource("3_x223h")
@@ -7273,31 +7281,37 @@ y_sort_enabled = true
 position = Vector2(216, 98.6)
 reward_type = 1
 reward_id = &"c2_puzzle"
+item = ExtResource("item_coldre_extra")
 
 [node name="Bau_Ilha" parent="Baus" unique_id=1300873219 instance=ExtResource("chest")]
 position = Vector2(43.2, 909.8)
-reward_type = 1
 reward_id = &"c2_ilha"
+weapon_scene = ExtResource("reward_smg")
+weapon_name = "SMG"
 
 [node name="Bau_Torre" parent="Baus" unique_id=601219414 instance=ExtResource("chest")]
 position = Vector2(1128, 78)
-reward_type = 1
 reward_id = &"c2_torre"
+weapon_scene = ExtResource("reward_sniper")
+weapon_name = "Sniper"
 
 [node name="Bau_Alcova" parent="Baus" unique_id=1642330462 instance=ExtResource("chest")]
 position = Vector2(1048, 846)
 reward_type = 1
 reward_id = &"c2_alcova"
+item = ExtResource("item_cartucheira")
 
 [node name="Bau_SalaL" parent="Baus" unique_id=581330918 instance=ExtResource("chest")]
 position = Vector2(904, 1198)
 reward_type = 1
 reward_id = &"c2_sala_l"
+item = ExtResource("item_elo_reforcado")
 
 [node name="Bau_Lateral" parent="Baus" unique_id=190588712 instance=ExtResource("chest")]
 position = Vector2(1064, 1230)
 reward_type = 1
 reward_id = &"c2_lateral"
+item = ExtResource("item_runa_extra")
 
 [node name="Puzzle_Boss" type="Node2D" parent="." unique_id=1402525131]
 y_sort_enabled = true
@@ -7389,3 +7403,8 @@ disable_collision_for_test = false
 
 [node name="BossSpawn" type="Marker2D" parent="." unique_id=1862047315]
 position = Vector2(664, 1784)
+
+[node name="PulsoTemporal" parent="." unique_id=1224087765 instance=ExtResource("item_pickup")]
+position = Vector2(760, 1520)
+scale = Vector2(0.2, 0.2)
+item = ExtResource("item_pulso_temporal")
