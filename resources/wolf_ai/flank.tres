@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="FlankAction" format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/companion/ai/actions/flank_action.gd" id="1_action"]
+
+[resource]
+script = ExtResource("1_action")
+display_name = "Flanquear"
+weight = 0.8

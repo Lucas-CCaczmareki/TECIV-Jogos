@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="GuardAction" format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/companion/ai/actions/guard_action.gd" id="1_action"]
+
+[resource]
+script = ExtResource("1_action")
+display_name = "Proteger"
+weight = 0.9
