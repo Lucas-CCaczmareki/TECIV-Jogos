@@ -30,6 +30,17 @@ var state: State = State.IDLE:
 @export var lunge_delay: float = 0.12 # tempo entre começar o ataque e iniciar o avanço
 @export var lunge_duration: float = 0.15 # duração do movimento de avanço
 
+# Aviso antes do golpe (telegraph). Padrão de todo inimigo: a classe filha chama
+# _start_telegraph() quando decide atacar e desfere o golpe em _on_telegraph_finished().
+# Durante o aviso aparece um "!" sobre a cabeça e o Events avisa a zona de perigo (a IA do lobo esquiva)
+@export_group("Aviso do ataque")
+## Tempo (s) entre o aviso e o golpe. 0 = golpeia na hora, sem aviso
+@export var telegraph_time: float = 0.0
+## Mostra o "!" sobre a cabeça durante o aviso
+@export var show_telegraph_marker: bool = true
+## Cor do "!"
+@export var telegraph_marker_color: Color = Color(1.0, 0.35, 0.25)
+
 # Convivência entre inimigos. Raios em unidades locais (multiplicados pela escala do nó)
 @export_group("Desvio de outros inimigos")
 @export var personal_radius: float = 7.0 # espaço que cada inimigo ocupa
@@ -59,6 +70,11 @@ var _taunt_timer: float = 0.0 # tempo restante do Atrair (tempo de jogo)
 var _taunt_marker: Node2D # losango sobre a cabeça enquanto está atraído
 var target: Node2D = null
 var vision_ray: RayCast2D
+
+var is_telegraphing := false # entre o aviso e o golpe
+var _telegraph_timer: float = 0.0
+var _threat_active := false # zona de perigo anunciada no Events (até _end_threat)
+var _telegraph_marker: Label # "!" sobre a cabeça
 
 # ==============================================================================
 # CICLO DE VIDA E MÁQUINA DE ESTADOS
@@ -139,6 +155,7 @@ func _announce_alert(alerted: bool) -> void:
 func _exit_tree() -> void:
 	if _is_alert():
 		_announce_alert(false)
+	_end_threat() # nem uma zona de perigo "presa"
 
 # ==============================================================================
 # ATRAIR (skill do lobo, TDD 08/09): por um tempo, o alvo é quem atraiu
@@ -361,6 +378,84 @@ func _reset_lunge() -> void:
 # Quem tem arma/hitbox sobrescreve, chama super() e cancela o que for dele.
 func _cancel_attack() -> void:
 	_reset_lunge()
+	_cancel_telegraph()
+
+# ==============================================================================
+# AVISO DO ATAQUE (telegraph)
+# ==============================================================================
+# Fluxo na classe filha:
+#   1. decidiu atacar: _start_telegraph(from, to, raio). Fica parada/mirando (decisão dela)
+#   2. todo frame, no _update_movement dela: _tick_telegraph(delta) (ela escolhe o ponto do
+#      frame em que o tempo avança, pra manter a ordem do ataque dela)
+#   3. o tempo acabou: a base chama _on_telegraph_finished(), onde ela desfere o golpe
+#   4. o golpe acabou: _end_threat() (stun, freeze e morte já chamam via _cancel_attack)
+# A zona de perigo é uma "cápsula": o segmento from → to com raio radius (from == to: círculo)
+
+## Começa o aviso. duration < 0 = usa telegraph_time. Com tempo 0 golpeia na hora
+func _start_telegraph(from: Vector2, to: Vector2, radius: float, duration := -1.0) -> void:
+	var time := telegraph_time if duration < 0.0 else duration
+	_threat_active = true
+	Events.enemy_attack_telegraphed.emit(get_instance_id(), from, to, radius, time)
+	if time <= 0.0:
+		_on_telegraph_finished()
+		return
+	is_telegraphing = true
+	_telegraph_timer = time
+	_show_telegraph_marker(true)
+
+## Avança o aviso; quando acaba, chama _on_telegraph_finished()
+func _tick_telegraph(delta: float) -> void:
+	if not is_telegraphing:
+		return
+	_telegraph_timer -= delta
+	if _telegraph_timer <= 0.0:
+		is_telegraphing = false
+		_telegraph_timer = 0.0
+		_show_telegraph_marker(false)
+		_on_telegraph_finished()
+
+## Cancela o aviso e a zona de perigo (sem golpear)
+func _cancel_telegraph() -> void:
+	if is_telegraphing:
+		is_telegraphing = false
+		_telegraph_timer = 0.0
+		_show_telegraph_marker(false)
+	_end_threat()
+
+## O golpe avisado acabou: a zona de perigo some
+func _end_threat() -> void:
+	if not _threat_active:
+		return
+	_threat_active = false
+	Events.enemy_attack_ended.emit(get_instance_id())
+
+# método virtual: o aviso acabou, a classe filha desfere o golpe
+func _on_telegraph_finished() -> void:
+	pass
+
+# "!" sobre a cabeça, no mesmo esquema do losango do Atrair (tamanho fixo na tela)
+func _show_telegraph_marker(value: bool) -> void:
+	if not show_telegraph_marker:
+		return
+	if value and _telegraph_marker == null:
+		_telegraph_marker = Label.new()
+		_telegraph_marker.text = "!"
+		_telegraph_marker.add_theme_font_size_override("font_size", 30)
+		_telegraph_marker.add_theme_color_override("font_color", telegraph_marker_color)
+		_telegraph_marker.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.02))
+		_telegraph_marker.add_theme_constant_override("outline_size", 8)
+		_telegraph_marker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_telegraph_marker.z_index = 10
+		add_child(_telegraph_marker)
+		_telegraph_marker.size = Vector2(30, 40)
+		_telegraph_marker.pivot_offset = Vector2(15, 40)
+		_telegraph_marker.scale = Vector2.ONE / global_scale.abs()
+		var bar_offset := health_bar.position if health_bar else Vector2.ZERO
+		# o pivot (base do "!") fica centrado no x = 0, acima da barra de vida e do losango
+		# do Atrair (que vai até ~23 px de tela acima da barra)
+		_telegraph_marker.position = Vector2(-15.0, bar_offset.y - 26.0 / absf(global_scale.y) - 40.0)
+	if _telegraph_marker:
+		_telegraph_marker.visible = value
 
 # ==============================================================================
 # STUN E CONGELAMENTO (Restringir)

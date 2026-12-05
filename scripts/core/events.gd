@@ -28,6 +28,15 @@ signal enemy_alerted(enemy_id: int)
 @warning_ignore("unused_signal")
 signal enemy_calmed(enemy_id: int)
 
+# aviso de ataque (telegraph, padrão do Enemy): o golpe vai acertar a "cápsula" de from até to
+# com raio radius daqui a delay segundos. from == to: círculo. Quem ouve: a IA do lobo (esquiva)
+@warning_ignore("unused_signal")
+signal enemy_attack_telegraphed(enemy_id: int, from: Vector2, to: Vector2, radius: float, delay: float)
+
+# o golpe avisado acabou ou foi cancelado (stun, freeze, morte): a zona de perigo some
+@warning_ignore("unused_signal")
+signal enemy_attack_ended(enemy_id: int)
+
 # menu de comandos do lobo (TDD 04): pra quem não tem relação com o lobo (ex: música)
 @warning_ignore("unused_signal")
 signal wolf_menu_opened

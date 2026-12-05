@@ -62,13 +62,18 @@ func _update_movement(delta: float) -> void:
 	if is_instance_valid(target) and (state == State.CHASE or state == State.ATTACK):
 		weapon_manager.aim_at(target.global_position)
 
-	# Quando o alvo entra no alcance da espada, para e tenta atacar.
-	# (a arma emite attack_started, que leva pro estado ATTACK)
-	if state == State.CHASE and _has_target_in_attack_range():
+	# Quando o alvo entra no alcance da espada, para e avisa o golpe ("!", telegraph_time).
+	# No fim do aviso tenta atacar (a arma emite attack_started, que leva pro estado ATTACK).
+	# Durante o aviso fica parado e mirando, e golpeia mesmo se o alvo sair do alcance
+	if is_telegraphing:
+		move_velocity = Vector2.ZERO
+		_tick_telegraph(delta)
+	elif state == State.CHASE and _has_target_in_attack_range():
 		move_velocity = Vector2.ZERO
 
-		if is_instance_valid(_melee_weapon):
-			_melee_weapon.try_attack()
+		if is_instance_valid(_melee_weapon) and _melee_weapon.can_attack():
+			_stop_flank()
+			_start_attack_telegraph()
 
 	_update_animation()
 
@@ -151,11 +156,29 @@ func _has_target_in_attack_range() -> bool:
 	# Evita atacar um alvo que está atrás de uma parede
 	return _can_see(target)
 	
+# zona de perigo do golpe: do soldado até um pouco além da ponta da arma (mais o avanço)
+func _start_attack_telegraph() -> void:
+	var tip: Vector2 = _melee_weapon.tip.global_position if is_instance_valid(_melee_weapon.tip) else global_position
+	var direction := global_position.direction_to(target.global_position)
+	var reach := _melee_weapon.attack_range
+	var to := tip + direction * (reach * 0.5 + lunge_distance * absf(global_scale.x))
+	_start_telegraph(global_position, to, reach * 0.6)
+
+# fim do aviso: o golpe sai (se ainda estiver perseguindo: stun/freeze já cancelaram o aviso)
+func _on_telegraph_finished() -> void:
+	if state != State.CHASE or not is_instance_valid(_melee_weapon):
+		_end_threat()
+		return
+	_melee_weapon.try_attack()
+	if not _melee_weapon.is_attacking:
+		_end_threat() # a arma recusou (cooldown): não houve golpe
+
 func _on_attack_started() -> void:
 	_stop_flank()
 	_enter_attack_state()
 
 func _on_attack_finished() -> void:
+	_end_threat() # o golpe acabou: a zona de perigo some
 	_exit_attack_state()
 
 # Chamado pelo Enemy em stun, freeze e morte.

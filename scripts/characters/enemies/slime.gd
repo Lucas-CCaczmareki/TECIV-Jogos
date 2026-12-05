@@ -15,7 +15,7 @@ class_name Slime
 
 @export var attack_cooldown: float = 1.0 # intervalo entre ataques
 @export var attack_duration: float = 0.15 # duração da hitbox
-@export var attack_windup: float = 0.12 # tempo entre o início da animação e o dano
+# tempo entre o início da animação e o dano: é o aviso do ataque (Enemy.telegraph_time, 0,12 no Slime.tscn)
 @export var attack_lunge_speed: float = 250.0 # velocidade do pulo pra frente enquanto a hitbox está ligada
 
 @onready var attack_range: Area2D = $AttackRange
@@ -24,7 +24,6 @@ class_name Slime
 
 var _attack_timer: float = 0.0 # controla o tempo entre ataques
 var _active_timer: float = 0.0 # controla quanto tempo a hitbox do slime fica ligada no ataque
-var _windup_timer: float = 0.0
 var _attack_direction: Vector2 = Vector2.RIGHT # direção do ataque atual (usada no lunge)
 var was_hurt: bool = false
 var is_attacking: bool = false
@@ -78,18 +77,14 @@ func _update_movement(delta: float) -> void:
 
 	_update_animation()
 
-# Avança os timers de windup e da hitbox
+# Avança os timers de windup (aviso do Enemy) e da hitbox
 func _tick_attack(delta: float) -> void:
-	if _windup_timer > 0.0:
+	if is_telegraphing:
 		# Durante o windup continua mirando no alvo, assim um passinho pra trás não faz errar
 		if is_attacking:
 			_aim_at_target()
 
-		_windup_timer -= delta
-
-		if _windup_timer <= 0.0 and is_attacking:
-			hitbox.enable()
-			_active_timer = attack_duration
+		_tick_telegraph(delta) # no fim chama _on_telegraph_finished (liga a hitbox)
 
 	# Atualiza o tempo de ativação da hitbox
 	if _active_timer > 0.0:
@@ -97,15 +92,24 @@ func _tick_attack(delta: float) -> void:
 
 		if _active_timer <= 0.0:
 			hitbox.disable()
+			_end_threat() # o golpe acabou: a zona de perigo some
+
+# fim do windup: o golpe sai
+func _on_telegraph_finished() -> void:
+	if not is_attacking:
+		_end_threat()
+		return
+	hitbox.enable()
+	_active_timer = attack_duration
 
 # Para tudo que é do ataque: flag, timers e hitbox.
 # Só mexe na hitbox se tinha algo rolando, pra não chamar disable() todo frame.
 func _cancel_attack() -> void:
-	if not (is_attacking or _windup_timer > 0.0 or _active_timer > 0.0):
+	if not (is_attacking or is_telegraphing or _active_timer > 0.0):
 		return
 
 	is_attacking = false
-	_windup_timer = 0.0
+	_cancel_telegraph() # para o aviso e tira a zona de perigo
 	_active_timer = 0.0
 	hitbox.disable()
 
@@ -135,12 +139,14 @@ func try_attack() -> void:
 	if not _has_target_in_range():
 		return
 
-	_windup_timer = attack_windup
 	_attack_timer = attack_cooldown
 
 	is_attacking = true
 
 	_aim_at_target()
+	# aviso (windup): o pulo vai do slime na direção do alvo
+	var lunge := _attack_direction * attack_lunge_speed * scale.x * attack_duration
+	_start_telegraph(global_position, global_position + lunge, _attack_reach())
 	#sprite.play("attack")
 
 # direção do slime até o alvo + rotação do sprite
@@ -158,6 +164,13 @@ func _aim_at_target() -> void:
 	else:
 		sprite.flip_h = false
 		sprite.rotation = _attack_direction.angle() # rotaciona apenas durante o ataque em direção ao alvo
+
+# raio da zona de perigo: metade da diagonal da AttackRange (no mundo)
+func _attack_reach() -> float:
+	var shape := attack_range.get_node_or_null("AttackShape") as CollisionShape2D
+	if shape == null or shape.shape == null:
+		return 30.0
+	return shape.shape.get_rect().size.length() * 0.5 * absf(global_scale.x)
 
 func _has_target_in_range() -> bool:
 	if not is_instance_valid(target):

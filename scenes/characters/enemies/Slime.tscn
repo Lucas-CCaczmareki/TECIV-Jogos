@@ -172,6 +172,7 @@ scale = Vector2(1.45, 1.45)
 collision_layer = 32
 collision_mask = 43
 script = ExtResource("1_ug2gy")
+telegraph_time = 0.12
 damage_flash_target = NodePath("AnimatedSprite2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1772174946]

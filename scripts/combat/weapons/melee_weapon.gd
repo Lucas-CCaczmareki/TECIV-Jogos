@@ -63,6 +63,10 @@ func _can_atk() -> bool:
 	# Também respeita os bloqueios definidos em Weapon
 	return super._can_atk() and not is_attacking
 
+# pro dono saber se um golpe sairia agora (ex: o inimigo só avisa o ataque se a arma está pronta)
+func can_attack() -> bool:
+	return _can_atk()
+
 func _combo_count() -> void:
 	# O combo avança a cada golpe executado, independentemente de acertar o alvo.
 	comboTimer = combo_window # inicia o timer
