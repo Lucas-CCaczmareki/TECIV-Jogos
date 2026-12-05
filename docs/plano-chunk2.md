@@ -15,7 +15,7 @@ Desenho de referência (roxo escuro: início, amarelo: baú, lilás: boss, verme
 - [x] Etapa 2: baús
 - [x] Etapa 3: totens e porta do boss
 - [x] Etapa 4: puzzle do baú
-- [ ] Etapa 5: sala do boss e fechamento
+- [x] Etapa 5: sala do boss e fechamento
 
 **Como executar:** uma etapa por vez, na ordem. Ao fim de cada uma: verificar, mostrar o resultado e
 esperar o usuário testar antes de commitar. Marcar a etapa em "Andamento" quando o usuário aprovar.
@@ -50,8 +50,8 @@ quando fizer sentido).
 - `Totem` (`scenes/puzzles/Totem.tscn`, ainda sem uso): ativa com qualquer arma de fogo e com a mordida do lobo.
 - Skill Trocar posição não tem limite de alcance e atravessa paredes; exige os dois destinos perto da malha.
 - Menu do lobo: tempo a 0.25×, lobo anda no WASD sem malha, paredes (layer 1) o param.
-- Balas e laser param em qualquer corpo da layer 1.
-- Malha de navegação é gerada em `scripts/world/chunk.gd`; só refaz com sinais de Door, Room e PressurePlate.
+- Balas e laser param em qualquer corpo da layer 1, menos os do grupo `low_obstacle` (espinhos do baú).
+- Malha de navegação é gerada em `scripts/world/chunk.gd`; só refaz com sinais de Door, Room, PressurePlate e TimedSpikes.
 - Inimigos e baús não precisam de código: instâncias salvas na cena têm `owner` e já persistem.
 - Editar `.tscn` com a cena fechada no editor (ou pedir para recarregar antes de salvar).
 
@@ -142,7 +142,8 @@ quando fizer sentido).
   - abrir o baú libera a saída e salva; respawn volta com espinhos abaixados, sem baú;
   - se os espinhos subirem com o lobo em cima, ele não fica preso.
 - Riscos a testar jogando: Vínculo suficiente para andar e trocar; chamar o lobo com C de dentro do anel;
-  se 3 s deixa o puzzle fácil demais com o revólver.
+  se 3 s deixa o puzzle fácil demais com o revólver; o que acontece se os espinhos subirem com o **jogador**
+  em cima (a física pode empurrá-lo para dentro do canto).
 
 ## Etapa 5: sala do boss e fechamento
 - Sala do boss (x 544-832, y 1616-1872) vazia, com `Marker2D` `BossSpawn` em (664,1784) para o plano do boss.
@@ -150,6 +151,21 @@ quando fizer sentido).
 - Percorrer o mapa inteiro do início à sala do boss e revisar posições.
 - Atualizar `docs/plano-chunk2.md` com o que mudou e o que ficou pendente: boss, recompensas dos baús,
   como liberar Restringir/Proteger/Runa extra, arte dos totens.
+
+## O que mudou em relação ao plano original
+- Porta do boss: o 4º totem **destranca** em vez de abrir, e a porta tem tamanho normal (corredor de 1 tile).
+- Puzzle do baú: a grade planejada deu lugar a espinhos (`SpikeBarrier`) que, abaixados, não bloqueiam
+  ninguém; o que impede o jogador é o tempo. Não há `TimedCage`.
+- Tiros passam por cima dos espinhos do baú.
+- Baú do puzzle no canto da sala, e totens reposicionados.
+- Lobo teleportando para longe ao carregar a chunk: corrigido em `companion.gd` (etapa 1).
+
+## Pendências
+- **Boss:** a sala está vazia, só com o `BossSpawn`. Se usar `Room`, ela precisa de `RoomSpawn`.
+- **Depois do boss:** o Chunk2 não tem `ChunkExit`.
+- **Recompensas dos baús:** os 6 abrem sem dar nada; ligar pelo `reward_id`.
+- **Lobo:** definir onde liberar Restringir, Proteger e a Runa extra.
+- **Arte:** totens.
 
 ---
 
