@@ -70,7 +70,14 @@ func _pick_target(brain: WolfBrain) -> Dictionary:
 		# avisando um golpe no jogador: vale a mordida (o stun dela cancela o golpe)
 		if enemy.state == Enemy.State.FREEZE:
 			continue # preso pela Restringir: o stun da mordida soltaria ele
+		if enemy.ai_priority <= 0.0:
+			continue # prioridade 0: não morde (Bomber: explodiria do lado do lobo)
+		if enemy.hurtbox and (not enemy.hurtbox.monitorable or enemy.hurtbox.is_guarded()):
+			continue # intocável agora (Investida na carga, esfera do Sacerdote)
+		if enemy is Tank and (enemy as Tank).is_shielded_from(wolf_feet):
+			continue # Tank de frente: o Flanquear leva o lobo pras costas dele
 		var value := 1.0 - dist / max_distance * 0.7 # longe ainda vale um pouco
+		value *= enemy.ai_priority # alvos prioritários (Sniper, Sacerdote)
 		if enemy.target == brain.player:
 			value *= targets_player_bonus
 		if enemy == focus:

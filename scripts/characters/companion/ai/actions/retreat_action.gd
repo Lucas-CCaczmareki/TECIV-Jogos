@@ -34,8 +34,16 @@ func update(brain: WolfBrain, _delta: float) -> bool:
 	var away := (brain.player_feet() - center).normalized()
 	if away == Vector2.ZERO:
 		away = Vector2.DOWN
-	var wanted := brain.clamp_to_leash(brain.player_feet() + away * behind_distance)
-	var point = brain.nav_point(wanted)
+	# atrás do jogador; se cair em parede, tenta girando pros lados e mais perto dele
+	var point = null
+	for dist: float in [behind_distance, behind_distance * 0.6]:
+		for angle: float in [0.0, 35.0, -35.0, 70.0, -70.0]:
+			var wanted := brain.clamp_to_leash(brain.player_feet() + away.rotated(deg_to_rad(angle)) * dist)
+			point = brain.nav_point(wanted)
+			if point != null:
+				break
+		if point != null:
+			break
 	if point == null:
 		brain.wolf.ai_follow() # sem lugar atrás: fica com o jogador
 	else:

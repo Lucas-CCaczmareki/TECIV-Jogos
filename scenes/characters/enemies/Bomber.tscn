@@ -175,6 +175,7 @@ script = ExtResource("1_ug2gy")
 telegraph_time = 0.6
 base_speed = 330.0
 drop_table = ExtResource("drop_table")
+ai_priority = 0.0
 damage_flash_target = NodePath("AnimatedSprite2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]

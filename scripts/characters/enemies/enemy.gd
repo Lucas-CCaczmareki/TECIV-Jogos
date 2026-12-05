@@ -24,7 +24,8 @@ var state: State = State.IDLE:
 @export var restrain_immune := false
 
 @export_group("IA do lobo")
-## Peso na escolha de alvo da IA do lobo (Morder). Acima de 1 = alvo prioritário (Sniper, Sacerdote)
+## Peso na escolha de alvo da IA do lobo (Morder). Acima de 1 = alvo prioritário (Sniper, Sacerdote);
+## 0 = a IA não morde (Bomber, que explodiria do lado do lobo)
 @export var ai_priority: float = 1.0
 @export_group("")
 

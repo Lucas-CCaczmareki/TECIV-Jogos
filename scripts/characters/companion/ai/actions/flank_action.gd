@@ -38,12 +38,13 @@ func update(brain: WolfBrain, _delta: float) -> bool:
 func stop(_brain: WolfBrain) -> void:
 	_enemy = null
 
-# o inimigo com o jogador como alvo mais perto do lobo
+# o inimigo com o jogador como alvo mais perto do lobo. Tank (escudo na frente) vale mesmo
+# mirando o lobo: o único jeito de morder é pelas costas
 func _engaged_enemy(brain: WolfBrain) -> Enemy:
 	var best: Enemy = null
 	var best_dist := INF
 	for enemy in brain.alert_enemies():
-		if enemy.target != brain.player:
+		if enemy.target != brain.player and not enemy is Tank:
 			continue
 		if brain.player_feet().distance_to(brain.feet_of(enemy)) > engage_distance:
 			continue
@@ -58,6 +59,8 @@ func _engaged_enemy(brain: WolfBrain) -> Enemy:
 func _flank_point(brain: WolfBrain, enemy: Enemy) -> Variant:
 	var enemy_feet := brain.feet_of(enemy)
 	var away := (enemy_feet - brain.player_feet()).normalized()
+	if enemy is Tank:
+		away = -(enemy as Tank).facing # costas = contrário de pra onde o escudo aponta
 	if away == Vector2.ZERO:
 		return null
 	for dist: float in [behind_distance, behind_distance * 0.6]:

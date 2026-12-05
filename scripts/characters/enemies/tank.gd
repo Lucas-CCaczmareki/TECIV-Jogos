@@ -89,9 +89,15 @@ func _on_hit_blocked(_hit_dir: Vector2) -> void:
 
 ## O golpe vindo de from_pos bateria no escudo? (IA do lobo usa pra só morder pelas costas)
 func is_shielded_from(from_pos: Vector2) -> bool:
-	if _shield == null or not _shield.shield_enabled:
+	if _shield == null:
 		return false
-	return _shield.blocks_hit(global_position - from_pos) if not _shield.is_guarded() else true
+	if _shield.is_guarded():
+		return true
+	if not _shield.shield_enabled:
+		return false
+	# mesma conta do ShieldedHurtbox, com o facing atual (o do escudo é sincronizado no frame)
+	var from_dir := global_position.direction_to(from_pos)
+	return from_dir.dot(facing) >= cos(deg_to_rad(_shield.shield_arc_deg) * 0.5) - 0.0001
 
 # ==============================================================================
 # ANIMAÇÃO
