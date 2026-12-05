@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/components/health_component.gd" id="6_pl06t"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/components/stamina_component.gd" id="7_88ehi"]
 [ext_resource type="PackedScene" uid="uid://d14tj3qvyyko8" path="res://scenes/ui/EnemyHealthBar.tscn" id="8_al217"]
+[ext_resource type="Resource" path="res://resources/items/drop_inimigo.tres" id="drop_table"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 4.5
@@ -172,6 +173,8 @@ scale = Vector2(1.45, 1.45)
 collision_layer = 32
 collision_mask = 43
 script = ExtResource("1_ug2gy")
+drop_table = ExtResource("drop_table")
+drop_only_on_last_split = true
 damage_flash_target = NodePath("AnimatedSprite2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1772174946]

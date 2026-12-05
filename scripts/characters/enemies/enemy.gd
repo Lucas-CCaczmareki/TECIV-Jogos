@@ -426,12 +426,20 @@ func _drop_loot() -> void:
 	if scene == null: # se n retornou nenhum item, n droppa nada
 		return
 
+	# direto na chunk (a Room só conta Enemy), no chão onde estavam os pés
+	var holder := _pickup_holder()
+	var feet := get_node_or_null("FeetShape") as Node2D
+	var drop_position := feet.global_position if feet else global_position
 	var pickup := scene.instantiate() as Node2D
-	# Nasce como filho do WORLD
-	# TODO: pode ser necessário fazer nascer como filho de um node "Pickups" no world,
-	# caso seja necessário centralizar alguma lógica de gerência dos itens.
-	get_parent().add_child.call_deferred(pickup)
-	pickup.set_deferred("global_position", global_position)
+	# transform local que dá escala 1 no mundo (a chunk tem escala 5)
+	pickup.transform = holder.global_transform.affine_inverse() * Transform2D(0.0, drop_position)
+	holder.add_child.call_deferred(pickup) # a morte acontece em callback de física
+
+func _pickup_holder() -> Node2D:
+	var node := get_parent()
+	while node != null and not node is Chunk:
+		node = node.get_parent()
+	return node as Node2D if node != null else get_parent() as Node2D
 
 func _mark_defeated() -> void:
 	if persist_id != &"":

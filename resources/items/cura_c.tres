@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cura_c"
+display_name = "Frasco do vínculo"
+description = "Recupera 15% da vida do protagonista e do lobo."
+color = Color(0.9, 0.7, 0.29, 1)
+heal_player = 0.15
+heal_companion = 0.15
