@@ -127,6 +127,8 @@ var _attack_direction := Vector2.DOWN
 var _attack_timer := 0.0 # tempo (real) restante pra alcançar o alvo
 var _swinging := false
 var _stuck_check_timer := 0.0
+# chunk recém-carregada: a malha ainda está vazia (ou é a da chunk anterior) por alguns frames
+const NAV_SETTLE_TIME := 0.5
 var _progress_timer := 0.0
 var _progress_origin := Vector2.ZERO # onde estava no começo da janela de "sem progresso"
 var _unreachable_time := 0.0 # seguindo sem caminho até o jogador
@@ -153,6 +155,9 @@ func _ready() -> void:
 	super() # conecta o signal do died no método
 	_setup_navigation() # Character: agente da malha + modo flutuante
 	nav_agent.target_desired_distance = 16.0
+	# sem esperar, o anti-prender achava que o lobo estava fora do mapa e teleportava ele pra longe
+	_stuck_check_timer = NAV_SETTLE_TIME
+	Events.chunk_changed.connect(_on_chunk_changed)
 	if not Events.room_started.is_connected(_on_room_started):
 		Events.room_started.connect(_on_room_started)
 	_create_hold_marker()
@@ -605,6 +610,9 @@ func _unstick(closest: Vector2) -> void:
 # ==============================================================================
 func in_combat() -> bool:
 	return not _alerted_enemies.is_empty()
+
+func _on_chunk_changed(_chunk_id: int) -> void:
+	_stuck_check_timer = NAV_SETTLE_TIME
 
 func _on_enemy_alerted(enemy_id: int) -> void:
 	_alerted_enemies[enemy_id] = true

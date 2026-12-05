@@ -10,6 +10,10 @@
 [ext_resource type="Texture2D" uid="uid://cc1xxlgi1k24v" path="res://assets/sprites/tiles/walls_floor_grades.png" id="5_x223h"]
 [ext_resource type="Script" uid="uid://bw0o1iv6bsdn6" path="res://scripts/world/walls_collision.gd" id="6_54snl"]
 [ext_resource type="Script" uid="uid://t6e8akgqwda4" path="res://scripts/world/water_divider.gd" id="90_divisor"]
+[ext_resource type="PackedScene" uid="uid://balpjudmjcb5b" path="res://scenes/characters/enemies/SoldierA_Sword.tscn" id="e_sword"]
+[ext_resource type="PackedScene" uid="uid://bkyw5k5ef71fd" path="res://scenes/characters/enemies/SoldierA_Spear.tscn" id="e_spear"]
+[ext_resource type="PackedScene" uid="uid://dutvmva6w5ctg" path="res://scenes/characters/enemies/SoldierA_Hammer.tscn" id="e_hammer"]
+[ext_resource type="PackedScene" uid="uid://bniweslcyva8d" path="res://scenes/characters/enemies/Slime.tscn" id="e_slime"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_54snl"]
 texture = ExtResource("3_x223h")
@@ -7196,7 +7200,7 @@ tile_set = SubResource("TileSet_skx0o")
 collision_enabled = false
 
 [node name="PlayerSpawnPoint" type="Marker2D" parent="." unique_id=141556116]
-position = Vector2(160.20001, 1237.8)
+position = Vector2(152.40002, 1250.4)
 
 [node name="DivisorAgua" type="Area2D" parent="." unique_id=35738169 node_paths=PackedStringArray("water", "spawn_point")]
 position = Vector2(833.8, 540)
@@ -7209,3 +7213,48 @@ spawn_point = NodePath("../PlayerSpawnPoint")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DivisorAgua" unique_id=1096960661]
 scale = Vector2(0.99999994, 0.99999994)
 shape = SubResource("RectangleShape2D_divisor")
+
+[node name="Inimigos" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="PuzzleBau_Espada" parent="Inimigos" instance=ExtResource("e_sword")]
+position = Vector2(104, 168)
+
+[node name="Ilha_Slime" parent="Inimigos" instance=ExtResource("e_slime")]
+position = Vector2(408, 344)
+
+[node name="Ilha_Espada1" parent="Inimigos" instance=ExtResource("e_sword")]
+position = Vector2(264, 440)
+
+[node name="Ilha_Espada2" parent="Inimigos" instance=ExtResource("e_sword")]
+position = Vector2(392, 440)
+
+[node name="Ilha_Lanca" parent="Inimigos" instance=ExtResource("e_spear")]
+position = Vector2(168, 536)
+
+[node name="Meio_Espada1" parent="Inimigos" instance=ExtResource("e_sword")]
+position = Vector2(152, 728)
+
+[node name="Meio_Slime" parent="Inimigos" instance=ExtResource("e_slime")]
+position = Vector2(328, 712)
+
+[node name="Meio_Lanca" parent="Inimigos" instance=ExtResource("e_spear")]
+position = Vector2(296, 840)
+
+[node name="Meio_Espada2" parent="Inimigos" instance=ExtResource("e_sword")]
+position = Vector2(248, 920)
+
+[node name="Salao_Martelo" parent="Inimigos" instance=ExtResource("e_hammer")]
+position = Vector2(920, 808)
+
+[node name="Salao_Lanca" parent="Inimigos" instance=ExtResource("e_spear")]
+position = Vector2(936, 904)
+
+[node name="Salao_Espada" parent="Inimigos" instance=ExtResource("e_sword")]
+position = Vector2(984, 1032)
+
+[node name="SalaL_Martelo" parent="Inimigos" instance=ExtResource("e_hammer")]
+position = Vector2(648, 1288)
+
+[node name="CorredorSul_Lanca" parent="Inimigos" instance=ExtResource("e_spear")]
+position = Vector2(1240, 1160)

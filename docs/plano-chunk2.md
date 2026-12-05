@@ -11,7 +11,7 @@ Desenho de referência (roxo escuro: início, amarelo: baú, lilás: boss, verme
 
 ## Andamento
 - [x] Etapa 0: água no castelo
-- [ ] Etapa 1: inimigos
+- [x] Etapa 1: inimigos
 - [ ] Etapa 2: baús
 - [ ] Etapa 3: totens e porta do boss
 - [ ] Etapa 4: puzzle do baú
