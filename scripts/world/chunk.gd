@@ -129,7 +129,7 @@ func _static_obstacle_outlines() -> Array[PackedVector2Array]:
 	var doors := find_children("*", "Door", true, false)
 	for node in find_children("*", "StaticBody2D", true, false):
 		var body := node as StaticBody2D
-		if body.name == "WallsCollision" or body is AnimatableBody2D: # paredes já vêm dos tiles; plataforma se move
+		if body.name == "WallsCollision" or body is AnimatableBody2D or body.is_in_group("player_barriers"): # paredes já vêm dos tiles; plataforma se move
 			continue
 		var door := _door_of(body, doors)
 		if door != null and body == door.blocking_body:

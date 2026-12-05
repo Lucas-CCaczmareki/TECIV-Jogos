@@ -542,7 +542,10 @@ func _feet_blocked(point: Vector2) -> bool:
 	query.shape = feet.shape
 	query.transform = Transform2D(0.0, feet.global_scale * 0.8, 0.0, point)
 	query.collision_mask = collision_mask
-	query.exclude = [get_rid()]
+	var excluded: Array[RID] = [get_rid()]
+	for body in get_collision_exceptions(): # barreiras que só seguram o jogador
+		excluded.append(body.get_rid())
+	query.exclude = excluded
 	return not get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 func _teleport_feet_to(point: Vector2, with_fx := false) -> void:
