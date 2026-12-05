@@ -55,16 +55,25 @@ func _process_collision(target: Node2D) -> void:
 	pass
 
 func _apply_effects(target: Node2D) -> void:
-	if target.has_method("take_damage"):
+	# Hurtbox recebe a direção do golpe (escudo do Tank); bloqueado = sem empurrão nem stun
+	if target is Hurtbox:
+		if not (target as Hurtbox).receive_hit(damage, _hit_direction(target)):
+			return
+	elif target.has_method("take_damage"):
 		target.take_damage(damage)
 		
 	if target.has_method("apply_knockback"):
 		# simplesmente multiplica a direção (1,0) pela força (200) -> (200,0)
-		target.apply_knockback(direction * knockback_force)
+		target.apply_knockback(_hit_direction(target) * knockback_force)
 		
 	# Só aplica stun em alvos atingidos que suportam esse efeito
 	if stun_duration > 0.0 and target.has_method("take_damage") and target.has_method("stun"):
 		target.stun(stun_duration)
+
+# para onde o golpe vai ao atingir target (dano com direção e empurrão). Padrão: a direção
+# do ataque. A Explosion sobrescreve (do centro pra fora)
+func _hit_direction(_target: Node2D) -> Vector2:
+	return direction
 
 # hurtboxes são Area2D. Outras áreas (baú, alavanca, pickup) não têm take_damage
 # e são ignoradas, senão a bala sumiria em cima delas

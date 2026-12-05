@@ -33,7 +33,12 @@ func _on_area_entered(area: Area2D) -> void:
 	if not area.has_method("take_damage"):
 		return
 	_already_hit.append(area)
-	area.take_damage(damage)
+	# Hurtbox recebe a direção do golpe (escudo do Tank); bloqueado = sem empurrão nem stun
+	if area is Hurtbox:
+		if not (area as Hurtbox).receive_hit(damage, global_position.direction_to(area.global_position)):
+			return
+	else:
+		area.take_damage(damage)
 	if knockback > 0.0 and area.has_method("apply_knockback"):
 		area.apply_knockback(global_position.direction_to(area.global_position) * knockback)
 	# só aplica stun em quem suporta (Hurtbox repassa pro dono), como no AtkScene

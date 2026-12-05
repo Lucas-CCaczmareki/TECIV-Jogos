@@ -23,6 +23,11 @@ var state: State = State.IDLE:
 ## Imune à skill Restringir do lobo (boss)
 @export var restrain_immune := false
 
+@export_group("IA do lobo")
+## Peso na escolha de alvo da IA do lobo (Morder). Acima de 1 = alvo prioritário (Sniper, Sacerdote)
+@export var ai_priority: float = 1.0
+@export_group("")
+
 # Avanço (lunge) do ataque. Todo inimigo tem, mas o padrão é 0 = sem avanço.
 # Ranged (ou quem não quer lunge) simplesmente não mexe nesses valores.
 @export_group("Avanço do ataque")

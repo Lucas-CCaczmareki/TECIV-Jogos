@@ -21,6 +21,9 @@ extends Node2D
 @export var show_wolf_ai_debug := false
 ## Nasce com os 4 power-ups permanentes (2 equipados). Ignorado no jogo exportado em release
 @export var start_with_all_permanents := false
+## Começa nesta chunk em vez da inicial do ChunkManager (ex: scenes/_dev/EnemyArena.tscn, a arena
+## dos inimigos). Um checkpoint salvo continua valendo. Ignorado no jogo exportado em release
+@export var test_start_chunk: PackedScene
 @export_group("")
 
 var _run_failed := false
@@ -51,6 +54,8 @@ func _ready() -> void:
 		for id in Game.PERMANENTS:
 			Game.add_permanent(id)
 	var chunk_manager := chunks_scene.instantiate() as ChunkManager
+	if test_start_chunk and OS.is_debug_build():
+		chunk_manager.initial_chunk = test_start_chunk
 	var initial_chunk := chunk_manager.prepare_initial_chunk()
 	if initial_chunk == null:
 		return
