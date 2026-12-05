@@ -13,9 +13,13 @@ class_name Companion
 #             Só fora de combate: se algum inimigo estiver alerta, o lobo volta a seguir
 #   DEAD      parado; o World decide se é game over (vidas conectadas)
 #
-# Além dos estados: esquiva (só no menu por enquanto, dodge()), teleporte seguro (só sem
-# caminho até o jogador, chamado com C, ou ao começar uma sala) e anti-prender (volta pra
+# Além dos estados: esquiva (dodge(): no menu, gastando Vínculo, e pela IA), teleporte seguro
+# (só sem caminho até o jogador, chamado com C, ou ao começar uma sala) e anti-prender (volta pra
 # malha se ficar dentro de parede ou fora do mapa).
+#
+# IA autônoma (WolfBrain, filho, PLAN E9): em combate e com o lobo livre (FOLLOW), ela decide o
+# que fazer (morder, esquivar, proteger, flanquear, recuar, reagrupar) pela API "ai_*" abaixo.
+# A mordida da IA usa o estado ATTACK com _attack_by_ai (volta pro FOLLOW, não pro COMMANDED).
 
 enum State { FOLLOW, COMMANDED, ATTACK, HOLD, DEAD }
 
@@ -123,6 +127,8 @@ var _alerted_enemies := {} # ids dos inimigos em alerta (Events.enemy_alerted/ca
 var _attack_target: Node2D # alvo da ordem de ataque (null = golpeia na direção _attack_direction)
 var _attack_direction := Vector2.DOWN
 var _attack_timer := 0.0 # tempo (real) restante pra alcançar o alvo
+var _attack_by_ai := false # a mordida atual é da IA (não é ordem do menu)
+var _ai_on := false # a IA estava no controle no último frame
 var _swinging := false
 var _stuck_check_timer := 0.0
 var _progress_timer := 0.0
@@ -140,6 +146,7 @@ var _dodge_trail: CPUParticles2D
 @onready var player: CharacterBody2D = get_tree().get_first_node_in_group("player")
 @onready var hitbox: Hitbox = $Hitbox
 @onready var command_controller: WolfCommandController = $WolfCommandController
+@onready var brain: WolfBrain = get_node_or_null("WolfBrain")
 
 const PROMPT_SCENE := preload("res://scenes/ui/InteractionPrompt.tscn")
 
@@ -192,10 +199,14 @@ func _update_movement(_delta: float) -> void:
 		return
 
 	_check_stuck(_delta)
+	var ai_on := _update_ai(_delta)
 
 	match state:
 		State.FOLLOW:
-			_follow_player()
+			if ai_on:
+				brain.act(_delta) # em combate: a IA decide (seguir é uma das ações)
+			else:
+				_follow_player()
 		State.COMMANDED:
 			_move_by_input()
 		State.ATTACK:
@@ -274,6 +285,10 @@ func start_command() -> void:
 	if state == State.DEAD:
 		return
 	_state_before_command = State.HOLD if state == State.HOLD else State.FOLLOW
+	if is_ai_attacking():
+		ai_cancel_attack() # o jogador assumiu: a mordida da IA para
+	if brain:
+		brain.interrupt()
 	_moved_in_command = false
 	is_running = false
 	state = State.COMMANDED
@@ -299,11 +314,13 @@ func mark_moved_in_command() -> void:
 
 # ordens do menu (COMMANDED e as que voltam pra ele) andam em tempo real
 func _in_command() -> bool:
-	return state == State.COMMANDED or state == State.ATTACK
+	return state == State.COMMANDED or (state == State.ATTACK and not _attack_by_ai)
 
 func follow() -> void:
 	if state == State.DEAD:
 		return
+	if is_ai_attacking():
+		ai_cancel_attack()
 	_has_path_target = false
 	state = State.FOLLOW
 
@@ -333,6 +350,7 @@ func order_attack(target: Node2D, point: Vector2) -> bool:
 	_attack_timer = attack_give_up_time
 	_has_path_target = false
 	_moved_in_command = true # foi até o alvo: ao fechar o menu, fica por ali (HOLD)
+	_attack_by_ai = false
 	state = State.ATTACK
 	return true
 
@@ -407,6 +425,9 @@ func _on_action_finished(action: String) -> void:
 		_finish_attack()
 
 func _finish_attack(interrupted := false) -> void:
+	if _attack_by_ai:
+		ai_cancel_attack() # mordida da IA: volta a seguir, sem mexer na fila do menu
+		return
 	var was_attacking := state == State.ATTACK
 	_cancel_attack()
 	if state == State.ATTACK:
@@ -432,6 +453,8 @@ func recall() -> void:
 	if state == State.DEAD:
 		return
 	follow()
+	if brain and in_combat():
+		brain.force_recall() # em combate: volta e fica um tempo com o jogador antes de agir
 	if not can_reach_player():
 		summon_to_player(true)
 
@@ -683,6 +706,79 @@ func get_skill(index: int) -> WolfSkill:
 	return equipped_skills[index]
 
 # ==============================================================================
+# IA AUTÔNOMA (WolfBrain chama; PLAN E9)
+# ==============================================================================
+# liga/desliga a IA conforme o estado e deixa ela decidir. true = a IA está no controle
+func _update_ai(delta: float) -> bool:
+	var on := brain != null and brain.is_active()
+	if on:
+		brain.think(delta)
+	elif _ai_on:
+		brain.interrupt() # menu abriu, ordem, HOLD, combate acabou...
+		if not in_combat():
+			brain.reset_recall()
+	_ai_on = on
+	return on
+
+## Segue o jogador (o mesmo de fora de combate)
+func ai_follow() -> void:
+	_follow_player()
+
+## Vai até point pela malha (corre se estiver longe). Para a stop_distance dos pés
+func ai_move_to(point: Vector2, stop_distance := 16.0) -> void:
+	var distance := _nav_anchor.global_position.distance_to(point)
+	if distance <= stop_distance:
+		move_velocity = Vector2.ZERO
+		is_running = false
+		return
+	move_velocity = _nav_velocity(point, _move_speed(distance))
+
+## Mordida da IA no alvo (de graça). false se o lobo não está livre
+func ai_bite(target: Node2D, give_up_time: float) -> bool:
+	if state != State.FOLLOW or not is_instance_valid(target) or sprite.is_acting():
+		return false
+	_attack_target = target
+	_attack_direction = _target_point(target) - _nav_anchor.global_position
+	if _attack_direction == Vector2.ZERO:
+		_attack_direction = Vector2.DOWN
+	_attack_timer = give_up_time
+	_has_path_target = false
+	_attack_by_ai = true
+	state = State.ATTACK
+	return true
+
+func is_ai_attacking() -> bool:
+	return state == State.ATTACK and _attack_by_ai
+
+func is_swinging() -> bool:
+	return _swinging
+
+## Para a mordida da IA (indo até o alvo ou no golpe) e volta a seguir
+func ai_cancel_attack() -> void:
+	if not _attack_by_ai:
+		return
+	_attack_by_ai = false
+	_cancel_attack()
+	if state == State.ATTACK:
+		state = State.FOLLOW
+
+## A IA pode esquivar agora (livre, sem golpe/uivo em andamento)
+func can_ai_dodge() -> bool:
+	if is_dodging or is_stunned() or _swinging or sprite.is_acting():
+		return false
+	if state != State.FOLLOW and not is_ai_attacking():
+		return false
+	return dodge_component.can_start()
+
+## Esquiva da IA (de graça). Indo morder, larga a mordida pra esquivar
+func ai_dodge(direction: Vector2) -> bool:
+	if not can_ai_dodge():
+		return false
+	if is_ai_attacking():
+		ai_cancel_attack()
+	return dodge(direction)
+
+# ==============================================================================
 # ESQUIVA
 # ==============================================================================
 ## Esquiva na direção dada. Quem chama cobra o custo (o menu cobra Vínculo). false se não deu
@@ -800,6 +896,8 @@ func stun(duration: float) -> void:
 # MORTE
 # ==============================================================================
 func _on_died() -> void:
+	if brain:
+		brain.interrupt()
 	_cancel_attack()
 	_end_dodge()
 	state = State.DEAD

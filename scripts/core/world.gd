@@ -17,6 +17,8 @@ extends Node2D
 @export var start_with_all_wolf_skills := false
 ## Nasce com a Runa extra (3º slot de skill do lobo). Ignorado no jogo exportado em release
 @export var start_with_wolf_rune := false
+## Mostra sobre o lobo a ação da IA e as notas de cada ação. Ignorado no jogo exportado em release
+@export var show_wolf_ai_debug := false
 @export_group("")
 
 var _run_failed := false
@@ -103,6 +105,8 @@ func _on_node_added(node: Node) -> void:
 
 func _bind_companion(companion: Character) -> void:
 	$HudManager.bind_companion(companion)
+	if show_wolf_ai_debug and OS.is_debug_build() and companion is Companion and (companion as Companion).brain:
+		(companion as Companion).brain.enable_debug()
 	companion.health.died.connect(_on_companion_died)
 
 func _on_companion_died() -> void:

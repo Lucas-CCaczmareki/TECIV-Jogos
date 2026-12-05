@@ -13,6 +13,9 @@
 [ext_resource type="Script" uid="uid://ckfo8x5vmwxsg" path="res://scripts/characters/companion/wolf_command_controller.gd" id="20_wcmd"]
 [ext_resource type="Shader" uid="uid://c7mmqwx36vc37" path="res://scripts/shaders/character_fx.gdshader" id="21_stun"]
 [ext_resource type="Script" path="res://scripts/characters/components/dodge_component.gd" id="30_dodge"]
+[ext_resource type="Script" path="res://scripts/characters/companion/ai/wolf_brain.gd" id="31_brain"]
+[ext_resource type="Script" path="res://scripts/characters/companion/ai/wolf_action.gd" id="32_action"]
+[ext_resource type="Resource" path="res://resources/wolf_ai/regroup.tres" id="33_regroup"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_stun"]
 shader = ExtResource("21_stun")
@@ -686,6 +689,10 @@ script = ExtResource("11_4yx2k")
 max_stamina = 500.0
 regen_rate = 150.0
 metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
+
+[node name="WolfBrain" type="Node" parent="."]
+script = ExtResource("31_brain")
+actions = Array[ExtResource("32_action")]([ExtResource("33_regroup")])
 
 [node name="DodgeComponent" type="Node" parent="."]
 script = ExtResource("30_dodge")
