@@ -41,6 +41,9 @@ func _ready() -> void:
 # it's necessary to receive the node as a parameter because is sent by the signal
 # if not received, it will launch an error. It sends the body/area you collided
 func _process_collision(target: Node2D) -> void:
+	if target.is_in_group("low_obstacle"): # obstáculo baixo: o ataque passa por cima
+		return
+
 	# Cada alvo só pode ser atingido uma vez pela mesma AtkScene
 	if target in _hit_targets:
 		return

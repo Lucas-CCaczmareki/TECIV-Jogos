@@ -14,7 +14,7 @@ Desenho de referência (roxo escuro: início, amarelo: baú, lilás: boss, verme
 - [x] Etapa 1: inimigos
 - [x] Etapa 2: baús
 - [x] Etapa 3: totens e porta do boss
-- [ ] Etapa 4: puzzle do baú
+- [x] Etapa 4: puzzle do baú
 - [ ] Etapa 5: sala do boss e fechamento
 
 **Como executar:** uma etapa por vez, na ordem. Ao fim de cada uma: verificar, mostrar o resultado e
@@ -23,19 +23,19 @@ Commits: mensagem em português, uma linha só, minúscula, sem ponto final e **
 quando fizer sentido).
 
 ## Decisões do usuário
-- Puzzle do baú: acertar os 3 totens dentro do tempo abre a grade por pouco tempo; em slow motion o lobo
+- Puzzle do baú: acertar os 3 totens dentro do tempo abaixa os espinhos por pouco tempo; em slow motion o lobo
   entra, e a skill Trocar posição leva o jogador até o baú.
 - Porta do boss: só os **4 totens do castelo**, sem limite de tempo. Os 3 do puzzle do baú são opcionais.
 - Boss: **só a sala vazia**.
 - Recompensas dos baús: **decidir depois**.
-- **Todo o conteúdo fica na cena** (`Chunk2.tscn`): inimigos, baús, totens, portas, grade e markers são nós
+- **Todo o conteúdo fica na cena** (`Chunk2.tscn`): inimigos, baús, totens, portas, espinhos e markers são nós
   salvos, visíveis e movíveis no editor. Nada é instanciado por código e **não há `chunk2.gd`**; a cena
-  continua com `chunk.gd`. Script novo só para comportamento de componente (a grade), ligado por exports.
+  continua com `chunk.gd`. Script novo só para comportamento de componente (os espinhos), ligado por exports.
 - Totens do boss já acesos **continuam acesos** depois de morrer, mesmo antes do 4º.
 
 ## Decisões assumidas (confirmar ao testar)
-- A grade "aberta" deixa passar **só o lobo**; senão o jogador entraria andando e pularia a troca.
-- O puzzle do baú só conclui (e salva checkpoint) quando o **baú é aberto**; aí a grade abre de vez.
+- Espinhos abaixados não bloqueiam ninguém: o jogador pode tentar correr, e só o tempo impede.
+- O puzzle do baú só conclui (e salva checkpoint) quando o **baú é aberto**; aí os espinhos abaixam de vez.
 - Os totens do puzzle do baú (com tempo) não são salvos: apagam se o tempo acabar ou se o jogador morrer.
 - Não há Room no desenho, então os checkpoints do mapa são: entrada, puzzle do baú e totens do boss.
 - Inimigos soltos (sem Room), com os tipos que já existem.
@@ -87,7 +87,7 @@ quando fizer sentido).
 
 | reward_id | Local | Posição |
 |---|---|---|
-| `c2_puzzle` | dentro da grade (etapa 4) | (184,136) |
+| `c2_puzzle` | dentro dos espinhos (etapa 4) | (216,99) |
 | `c2_ilha` | reentrância oeste da ilha do meio | (72,920) |
 | `c2_torre` | sala do topo direito | (1128,88) |
 | `c2_alcova` | alcova no centro do salão | (1048,856) |
@@ -116,32 +116,32 @@ quando fizer sentido).
 - **Pronto quando:** 3 totens não destrancam; o 4º destranca sem limite de tempo; abrir com F salva; respawn volta com porta aberta
   e totens acesos; morrer antes do 4º mantém acesos os que já estavam, e acender os que faltam abre a porta. Conferir que cada totem é acertável a tiro e mordida.
 
-## Etapa 4: puzzle do baú (3 totens com tempo + grade)
-- `PuzzleController`: adicionar `@export var complete_on_solve := true` e `complete()` público. Com `false`,
+## Etapa 4: puzzle do baú (3 totens com tempo + espinhos)
+- `PuzzleController`: `@export var complete_on_solve := true` e `complete()` público. Com `false`,
   resolver não salva nem torna definitivo, e `reset_puzzle()` continua funcionando. O padrão não muda os
   puzzles existentes.
-- Novo `scenes/puzzles/TimedCage.tscn` + `scripts/puzzles/timed_cage.gd`:
-  - A cena traz os nós prontos: StaticBody2D na layer 1, 4 `CollisionShape2D` (64×64 locais) e o visual
-    provisório como nós (`Polygon2D`/`Line2D`), sem desenhar por código. Instanciada em (192,144).
+- `Puzzle_Bau/Espinhos` (script `scripts/puzzles/timed_spikes.gd`): os `SpikeBarrier` filhos formam o anel em
+  volta do baú; para mudar o formato, mover, duplicar ou apagar filhos. Cada um com
+  `disable_collision_for_test = false`.
   - Exports `controller` e `chest`, ligados na cena.
-  - `open_for(open_time)`: exceção de colisão **só com o lobo** (mesma ideia de
-    `scripts/world/player_barrier.gd`); ao acabar, remove a exceção. **Não** entrar no grupo
-    `player_barriers`, para a malha continuar tratando a grade como obstáculo.
-  - `open_forever()`: desliga as colisões e emite `layout_changed`; `chunk.gd` passa a refazer a malha com
-    esse sinal.
-  - Ligações: `controller.solved` → `open_for`; ao fechar sem o baú aberto, `controller.reset_puzzle()`;
-    `chest.collected` → `controller.complete()` + `open_forever()`; se o controller já estiver concluído no
-    `_ready` (deferido), `open_forever()`.
-- Nó `Puzzle_Bau`: 3 totens em (72,104), (216,104), (232,232); `PuzzleController` com `TIME_WINDOW`,
+  - `open_for(open_time)`: `set_raised(false)`, sem colisão para ninguém; o que impede o jogador é o tempo curto.
+    Ao acabar, sobem e `controller.reset_puzzle()`.
+  - `open_forever()`: `set_raised(false)` e `layout_changed`, que faz `chunk.gd` refazer a malha.
+  - Os tiros passam por cima destes espinhos (grupo `low_obstacle`, tratado em `atk_scene.gd` e `laser.gd`);
+    os do Chunk1 continuam barrando.
+  - `SpikeBarrier`: `pressure_plate` agora é opcional; `set_raised()` público.
+- Layout ajustado pelo usuário: baú no canto (216,99), 5 espinhos fechando o canto, totens em (26,104),
+  (-42,168), (232,232).
+- Nó `Puzzle_Bau`: `PuzzleController` com `TIME_WINDOW`,
   `window_time = 3.0`, `complete_on_solve = false`, sem portas; `checkpoint_point` em (120,200).
-- Valores iniciais: `open_time = 4.0` s de jogo (≈16 s reais no menu do lobo). Ajustáveis no Inspector.
+- Valores iniciais: `open_time = 1.0` s de jogo (≈4 s reais no menu do lobo). Ajustáveis no Inspector.
 - **Pronto quando:**
-  - 3 totens em até 3 s abrem a grade; fora do tempo apagam;
-  - o jogador não atravessa a grade aberta, o lobo (no menu) atravessa;
-  - com o lobo dentro, Trocar posição leva o jogador para junto do baú (mesmo com a grade já fechada);
-  - abrir o baú libera a saída e salva; respawn volta com grade aberta, sem baú;
-  - se a grade fechar com o lobo na borda, ele não fica preso.
-- Riscos a testar jogando: Vínculo suficiente para andar e trocar; chamar o lobo com C de dentro da grade;
+  - 3 totens em até 3 s abaixam os espinhos; fora do tempo apagam;
+  - o jogador não chega a tempo correndo de onde atira; o lobo (no menu) chega;
+  - com o lobo dentro, Trocar posição leva o jogador para junto do baú (mesmo com os espinhos já levantados);
+  - abrir o baú libera a saída e salva; respawn volta com espinhos abaixados, sem baú;
+  - se os espinhos subirem com o lobo em cima, ele não fica preso.
+- Riscos a testar jogando: Vínculo suficiente para andar e trocar; chamar o lobo com C de dentro do anel;
   se 3 s deixa o puzzle fácil demais com o revólver.
 
 ## Etapa 5: sala do boss e fechamento
@@ -149,7 +149,7 @@ quando fizer sentido).
   Não colocar `Room` sem `RoomSpawn`: ela se daria por limpa na hora.
 - Percorrer o mapa inteiro do início à sala do boss e revisar posições.
 - Atualizar `docs/plano-chunk2.md` com o que mudou e o que ficou pendente: boss, recompensas dos baús,
-  como liberar Restringir/Proteger/Runa extra, arte dos totens e da grade.
+  como liberar Restringir/Proteger/Runa extra, arte dos totens.
 
 ---
 

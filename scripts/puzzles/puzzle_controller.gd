@@ -36,6 +36,9 @@ signal failed   # SEQUENCE errada ou janela de tempo estourada
 @export var checkpoint_point: Marker2D
 ## Com texto (ex.: "Totens %d/%d"), cada elemento ativado avisa o progresso na HUD e no objetivo do pause
 @export var progress_text := ""
+## false: resolver não conclui nem salva; outro componente chama complete() (ex.: o baú cercado de espinhos).
+## Até lá reset_puzzle() continua valendo
+@export var complete_on_solve := true
 
 var is_solved := false
 var is_completed := false # definitivo e salvo no checkpoint
@@ -110,6 +113,14 @@ func _on_player_died() -> void:
 func _on_player_fell(_body: Node2D) -> void:
 	reset_puzzle()
 
+## Conclui de vez (salva e vira definitivo), mesmo que os elementos já tenham sido resetados
+func complete() -> void:
+	if is_completed:
+		return
+	_timer.stop()
+	is_solved = true
+	_complete()
+
 # ---------- reação aos elementos ----------
 
 func _on_toggled(value: bool, el: Node) -> void:
@@ -180,11 +191,11 @@ func _solve() -> void:
 	_set_doors(true)
 	solved.emit()
 	# porta manual: falta o jogador abrir
-	if open_doors_on_solve or doors.is_empty():
+	if complete_on_solve and (open_doors_on_solve or doors.is_empty()):
 		_complete()
 
 func _on_door_opened() -> void:
-	if is_solved:
+	if is_solved and complete_on_solve:
 		_complete()
 
 func _complete() -> void:

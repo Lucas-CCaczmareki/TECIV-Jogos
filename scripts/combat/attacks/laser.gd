@@ -17,6 +17,8 @@ func _ready() -> void:
 	
 	# limita até colidir com as paredes
 	ray.exclude_parent = true
+	for body in get_tree().get_nodes_in_group("low_obstacle"):
+		ray.add_exception(body)
 	ray.target_position = Vector2(length, 0.0)
 	ray.force_raycast_update()
 

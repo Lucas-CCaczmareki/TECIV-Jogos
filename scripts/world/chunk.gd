@@ -59,6 +59,8 @@ func _setup_navigation() -> void:
 		room.cleared.connect(_queue_rebake)
 	for plate in find_children("*", "PressurePlate", true, false):
 		plate.toggled.connect(_queue_rebake.unbind(1)) # espinhos sobem/descem
+	for spikes in find_children("*", "TimedSpikes", true, false):
+		spikes.layout_changed.connect(_queue_rebake)
 
 	var poly := _new_nav_polygon()
 	NavigationServer2D.bake_from_source_geometry_data(poly, _nav_source_geometry())
