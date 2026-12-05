@@ -10,8 +10,18 @@ signal activated
 
 @export var inactive_color := Color(0.45, 0.35, 0.3)
 @export var active_color := Color(1.0, 0.8, 0.25)
+## Aceso é salvo na hora e sobrevive ao respawn, mesmo antes de o puzzle ser concluído
+@export var keep_lit := false
 
 var _active := false
+var _id: StringName
+
+# antes do _ready de todo mundo: o PuzzleController lê is_active() no dele
+func _enter_tree() -> void:
+	if keep_lit:
+		_id = Game.persistent_id(self)
+		if Game.is_consumed(_id):
+			_active = true
 
 func _ready() -> void:
 	monitoring = false # só é detectado
@@ -25,6 +35,8 @@ func activate() -> void:
 		return
 	_active = true
 	queue_redraw()
+	if keep_lit:
+		Events.object_consumed.emit(_id)
 	activated.emit()
 
 func is_active() -> bool:

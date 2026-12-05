@@ -17,7 +17,7 @@ extends CanvasLayer
 
 @export var crosshair_texture: Texture2D
 
-@export_group("Aviso de checkpoint")
+@export_group("Avisos (checkpoint e progresso)")
 @export var checkpoint_text := "Checkpoint salvo"
 @export var checkpoint_notice_time := 1.8 # tempo inteiro na tela, sem contar os fades
 @export_group("")
@@ -32,7 +32,8 @@ var game_over_screen: GameOverScreen
 var wolf_menu_hud: WolfMenuHUD
 var _game_hud: Control # tudo que some quando o inventário abre
 var _checkpoint_label: Label
-var _checkpoint_tween: Tween
+var _progress_label: Label # abaixo do de checkpoint: o último totem mostra os dois
+var _notice_tweens := {} # Label -> Tween
 var _weapon: Weapon
 var _weapon_manager: WeaponManager
 var _game_over := false
@@ -88,8 +89,9 @@ func _ready() -> void:
 	controls_screen.closed.connect(pause_screen.focus_default)
 
 	Events.run_failed.connect(_on_run_failed)
-	_create_checkpoint_notice()
+	_create_notices()
 	Events.checkpoint_saved.connect(_show_checkpoint_notice)
+	Events.progress_notice.connect(_show_progress_notice)
 	_set_crosshair(true)
 
 func _create_character_hud(parent: Node, portrait: Texture2D, stamina_color := Color(0.25, 0.47, 0.22), accent := Color(0.95, 0.82, 0.45)) -> CharacterHUD:
@@ -173,32 +175,47 @@ func _fade_game_hud(color: Color) -> void:
 	_game_hud_tween.tween_property(_game_hud, "modulate", color, 0.15)
 
 # ==============================================================================
-# AVISO DE CHECKPOINT
+# AVISOS (checkpoint salvo e progresso de puzzle)
 # ==============================================================================
-func _create_checkpoint_notice() -> void:
+func _create_notices() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 6 # acima do fade da troca de mapa (ChunkManager usa 5)
 	add_child(layer)
+	_checkpoint_label = _create_notice_label(layer, checkpoint_text, 20.0)
+	_progress_label = _create_notice_label(layer, "", 48.0)
 
-	_checkpoint_label = Label.new()
-	_checkpoint_label.text = checkpoint_text
-	_checkpoint_label.modulate.a = 0.0
-	_checkpoint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_checkpoint_label.add_theme_font_size_override("font_size", 18)
-	_checkpoint_label.add_theme_color_override("font_color", Color(0.95, 0.82, 0.45))
-	_checkpoint_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_checkpoint_label.add_theme_constant_override("outline_size", 6)
-	layer.add_child(_checkpoint_label)
-	# canto superior direito (o esquerdo tem as barras)
-	_checkpoint_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 20)
+func _create_notice_label(layer: CanvasLayer, text: String, top: float) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.modulate.a = 0.0
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", 18)
+	label.add_theme_color_override("font_color", Color(0.95, 0.82, 0.45))
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 6)
+	layer.add_child(label)
+	# canto superior direito (o esquerdo tem as barras); cresce pra esquerda se o texto mudar
+	label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 20)
+	label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	label.offset_top = top
+	label.offset_bottom = top
+	return label
 
 func _show_checkpoint_notice() -> void:
-	if _checkpoint_tween:
-		_checkpoint_tween.kill()
-	_checkpoint_tween = create_tween().set_ignore_time_scale(true)
-	_checkpoint_tween.tween_property(_checkpoint_label, "modulate:a", 1.0, 0.2)
-	_checkpoint_tween.tween_interval(checkpoint_notice_time)
-	_checkpoint_tween.tween_property(_checkpoint_label, "modulate:a", 0.0, 0.5)
+	_show_notice(_checkpoint_label)
+
+func _show_progress_notice(text: String) -> void:
+	_progress_label.text = text
+	_show_notice(_progress_label)
+
+func _show_notice(label: Label) -> void:
+	if _notice_tweens.has(label):
+		_notice_tweens[label].kill()
+	var tween := create_tween().set_ignore_time_scale(true)
+	tween.tween_property(label, "modulate:a", 1.0, 0.2)
+	tween.tween_interval(checkpoint_notice_time)
+	tween.tween_property(label, "modulate:a", 0.0, 0.5)
+	_notice_tweens[label] = tween
 
 # ==============================================================================
 # TELAS

@@ -29,9 +29,13 @@ signal checkpoint_requested(position: Vector2)
 @warning_ignore("unused_signal")
 signal checkpoint_saved
 
-# baú aberto ou inimigo do mapa derrotado. O Game guarda o id pra ele não voltar
+# baú aberto, inimigo do mapa derrotado ou totem que fica aceso. O Game guarda o id pro estado não voltar
 @warning_ignore("unused_signal")
 signal object_consumed(object_id: StringName)
+
+# progresso de um puzzle (ex.: "Totens 2/4"), mostrado pela HUD
+@warning_ignore("unused_signal")
+signal progress_notice(text: String)
 
 # a partida falhou (player morreu, ou o lobo com vidas conectadas). reason: &"player" / &"companion"
 @warning_ignore("unused_signal")

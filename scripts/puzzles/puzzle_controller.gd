@@ -34,6 +34,8 @@ signal failed   # SEQUENCE errada ou janela de tempo estourada
 ## Concluir = resolver, quando as portas abrem sozinhas; com open_doors_on_solve desligado, só quando
 ## o jogador abre a porta (até lá a chave não é salva). Só puzzles com latch são concluídos
 @export var checkpoint_point: Marker2D
+## Com texto (ex.: "Totens %d/%d"), cada elemento ativado avisa o progresso na HUD e no objetivo do pause
+@export var progress_text := ""
 
 var is_solved := false
 var is_completed := false # definitivo e salvo no checkpoint
@@ -121,6 +123,8 @@ func _set_element_state(el: Node, value: bool) -> void:
 		return
 	var was: bool = _active.get(el, false)
 	_active[el] = value
+	if value and not was:
+		_announce_progress()
 
 	if is_solved:
 		if not latch and rule == Rule.ALL and not value:
@@ -136,6 +140,13 @@ func _set_element_state(el: Node, value: bool) -> void:
 		Rule.TIME_WINDOW:
 			if value and not was:
 				_on_window_step()
+
+func _announce_progress() -> void:
+	if progress_text.is_empty():
+		return
+	var active := elements.filter(func(el): return _active.get(el, false)).size()
+	Game.objective = progress_text % [active, elements.size()]
+	Events.progress_notice.emit(Game.objective)
 
 func _check_all() -> void:
 	if is_solved or elements.is_empty():

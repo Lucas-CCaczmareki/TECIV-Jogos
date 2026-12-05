@@ -13,7 +13,7 @@ Desenho de referência (roxo escuro: início, amarelo: baú, lilás: boss, verme
 - [x] Etapa 0: água no castelo
 - [x] Etapa 1: inimigos
 - [x] Etapa 2: baús
-- [ ] Etapa 3: totens e porta do boss
+- [x] Etapa 3: totens e porta do boss
 - [ ] Etapa 4: puzzle do baú
 - [ ] Etapa 5: sala do boss e fechamento
 
@@ -101,9 +101,10 @@ quando fizer sentido).
 - Nó `Puzzle_Boss` com:
   - 4 `Totem.tscn`: (1080,280) sala do topo direito, (1256,728) canto NE do salão, (808,856) recuo oeste do
     salão, (904,1176) sala em L.
-  - `Door` no corredor do boss (3 tiles, x 640-688, y ≈ 1584), `player_can_open = false`, escala em x ≈ 1.5
-    para não sobrar fresta.
-  - `PuzzleController`: `Rule.ALL`, os 4 totens, a porta, `open_doors_on_solve = true`, `latch = true`.
+  - `Door` no corredor do boss (664,1608), `player_can_open = false`, tamanho normal: o corredor foi
+    estreitado para 1 tile nesse trecho (`Walls`, tiles x 40 e 42, y 98-100).
+  - `PuzzleController`: `Rule.ALL`, os 4 totens, a porta, `open_doors_on_solve = false` (o 4º totem só
+    **destranca**; o jogador abre com F, e é aí que o puzzle conclui e salva), `latch = true`.
   - `checkpoint_point`: Marker2D em (664,1520), antes da porta (GDD: checkpoint antes do boss).
 - **Totem aceso é salvo na hora** (não move o checkpoint): `totem.gd` ganha `@export var keep_lit := false`,
   ligado só nestes 4. Ao ativar, emite `Events.object_consumed(Game.persistent_id(self))`; em `_enter_tree`,
@@ -112,7 +113,7 @@ quando fizer sentido).
   Se preenchido, a cada ativação atualiza `Game.objective` (visível no pause) e mostra um aviso curto na HUD,
   reaproveitando o aviso de checkpoint de `scripts/ui/hud_manager.gd` (generalizar para receber o texto,
   via signal no `Events`).
-- **Pronto quando:** 3 totens não abrem; o 4º abre sem limite de tempo e salva; respawn volta com porta aberta
+- **Pronto quando:** 3 totens não destrancam; o 4º destranca sem limite de tempo; abrir com F salva; respawn volta com porta aberta
   e totens acesos; morrer antes do 4º mantém acesos os que já estavam, e acender os que faltam abre a porta. Conferir que cada totem é acertável a tiro e mordida.
 
 ## Etapa 4: puzzle do baú (3 totens com tempo + grade)
