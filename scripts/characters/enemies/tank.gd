@@ -63,7 +63,7 @@ class_name Tank
 @export var strike_b_impact_frame: int = 5
 ## Andando, só usa os sprites de cima/baixo se o movimento for mais vertical que isso
 ## (componente y da direção normalizada); senão fica nos de lado
-@export_range(0.0, 1.0) var vertical_sprite_threshold: float = 0.85
+@export_range(0.0, 1.0) var vertical_sprite_threshold: float = 0.95
 @export_group("")
 
 # ==============================================================================
