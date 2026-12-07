@@ -3101,13 +3101,10 @@ y_sort_enabled = true
 
 [node name="Tank" type="CharacterBody2D" parent="Inimigos/Tank" unique_id=1140590649 node_paths=PackedStringArray("damage_flash_target") instance=ExtResource("13_705ia")]
 position = Vector2(488, 248)
-scale = Vector2(1.35, 1.35)
 collision_layer = 32
 collision_mask = 43
 script = ExtResource("14_l8u6i")
-flank_chance = 0.0
 drop_table = ExtResource("9_ffuex")
-lunge_distance = 12.0
 telegraph_time = 0.5
 base_speed = 90.0
 knockback_resistance = 0.8

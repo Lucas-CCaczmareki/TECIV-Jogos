@@ -208,6 +208,10 @@ func _set_hidden(value: bool, fade_time := 0.3) -> void:
 	fx.set_effect(CharacterFX.FADE, hidden_fade if value else 0.0, fade_time)
 	if health_bar:
 		health_bar.modulate.a = 1.0 - hidden_fade if value else 1.0
+	# o rifle some junto com o corpo (senão fica flutuando visível)
+	if is_instance_valid(weapon):
+		var tween := weapon.create_tween()
+		tween.tween_property(weapon, "modulate:a", 1.0 - hidden_fade if value else 1.0, fade_time)
 
 func _reveal(duration: float) -> void:
 	_reveal_timer = maxf(_reveal_timer, duration)
