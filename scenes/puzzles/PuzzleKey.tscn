@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dnscayfl8rr3b"]
 
 [ext_resource type="Script" uid="uid://bdueo23m76ldg" path="res://scripts/puzzles/puzzle_key.gd" id="1_key"]
-[ext_resource type="Texture2D" uid="uid://cppxto0xerngy" path="res://assets/sprites/tiles/Objects.png" id="2_ll0ed"]
+[ext_resource type="Texture2D" uid="uid://cppxto0xerngy" path="res://assets/sprites/tiles/objects.png" id="2_ll0ed"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_key"]
 radius = 7.0

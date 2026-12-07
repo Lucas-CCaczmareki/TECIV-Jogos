@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://ca2cnt77q68ef"]
 
-[ext_resource type="Texture2D" uid="uid://baiem465w54nd" path="res://assets/sprites/enemies/Monster_Slime_Attack1-Sheet.png" id="1_qb22b"]
+[ext_resource type="Texture2D" uid="uid://baiem465w54nd" path="res://assets/sprites/characters/enemies/slime/slime_attack.png" id="1_qb22b"]
 [ext_resource type="Script" uid="uid://dqkeswe6pdjfy" path="res://scripts/characters/enemies/bomber.gd" id="1_ug2gy"]
-[ext_resource type="Texture2D" uid="uid://bin065gfhgnvr" path="res://assets/sprites/enemies/Monster_Slime_Idle-Sheet.png" id="1_x5nvu"]
-[ext_resource type="Texture2D" uid="uid://dgy45h125a7rv" path="res://assets/sprites/enemies/Monster_Slime_Hurt-Sheet.png" id="2_ac2ri"]
+[ext_resource type="Texture2D" uid="uid://bin065gfhgnvr" path="res://assets/sprites/characters/enemies/slime/slime_idle.png" id="1_x5nvu"]
+[ext_resource type="Texture2D" uid="uid://dgy45h125a7rv" path="res://assets/sprites/characters/enemies/slime/slime_hurt.png" id="2_ac2ri"]
 [ext_resource type="Script" uid="uid://b0rkv8dhqkmax" path="res://scripts/characters/components/hurtbox.gd" id="6_88ehi"]
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/components/health_component.gd" id="6_pl06t"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/components/stamina_component.gd" id="7_88ehi"]

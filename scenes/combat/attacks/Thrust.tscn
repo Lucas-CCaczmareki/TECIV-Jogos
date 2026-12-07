@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://chs2iopghxhg"]
 
-[ext_resource type="Texture2D" uid="uid://cxadmbib25u3v" path="res://assets/sprites/melee_atks/thrust_spritesheet.png" id="1_eqxe5"]
+[ext_resource type="Texture2D" uid="uid://cxadmbib25u3v" path="res://assets/sprites/attacks/thrust.png" id="1_eqxe5"]
 [ext_resource type="Script" uid="uid://dvt5es6ghqmu2" path="res://scripts/combat/attacks/slash.gd" id="1_seanm"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_seanm"]

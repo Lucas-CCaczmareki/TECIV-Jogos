@@ -8,7 +8,7 @@ class_name WolfAttackQueueMarkers
 
 const COLOR := Color(0.5, 0.93, 1.0) # cor do Vínculo
 const OUTLINE := Color(0.02, 0.03, 0.06, 0.9)
-const FONT := preload("res://assets/fonts/PublicPixel.ttf")
+const FONT := preload("res://assets/fonts/public_pixel.ttf")
 const FONT_SIZE := 32
 const HEAD_OFFSET := Vector2(0, -40) # acima da barra de vida (e do losango do Atrair)
 const NO_BAR_OFFSET := Vector2(0, -90) # alvo sem barra de vida (alavanca)

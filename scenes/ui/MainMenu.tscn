@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dpw0ecyyiwads" path="res://scripts/ui/main_menu.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://cjkx22fm2fih6" path="res://assets/ui/beastbond_theme.tres" id="2_theme"]
 [ext_resource type="FontFile" uid="uid://byg858c4lqmgb" path="res://assets/fonts/pixel.ttf" id="3_title"]
-[ext_resource type="Texture2D" uid="uid://qvhv38dwhxq2" path="res://assets/art/conceptart extendida.jpg" id="4_bg"]
+[ext_resource type="Texture2D" uid="uid://qvhv38dwhxq2" path="res://assets/ui/menu_background.jpg" id="4_bg"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ControlsScreen.tscn" id="5_controls"]
 
 [sub_resource type="Gradient" id="shade"]

@@ -1,6 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://cjkx22fm2fih6"]
 
-[ext_resource type="FontFile" uid="uid://bjt4j3wakfx7k" path="res://assets/fonts/PublicPixel.ttf" id="1_font"]
+[ext_resource type="FontFile" uid="uid://bjt4j3wakfx7k" path="res://assets/fonts/public_pixel.ttf" id="1_font"]
 
 [sub_resource type="StyleBoxFlat" id="button_disabled"]
 content_margin_left = 16.0

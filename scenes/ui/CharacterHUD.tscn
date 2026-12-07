@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bcai4ne8jf2q0" path="res://scripts/ui/character_hud.gd" id="1_hud"]
 [ext_resource type="Script" uid="uid://b026ls2e0pbh4" path="res://scripts/ui/portrait.gd" id="2_portrait"]
-[ext_resource type="FontFile" uid="uid://bjt4j3wakfx7k" path="res://assets/fonts/PublicPixel.ttf" id="3_font"]
+[ext_resource type="FontFile" uid="uid://bjt4j3wakfx7k" path="res://assets/fonts/public_pixel.ttf" id="3_font"]
 
 [sub_resource type="StyleBoxFlat" id="back"]
 bg_color = Color(0.06, 0.05, 0.055, 0.85)

@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" uid="uid://djkxw4euia6wc" path="res://scripts/cutscenes/cutscene_data.gd" id="1_data"]
 [ext_resource type="Script" uid="uid://drb8tnmkac68d" path="res://scripts/cutscenes/cutscene_page.gd" id="2_page"]
-[ext_resource type="Texture2D" uid="uid://x3bl4pf071bk" path="res://assets/art/scene1_take1.3.jpg" id="img_1"]
-[ext_resource type="Texture2D" uid="uid://ry7q45iuva7c" path="res://assets/art/scene2_take0.0.jpg" id="img_2"]
-[ext_resource type="Texture2D" uid="uid://0p1gg2vyeh48" path="res://assets/art/scene4_frame1.jpg" id="img_3"]
-[ext_resource type="Texture2D" uid="uid://c6owrmumwyvnb" path="res://assets/art/scene4_frame2.jpg" id="img_4"]
-[ext_resource type="Texture2D" uid="uid://cabaxexschead" path="res://assets/art/scene4_frame3.jpg" id="img_5"]
+[ext_resource type="Texture2D" uid="uid://x3bl4pf071bk" path="res://assets/cutscenes/opening/scene1_take1_3.jpg" id="img_1"]
+[ext_resource type="Texture2D" uid="uid://ry7q45iuva7c" path="res://assets/cutscenes/opening/scene2_take0_0.jpg" id="img_2"]
+[ext_resource type="Texture2D" uid="uid://0p1gg2vyeh48" path="res://assets/cutscenes/opening/scene4_frame1.jpg" id="img_3"]
+[ext_resource type="Texture2D" uid="uid://c6owrmumwyvnb" path="res://assets/cutscenes/opening/scene4_frame2.jpg" id="img_4"]
+[ext_resource type="Texture2D" uid="uid://cabaxexschead" path="res://assets/cutscenes/opening/scene4_frame3.jpg" id="img_5"]
 
 [sub_resource type="Resource" id="page_1"]
 script = ExtResource("2_page")

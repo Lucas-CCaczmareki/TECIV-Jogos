@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://yig7disuuspp" path="res://scripts/ui/ammo_hud.gd" id="1_0uvbu"]
 [ext_resource type="Texture2D" uid="uid://xutl6q3xh0o3" path="res://assets/sprites/weapons/revolver.png" id="1_1nao0"]
-[ext_resource type="FontFile" uid="uid://bjt4j3wakfx7k" path="res://assets/fonts/PublicPixel.ttf" id="1_oc1lg"]
+[ext_resource type="FontFile" uid="uid://bjt4j3wakfx7k" path="res://assets/fonts/public_pixel.ttf" id="1_oc1lg"]
 
 [sub_resource type="StyleBoxFlat" id="frame"]
 content_margin_left = 12.0

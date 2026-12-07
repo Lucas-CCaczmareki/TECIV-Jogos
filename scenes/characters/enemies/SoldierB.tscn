@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cdo2s2h7bfqfl" path="res://scripts/characters/enemies/soldier_b.gd" id="1_xyilc"]
 [ext_resource type="Script" uid="uid://b0rkv8dhqkmax" path="res://scripts/characters/components/hurtbox.gd" id="2_xyilc"]
-[ext_resource type="Texture2D" uid="uid://t3dytsp7gt7x" path="res://assets/sprites/enemies/SoldadoB.png" id="3_0byk7"]
+[ext_resource type="Texture2D" uid="uid://t3dytsp7gt7x" path="res://assets/sprites/characters/enemies/soldier_b/soldier_b.png" id="3_0byk7"]
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/components/health_component.gd" id="3_rspw7"]
 [ext_resource type="Script" uid="uid://kksdgc3nmou4" path="res://scripts/characters/components/directional_sprite.gd" id="3_vpiqf"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/components/stamina_component.gd" id="4_vpiqf"]

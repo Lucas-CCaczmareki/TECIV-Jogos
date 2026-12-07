@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b5yp8vegxwmog" path="res://scripts/characters/enemies/priest.gd" id="1_xyilc"]
 [ext_resource type="Script" uid="uid://b0rkv8dhqkmax" path="res://scripts/characters/components/hurtbox.gd" id="2_xyilc"]
-[ext_resource type="Texture2D" uid="uid://b3fnqecq3n0hs" path="res://assets/sprites/enemies/Sacerdote.png" id="3_5a36h"]
+[ext_resource type="Texture2D" uid="uid://b3fnqecq3n0hs" path="res://assets/sprites/characters/enemies/priest/priest.png" id="3_5a36h"]
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/components/health_component.gd" id="3_rspw7"]
 [ext_resource type="Script" uid="uid://kksdgc3nmou4" path="res://scripts/characters/components/directional_sprite.gd" id="3_vpiqf"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/components/stamina_component.gd" id="4_vpiqf"]

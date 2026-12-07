@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dobfs7kx756c1" path="res://scripts/_dev/test_enemy.gd" id="1_7dbdc"]
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/components/health_component.gd" id="1_rpdsu"]
-[ext_resource type="Texture2D" uid="uid://dfnoqexpuqihy" path="res://assets/sprites/enemies/celina_sprite2.png" id="2_7dbdc"]
+[ext_resource type="Texture2D" uid="uid://dfnoqexpuqihy" path="res://assets/sprites/characters/enemies/celina/celina_2.png" id="2_7dbdc"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/components/stamina_component.gd" id="2_x8a0t"]
 [ext_resource type="PackedScene" uid="uid://d14tj3qvyyko8" path="res://scenes/ui/EnemyHealthBar.tscn" id="3_jpq3f"]
 [ext_resource type="Script" uid="uid://b0rkv8dhqkmax" path="res://scripts/characters/components/hurtbox.gd" id="5_vvo2o"]

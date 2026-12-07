@@ -3,8 +3,8 @@
 [ext_resource type="Texture2D" uid="uid://xutl6q3xh0o3" path="res://assets/sprites/weapons/revolver.png" id="1_30t0j"]
 [ext_resource type="Script" uid="uid://cga2rg6488hdb" path="res://scripts/combat/weapons/ranged_weapon.gd" id="1_fbsj1"]
 [ext_resource type="PackedScene" uid="uid://ckwccyivm68xr" path="res://scenes/combat/attacks/Bullet.tscn" id="2_n4pqw"]
-[ext_resource type="AudioStream" uid="uid://d4muwo7s4t65s" path="res://assets/sounds/revolver_fire.mp3" id="4_di8uw"]
-[ext_resource type="AudioStream" uid="uid://b78d1v4emcm8h" path="res://assets/sounds/revolver_reload2.mp3" id="5_di8uw"]
+[ext_resource type="AudioStream" uid="uid://d4muwo7s4t65s" path="res://assets/audio/sfx/weapons/revolver_fire.mp3" id="4_di8uw"]
+[ext_resource type="AudioStream" uid="uid://b78d1v4emcm8h" path="res://assets/audio/sfx/weapons/revolver_reload.mp3" id="5_di8uw"]
 
 [node name="Revolver" type="Node2D" unique_id=506976464 node_paths=PackedStringArray("tip")]
 script = ExtResource("1_fbsj1")

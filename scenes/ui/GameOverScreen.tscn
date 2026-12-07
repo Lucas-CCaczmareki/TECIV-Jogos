@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/game_over_screen.gd" id="1_script"]
 [ext_resource type="Theme" path="res://assets/ui/beastbond_theme.tres" id="2_theme"]
-[ext_resource type="FontFile" path="res://assets/fonts/PublicPixel.ttf" id="3_title"]
+[ext_resource type="FontFile" path="res://assets/fonts/public_pixel.ttf" id="3_title"]
 
 [sub_resource type="LabelSettings" id="title_64"]
 font = ExtResource("3_title")

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" uid="uid://bgosrarsnoofo" path="res://assets/sprites/enemies/SoldierA.png" id="1_uxuvv"]
+[ext_resource type="Texture2D" uid="uid://bgosrarsnoofo" path="res://assets/sprites/characters/enemies/soldier_a/soldier_a.png" id="1_uxuvv"]
 [ext_resource type="Script" path="res://scripts/characters/enemies/tank.gd" id="1_xyilc"]
 [ext_resource type="Script" path="res://scripts/characters/components/shielded_hurtbox.gd" id="2_xyilc"]
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/components/health_component.gd" id="3_rspw7"]

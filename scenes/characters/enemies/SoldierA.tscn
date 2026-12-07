@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bgrmt1mho4hrj"]
 
-[ext_resource type="Texture2D" uid="uid://bgosrarsnoofo" path="res://assets/sprites/enemies/SoldierA.png" id="1_uxuvv"]
+[ext_resource type="Texture2D" uid="uid://bgosrarsnoofo" path="res://assets/sprites/characters/enemies/soldier_a/soldier_a.png" id="1_uxuvv"]
 [ext_resource type="Script" uid="uid://b4bhy6oomedp" path="res://scripts/characters/enemies/soldier_a.gd" id="1_xyilc"]
 [ext_resource type="Script" uid="uid://b0rkv8dhqkmax" path="res://scripts/characters/components/hurtbox.gd" id="2_xyilc"]
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/components/health_component.gd" id="3_rspw7"]

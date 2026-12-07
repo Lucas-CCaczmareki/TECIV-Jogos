@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://dj6fcufik3iid" path="res://assets/sprites/tiles/walls_floor.png" id="1_jkbp3"]
 [ext_resource type="Script" uid="uid://dsfw67vfo0ae6" path="res://scripts/world/chunk1.gd" id="1_lm2ja"]
-[ext_resource type="Texture2D" uid="uid://dm3mf2fl1ew75" path="res://assets/sprites/tiles/Water_coasts_animation.png" id="2_lm2ja"]
+[ext_resource type="Texture2D" uid="uid://dm3mf2fl1ew75" path="res://assets/sprites/tiles/water_coasts_animation.png" id="2_lm2ja"]
 [ext_resource type="PackedScene" uid="uid://bniweslcyva8d" path="res://scenes/characters/enemies/Slime.tscn" id="2_tbnbh"]
 [ext_resource type="PackedScene" uid="uid://dwh7o3l2ka04t" path="res://scenes/interactables/Door.tscn" id="4_door_scene"]
 [ext_resource type="Texture2D" uid="uid://ba0766ovls2pk" path="res://assets/sprites/tiles/water_details_animation.png" id="4_w7vle"]
