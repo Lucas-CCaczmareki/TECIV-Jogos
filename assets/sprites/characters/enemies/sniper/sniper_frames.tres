@@ -1,9 +1,9 @@
-[gd_resource type="SpriteFrames" load_steps=29 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://u5kvh3no2n2t"]
 
 [ext_resource type="Texture2D" uid="uid://y4ylv0nx77bb" path="res://assets/sprites/characters/enemies/sniper/sniper_down.png" id="tex_down"]
-[ext_resource type="Texture2D" uid="uid://d2mbq12org3d6" path="res://assets/sprites/characters/enemies/sniper/sniper_up.png" id="tex_up"]
 [ext_resource type="Texture2D" uid="uid://c7ahjgnhgsxml" path="res://assets/sprites/characters/enemies/sniper/sniper_left.png" id="tex_left"]
 [ext_resource type="Texture2D" uid="uid://bh12es85hgdhu" path="res://assets/sprites/characters/enemies/sniper/sniper.png" id="tex_right"]
+[ext_resource type="Texture2D" uid="uid://d2mbq12org3d6" path="res://assets/sprites/characters/enemies/sniper/sniper_up.png" id="tex_up"]
 
 [sub_resource type="AtlasTexture" id="at_idle_down_0"]
 atlas = ExtResource("tex_down")
@@ -12,16 +12,6 @@ margin = Rect2(0, 0, 2, 0)
 
 [sub_resource type="AtlasTexture" id="at_idle_down_1"]
 atlas = ExtResource("tex_down")
-region = Rect2(32, 0, 32, 32)
-margin = Rect2(0, 0, 2, 0)
-
-[sub_resource type="AtlasTexture" id="at_idle_up_0"]
-atlas = ExtResource("tex_up")
-region = Rect2(0, 0, 32, 32)
-margin = Rect2(0, 0, 2, 0)
-
-[sub_resource type="AtlasTexture" id="at_idle_up_1"]
-atlas = ExtResource("tex_up")
 region = Rect2(32, 0, 32, 32)
 margin = Rect2(0, 0, 2, 0)
 
@@ -45,6 +35,16 @@ atlas = ExtResource("tex_right")
 region = Rect2(32, 0, 32, 32)
 margin = Rect2(2, 0, 2, 0)
 
+[sub_resource type="AtlasTexture" id="at_idle_up_0"]
+atlas = ExtResource("tex_up")
+region = Rect2(0, 0, 32, 32)
+margin = Rect2(0, 0, 2, 0)
+
+[sub_resource type="AtlasTexture" id="at_idle_up_1"]
+atlas = ExtResource("tex_up")
+region = Rect2(32, 0, 32, 32)
+margin = Rect2(0, 0, 2, 0)
+
 [sub_resource type="AtlasTexture" id="at_walk_down_0"]
 atlas = ExtResource("tex_down")
 region = Rect2(0, 64, 32, 32)
@@ -62,26 +62,6 @@ margin = Rect2(0, 0, 2, 0)
 
 [sub_resource type="AtlasTexture" id="at_walk_down_3"]
 atlas = ExtResource("tex_down")
-region = Rect2(96, 64, 32, 32)
-margin = Rect2(0, 0, 2, 0)
-
-[sub_resource type="AtlasTexture" id="at_walk_up_0"]
-atlas = ExtResource("tex_up")
-region = Rect2(0, 64, 32, 32)
-margin = Rect2(0, 0, 2, 0)
-
-[sub_resource type="AtlasTexture" id="at_walk_up_1"]
-atlas = ExtResource("tex_up")
-region = Rect2(32, 64, 32, 32)
-margin = Rect2(0, 0, 2, 0)
-
-[sub_resource type="AtlasTexture" id="at_walk_up_2"]
-atlas = ExtResource("tex_up")
-region = Rect2(64, 64, 32, 32)
-margin = Rect2(0, 0, 2, 0)
-
-[sub_resource type="AtlasTexture" id="at_walk_up_3"]
-atlas = ExtResource("tex_up")
 region = Rect2(96, 64, 32, 32)
 margin = Rect2(0, 0, 2, 0)
 
@@ -125,6 +105,26 @@ atlas = ExtResource("tex_right")
 region = Rect2(96, 64, 32, 32)
 margin = Rect2(2, 0, 2, 0)
 
+[sub_resource type="AtlasTexture" id="at_walk_up_0"]
+atlas = ExtResource("tex_up")
+region = Rect2(0, 64, 32, 32)
+margin = Rect2(0, 0, 2, 0)
+
+[sub_resource type="AtlasTexture" id="at_walk_up_1"]
+atlas = ExtResource("tex_up")
+region = Rect2(32, 64, 32, 32)
+margin = Rect2(0, 0, 2, 0)
+
+[sub_resource type="AtlasTexture" id="at_walk_up_2"]
+atlas = ExtResource("tex_up")
+region = Rect2(64, 64, 32, 32)
+margin = Rect2(0, 0, 2, 0)
+
+[sub_resource type="AtlasTexture" id="at_walk_up_3"]
+atlas = ExtResource("tex_up")
+region = Rect2(96, 64, 32, 32)
+margin = Rect2(0, 0, 2, 0)
+
 [resource]
 animations = [{
 "frames": [{
@@ -134,19 +134,8 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("at_idle_down_1")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_down",
-"speed": 4.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("at_idle_up_0")
-}, {
-"duration": 1.0,
-"texture": SubResource("at_idle_up_1")
-}],
-"loop": true,
-"name": &"idle_up",
 "speed": 4.0
 }, {
 "frames": [{
@@ -156,7 +145,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("at_idle_left_1")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_left",
 "speed": 4.0
 }, {
@@ -167,8 +156,19 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("at_idle_right_1")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_right",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("at_idle_up_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("at_idle_up_1")
+}],
+"loop": 1,
+"name": &"idle_up",
 "speed": 4.0
 }, {
 "frames": [{
@@ -184,25 +184,8 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("at_walk_down_3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk_down",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("at_walk_up_0")
-}, {
-"duration": 1.0,
-"texture": SubResource("at_walk_up_1")
-}, {
-"duration": 1.0,
-"texture": SubResource("at_walk_up_2")
-}, {
-"duration": 1.0,
-"texture": SubResource("at_walk_up_3")
-}],
-"loop": true,
-"name": &"walk_up",
 "speed": 10.0
 }, {
 "frames": [{
@@ -218,7 +201,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("at_walk_left_3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk_left",
 "speed": 10.0
 }, {
@@ -235,7 +218,24 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("at_walk_right_3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk_right",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("at_walk_up_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("at_walk_up_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("at_walk_up_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("at_walk_up_3")
+}],
+"loop": 1,
+"name": &"walk_up",
 "speed": 10.0
 }]

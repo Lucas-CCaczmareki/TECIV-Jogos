@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://4ni2cs5ja3eg"]
 
 [ext_resource type="Script" uid="uid://6lkfms4isl6b" path="res://scripts/characters/enemies/sniper_enemy.gd" id="1_xyilc"]
-[ext_resource type="SpriteFrames" path="res://assets/sprites/characters/enemies/sniper/sniper_frames.tres" id="frames_sniper"]
 [ext_resource type="Script" uid="uid://b0rkv8dhqkmax" path="res://scripts/characters/components/hurtbox.gd" id="2_xyilc"]
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/components/health_component.gd" id="3_rspw7"]
 [ext_resource type="Script" uid="uid://kksdgc3nmou4" path="res://scripts/characters/components/directional_sprite.gd" id="3_vpiqf"]
@@ -10,6 +9,7 @@
 [ext_resource type="Script" uid="uid://dynkag48jyh7j" path="res://scripts/combat/weapons/weapon_pivot.gd" id="8_hmwye"]
 [ext_resource type="PackedScene" uid="uid://d14tj3qvyyko8" path="res://scenes/ui/EnemyHealthBar.tscn" id="9_xyilc"]
 [ext_resource type="Resource" uid="uid://fln4fdlmpamm" path="res://resources/items/drop_inimigo_forte.tres" id="drop_table"]
+[ext_resource type="SpriteFrames" uid="uid://u5kvh3no2n2t" path="res://assets/sprites/characters/enemies/sniper/sniper_frames.tres" id="frames_sniper"]
 [ext_resource type="PackedScene" path="res://scenes/combat/weapons/EnemySniper.tscn" id="weapon_sniper"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
@@ -36,7 +36,6 @@ script = ExtResource("3_vpiqf")
 
 [node name="FeetShape" type="CollisionShape2D" parent="." unique_id=1619020817]
 position = Vector2(-0.5, 13)
-visible = false
 shape = SubResource("CircleShape2D_feet")
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=1488833784]
@@ -48,7 +47,6 @@ metadata/_custom_type_script = "uid://b0rkv8dhqkmax"
 
 [node name="HurtShape" type="CollisionShape2D" parent="Hurtbox" unique_id=1602116096]
 position = Vector2(-0.5, 2)
-visible = false
 shape = SubResource("RectangleShape2D_xyilc")
 debug_color = Color(0.96386415, 0.16382211, 0.26132813, 0.41960785)
 

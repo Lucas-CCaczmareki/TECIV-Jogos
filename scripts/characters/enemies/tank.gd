@@ -6,9 +6,10 @@ class_name Tank
 # Gira devagar pra encarar o alvo: o lobo atraindo ele (Atrair) expõe as costas pro jogador.
 # O golpe só sai com o alvo na frente.
 # O Pulso temporal (Character.take_damage direto) ignora o escudo.
-# Sem arma (como o Slime): bate com o próprio corpo num combo de dois golpes, soco (A) e
-# pancada no chão (B), cada um com aviso. O dano é uma AreaStrike criada no fim de cada aviso,
-# e a animação é acelerada pra que o quadro de impacto caia exatamente nesse instante.
+# Sem arma (como o Slime): a cada ataque sorteia soco (A) ou pancada no chão (B), cada um com
+# aviso. O golpe é uma AtkScene criada pelo próprio Tank: o slash da espada no soco e a onda
+# no chão do martelo na pancada; a animação do corpo é acelerada pra que o quadro de impacto caia
+# junto com o primeiro quadro de dano do efeito.
 
 # ==============================================================================
 # AJUSTES (editáveis no Inspector)
@@ -22,23 +23,36 @@ class_name Tank
 @export var shield_radius: float = 95.0
 @export var spark_color: Color = Color(1.0, 0.85, 0.4)
 
-@export_group("Combo")
-## Começa o combo com o alvo até essa distância (px do sprite, multiplicado pela escala)
+@export_group("Ataque")
+## Ataca com o alvo até essa distância (px do sprite, multiplicado pela escala)
 @export var attack_range: float = 40.0
+## Chance (0 a 1) de sortear a pancada (B) em vez do soco (A)
+@export_range(0.0, 1.0) var slam_chance: float = 0.5
 ## Golpe A (soco): o aviso é o telegraph_time. Distância e raio em px do sprite
 @export var strike_a_reach: float = 30.0
-@export var strike_a_radius: float = 14.0
+@export var strike_a_radius: float = 18.0
 @export var strike_a_damage: float = 25.0
 @export var strike_a_knockback: float = 300.0
-## Golpe B (pancada no chão): aviso próprio, logo depois do soco
-@export var strike_b_windup: float = 0.5
-@export var strike_b_reach: float = 44.0
-@export var strike_b_radius: float = 22.0
+## AtkScene e animação do soco (o slash da espada)
+@export var strike_a_scene: PackedScene = preload("res://scenes/combat/attacks/Slash.tscn")
+@export var strike_a_effect: StringName = &"slash_1"
+## Altura (px do sprite) do swing acima dos pés, na altura do punho (só o soco)
+@export var strike_a_height: float = 16.0
+## Golpe B (pancada no chão)
+@export var strike_b_windup: float = 0.6
+@export var strike_b_reach: float = 40.0
+@export var strike_b_radius: float = 26.0
 @export var strike_b_damage: float = 30.0
 @export var strike_b_knockback: float = 450.0
+## AtkScene e animação da pancada (a onda no chão do martelo)
+@export var strike_b_scene: PackedScene = preload("res://scenes/combat/attacks/Impact.tscn")
+@export var strike_b_effect: StringName = &"impact_2"
+## Tamanho do efeito em relação à área de dano (a hitbox encolhe na mesma proporção:
+## o alcance do golpe não muda, só o visual)
+@export var effect_visual_mult: float = 2.0
 ## Stun (s) da pancada em quem é atingido (0 = sem stun)
 @export var strike_b_stun: float = 0.0
-## Tempo (s) depois do combo antes de poder atacar de novo
+## Tempo (s) depois de um golpe antes de poder atacar de novo
 @export var attack_cooldown: float = 1.5
 ## Camadas que os golpes acertam (hurtbox do player e do lobo)
 @export_flags_2d_physics var strike_mask: int = 512 | 1024
@@ -47,6 +61,9 @@ class_name Tank
 ## Quadro (0 = primeiro) em que o golpe acerta, em attack_a_* e attack_b_*
 @export var strike_a_impact_frame: int = 4
 @export var strike_b_impact_frame: int = 5
+## Andando, só usa os sprites de cima/baixo se o movimento for mais vertical que isso
+## (componente y da direção normalizada); senão fica nos de lado
+@export_range(0.0, 1.0) var vertical_sprite_threshold: float = 0.85
 @export_group("")
 
 # ==============================================================================
@@ -57,12 +74,13 @@ var _arc: ShieldArc
 @onready var _shield := hurtbox as ShieldedHurtbox
 @onready var sprite: DirectionalSprite = $AnimatedSprite2D
 
-# etapa do combo: aviso do soco, resto do soco, aviso da pancada, resto da pancada
-enum Combo { NONE, WINDUP_A, RECOVER_A, WINDUP_B, RECOVER_B }
-var combo := Combo.NONE
-var _combo_timer := 0.0 # tempo que falta da animação depois do impacto (RECOVER_*)
+# etapa do golpe: aviso (WINDUP) e resto da animação depois do impacto (RECOVER)
+enum Strike { NONE, WINDUP, RECOVER }
+var strike := Strike.NONE
+var strike_is_slam := false # golpe atual: false = soco (A), true = pancada (B)
+var _strike_timer := 0.0 # tempo que falta da animação depois do impacto (RECOVER)
 var _cooldown_timer := 0.0
-var _strike_dir := Vector2.LEFT # direção travada do combo
+var _strike_dir := Vector2.LEFT # direção travada do golpe
 
 # ==============================================================================
 # CICLO DE VIDA
@@ -85,7 +103,7 @@ func _update_movement(delta: float) -> void:
 	_cooldown_timer = maxf(_cooldown_timer - delta, 0.0)
 	super(delta) # Enemy: percepção, alvo, navegação, stun e freeze
 	if state != State.DEAD:
-		_update_combo(delta)
+		_update_strike(delta)
 	_sync_shield()
 	_update_animation()
 
@@ -93,8 +111,8 @@ func _update_movement(delta: float) -> void:
 func _turn(delta: float) -> void:
 	if state == State.DEAD or state == State.STUN or state == State.FREEZE:
 		return
-	if combo != Combo.NONE:
-		return # no meio do combo o corpo (e o escudo) fica travado
+	if strike != Strike.NONE:
+		return # no meio do golpe o corpo (e o escudo) fica travado
 	if not is_instance_valid(target) or state == State.IDLE:
 		return
 	var desired := global_position.direction_to(target.global_position)
@@ -125,73 +143,128 @@ func _has_target_in_attack_range() -> bool:
 		return false
 	return _has_clear_line_of_sight(target)
 
-# Fluxo: CHASE com o alvo no alcance → aviso do soco (WINDUP_A) → soco → resto da animação
-# (RECOVER_A) → aviso da pancada (WINDUP_B) → pancada → resto (RECOVER_B) → volta ao CHASE
-func _update_combo(delta: float) -> void:
-	match combo:
-		Combo.NONE:
+# Fluxo: CHASE com o alvo no alcance → sorteia soco ou pancada → aviso (WINDUP) → o efeito
+# do golpe nasce → resto da animação (RECOVER) → volta ao CHASE com recarga
+func _update_strike(delta: float) -> void:
+	match strike:
+		Strike.NONE:
 			if state == State.CHASE and _cooldown_timer <= 0.0 and _has_target_in_attack_range():
-				_start_combo()
-		Combo.WINDUP_A, Combo.WINDUP_B:
+				_start_strike(randf() < slam_chance)
+		Strike.WINDUP:
 			_tick_telegraph(delta) # no fim chama _on_telegraph_finished
-		Combo.RECOVER_A:
-			_combo_timer -= delta
-			if _combo_timer <= 0.0:
-				_start_strike(Combo.WINDUP_B)
-		Combo.RECOVER_B:
-			_combo_timer -= delta
-			if _combo_timer <= 0.0:
-				_finish_combo()
+		Strike.RECOVER:
+			_strike_timer -= delta
+			if _strike_timer <= 0.0:
+				_finish_strike()
 
-func _start_combo() -> void:
-	_enter_attack_state() # parado no ATTACK até o fim do combo
+# começa o aviso do golpe e a animação dele, no ritmo do aviso. O efeito nasce um pouco antes
+# do impacto (effect_delay = até o primeiro quadro de dano dele): o "!" dura o aviso menos isso
+# e a zona de perigo vai até o dano
+func _start_strike(slam: bool) -> void:
+	_enter_attack_state() # parado no ATTACK até o fim do golpe
 	if state != State.ATTACK:
 		return
+	strike = Strike.WINDUP
+	strike_is_slam = slam
 	_strike_dir = facing
-	_start_strike(Combo.WINDUP_A)
+	var windup := strike_b_windup if slam else telegraph_time
+	var effect_delay := minf(_effect_hit_delay(), windup)
+	var center := _strike_center()
+	_play_strike_animation("attack_b" if slam else "attack_a", \
+			strike_b_impact_frame if slam else strike_a_impact_frame, windup)
+	_start_telegraph(center, center, _strike_radius(), windup - effect_delay, effect_delay)
 
-# começa o aviso de um golpe e a animação dele, no ritmo do aviso
-func _start_strike(step: Combo) -> void:
-	combo = step
-	var is_a := step == Combo.WINDUP_A
-	var windup := telegraph_time if is_a else strike_b_windup
-	var center := _strike_center(is_a)
-	var radius := (strike_a_radius if is_a else strike_b_radius) * absf(global_scale.x)
-	_play_strike_animation("attack_a" if is_a else "attack_b", \
-			strike_a_impact_frame if is_a else strike_b_impact_frame, windup)
-	_start_telegraph(center, center, radius, windup)
-
-# fim do aviso: o golpe acerta (o quadro de impacto da animação começa agora)
+# fim do aviso: o efeito do golpe nasce (o dano liga no quadro de impacto do corpo)
 func _on_telegraph_finished() -> void:
-	var is_a := combo == Combo.WINDUP_A
-	if not is_a and combo != Combo.WINDUP_B:
+	if strike != Strike.WINDUP:
 		_end_threat()
 		return
-	AreaStrike.spawn(self, _strike_center(is_a), \
-			(strike_a_radius if is_a else strike_b_radius) * absf(global_scale.x), \
-			strike_a_damage if is_a else strike_b_damage, \
-			strike_a_knockback if is_a else strike_b_knockback, \
-			strike_mask, _strike_dir, 0.0 if is_a else strike_b_stun)
-	_end_threat()
-	combo = Combo.RECOVER_A if is_a else Combo.RECOVER_B
-	_combo_timer = _remaining_animation_time(strike_a_impact_frame if is_a else strike_b_impact_frame)
+	_spawn_strike_effect()
+	_end_threat.call_deferred() # o Events já avisou a duração até o dano
+	strike = Strike.RECOVER
+	var impact := strike_b_impact_frame if strike_is_slam else strike_a_impact_frame
+	_strike_timer = minf(_effect_hit_delay(), telegraph_time if not strike_is_slam else strike_b_windup) \
+			+ _remaining_animation_time(impact)
 
-func _finish_combo() -> void:
-	combo = Combo.NONE
+func _finish_strike() -> void:
+	strike = Strike.NONE
 	_cooldown_timer = attack_cooldown
 	_reset_sprite()
 	_exit_attack_state()
 
-# onde o golpe acerta: à frente dos pés, na direção travada do combo
-func _strike_center(is_a: bool) -> Vector2:
-	var reach := strike_a_reach if is_a else strike_b_reach
+# cria a AtkScene do golpe (slash ou onda no chão), escalada pro raio do golpe
+func _spawn_strike_effect() -> void:
+	var scene := strike_b_scene if strike_is_slam else strike_a_scene
+	if scene == null:
+		return
+	var effect := scene.instantiate() as AtkScene
+	if effect == null:
+		push_error("Tank: a cena do golpe precisa herdar de AtkScene.")
+		return
+	effect.set_damage(strike_b_damage if strike_is_slam else strike_a_damage)
+	effect.set_knockback_force(strike_b_knockback if strike_is_slam else strike_a_knockback)
+	effect.set_stun_duration(strike_b_stun if strike_is_slam else 0.0)
+	effect.set_target_mask(strike_mask)
+	var parent := get_tree().get_first_node_in_group("projectiles")
+	if parent == null:
+		parent = get_parent()
+	parent.add_child(effect)
+	effect.global_position = _strike_center()
+	if not strike_is_slam:
+		effect.global_position.y -= strike_a_height * absf(global_scale.y) # swing no punho
+	effect.global_rotation = _strike_dir.angle()
+	var mult := maxf(effect_visual_mult, 0.01)
+	effect.global_scale = Vector2.ONE * (_strike_radius() / maxf(_effect_shape_radius(effect), 1.0)) * mult
+	var shape_node := effect.get_node_or_null("Area2D/CollisionShape2D") as CollisionShape2D
+	if shape_node:
+		shape_node.scale /= mult # a área de dano continua com o raio do golpe
+	effect.direction = _strike_dir # o empurrão vai pra onde o golpe foi
+	var anim := effect.get_node_or_null("Area2D/AnimatedSprite2D") as AnimatedSprite2D
+	if anim:
+		anim.play(strike_b_effect if strike_is_slam else strike_a_effect)
+
+# raio da área de dano da AtkScene sem escala (pra escalar o efeito até o raio do golpe)
+func _effect_shape_radius(effect: Node) -> float:
+	var shape_node := effect.get_node_or_null("Area2D/CollisionShape2D") as CollisionShape2D
+	if shape_node == null or shape_node.shape == null:
+		return 1.0
+	var size := shape_node.shape.get_rect().size * shape_node.scale.abs()
+	return maxf(size.x, size.y) * 0.5 # o slash é um retângulo atravessado: usa o lado maior
+
+# tempo entre o efeito nascer e o dano ligar (first_hit_frame / fps da animação do efeito),
+# do golpe atual. Lido da cena uma vez por golpe (instancia sem pôr na árvore e libera)
+var _effect_delay_cache := {}
+func _effect_hit_delay() -> float:
+	if _effect_delay_cache.has(strike_is_slam):
+		return _effect_delay_cache[strike_is_slam]
+	var delay := 0.0
+	var scene := strike_b_scene if strike_is_slam else strike_a_scene
+	var anim_name := strike_b_effect if strike_is_slam else strike_a_effect
+	if scene:
+		var instance := scene.instantiate()
+		var anim := instance.get_node_or_null("Area2D/AnimatedSprite2D") as AnimatedSprite2D
+		var first_frame = instance.get("first_hit_frame")
+		if anim and anim.sprite_frames and first_frame is int and anim.sprite_frames.has_animation(anim_name):
+			var fps := anim.sprite_frames.get_animation_speed(anim_name)
+			if fps > 0.0:
+				delay = first_frame / fps
+		instance.free()
+	_effect_delay_cache[strike_is_slam] = delay
+	return delay
+
+# onde o golpe acerta: à frente dos pés, na direção travada
+func _strike_center() -> Vector2:
+	var reach := strike_b_reach if strike_is_slam else strike_a_reach
 	return global_position + _strike_dir * reach * absf(global_scale.x)
+
+func _strike_radius() -> float:
+	return (strike_b_radius if strike_is_slam else strike_a_radius) * absf(global_scale.x)
 
 # Chamado pelo Enemy em stun, freeze e morte.
 func _cancel_attack() -> void:
 	super() # zera o lunge e o aviso
-	if combo != Combo.NONE:
-		combo = Combo.NONE
+	if strike != Strike.NONE:
+		strike = Strike.NONE
 		_cooldown_timer = attack_cooldown
 	_reset_sprite()
 
@@ -222,10 +295,14 @@ func is_shielded_from(from_pos: Vector2) -> bool:
 # o sprite olha pro facing (que gira devagar), não pra direção do movimento.
 # Golpe e dano recebido são ações travadas: o play_move espera elas terminarem
 func _update_animation() -> void:
-	if combo != Combo.NONE:
+	if strike != Strike.NONE:
 		return
 	var moving := state == State.CHASE and move_velocity.length_squared() > 1.0
-	sprite.update_facing(facing)
+	if moving:
+		# andando prefere os sprites de lado: cima/baixo só bem na vertical
+		sprite.update_facing_lateral(facing, sqrt(1.0 - vertical_sprite_threshold * vertical_sprite_threshold))
+	else:
+		sprite.update_facing(facing)
 	sprite.play_move(moving)
 
 # toca o golpe acelerado/desacelerado pra que o quadro de impacto comece no fim do aviso
@@ -255,10 +332,10 @@ func _reset_sprite() -> void:
 	if state != State.FREEZE:
 		sprite.speed_scale = 1.0
 
-# dano que passou pelo escudo (ou o Pulso): tranco, se não estiver no meio do combo
+# dano que passou pelo escudo (ou o Pulso): tranco, se não estiver no meio de um golpe
 func _on_health_changed(current: int, maximum: int) -> void:
 	var hurt := current < _last_health
 	super(current, maximum)
-	if hurt and current > 0 and combo == Combo.NONE and state != State.DEAD and is_node_ready():
+	if hurt and current > 0 and strike == Strike.NONE and state != State.DEAD and is_node_ready():
 		sprite.update_facing(facing)
 		sprite.play_action("hurt", true)
