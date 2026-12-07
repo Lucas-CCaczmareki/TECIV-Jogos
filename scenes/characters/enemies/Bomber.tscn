@@ -1,17 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ca2cnt77q68ef"]
 
 [ext_resource type="Texture2D" uid="uid://baiem465w54nd" path="res://assets/sprites/enemies/Monster_Slime_Attack1-Sheet.png" id="1_qb22b"]
-[ext_resource type="Script" path="res://scripts/characters/enemies/bomber.gd" id="1_ug2gy"]
+[ext_resource type="Script" uid="uid://dqkeswe6pdjfy" path="res://scripts/characters/enemies/bomber.gd" id="1_ug2gy"]
 [ext_resource type="Texture2D" uid="uid://bin065gfhgnvr" path="res://assets/sprites/enemies/Monster_Slime_Idle-Sheet.png" id="1_x5nvu"]
 [ext_resource type="Texture2D" uid="uid://dgy45h125a7rv" path="res://assets/sprites/enemies/Monster_Slime_Hurt-Sheet.png" id="2_ac2ri"]
 [ext_resource type="Script" uid="uid://b0rkv8dhqkmax" path="res://scripts/characters/components/hurtbox.gd" id="6_88ehi"]
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/components/health_component.gd" id="6_pl06t"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/components/stamina_component.gd" id="7_88ehi"]
 [ext_resource type="PackedScene" uid="uid://d14tj3qvyyko8" path="res://scenes/ui/EnemyHealthBar.tscn" id="8_al217"]
-[ext_resource type="Resource" path="res://resources/items/drop_inimigo.tres" id="drop_table"]
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
-radius = 4.5
+[ext_resource type="Resource" uid="uid://5lftdpan8k24" path="res://resources/items/drop_inimigo.tres" id="drop_table"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_pl06t"]
 atlas = ExtResource("1_qb22b")
@@ -157,39 +154,35 @@ animations = [{
 "speed": 5.0
 }]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_lw7xb"]
-size = Vector2(27, 26)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ucufk"]
-size = Vector2(31.537783, 35.795303)
+[sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
+radius = 4.5
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0a554"]
 size = Vector2(15, 12)
 
-[node name="Bomber" type="CharacterBody2D" node_paths=PackedStringArray("damage_flash_target")]
+[node name="Bomber" type="CharacterBody2D" unique_id=2067347224 node_paths=PackedStringArray("damage_flash_target")]
 z_index = -1
 scale = Vector2(1.2, 1.2)
 collision_layer = 32
 collision_mask = 43
 script = ExtResource("1_ug2gy")
-telegraph_time = 0.6
-base_speed = 330.0
 drop_table = ExtResource("drop_table")
 ai_priority = 0.0
+telegraph_time = 0.6
+base_speed = 330.0
 damage_flash_target = NodePath("AnimatedSprite2D")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1020903370]
+self_modulate = Color(1.5, 0.45, 0.35, 1)
 sprite_frames = SubResource("SpriteFrames_ucufk")
 animation = &"idle"
-self_modulate = Color(1.5, 0.45, 0.35, 1)
 
-[node name="FeetShape" type="CollisionShape2D" parent="."]
+[node name="FeetShape" type="CollisionShape2D" parent="." unique_id=1401521480]
 position = Vector2(-0.68965507, 7.5862064)
 shape = SubResource("CircleShape2D_feet")
 debug_color = Color(0.56768215, 0.5475027, 0.3000727, 0.41960785)
 
-
-[node name="Hurtbox" type="Area2D" parent="."]
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1174514571]
 visible = false
 collision_layer = 2048
 collision_mask = 0
@@ -197,18 +190,18 @@ monitoring = false
 script = ExtResource("6_88ehi")
 metadata/_custom_type_script = "uid://b0rkv8dhqkmax"
 
-[node name="HurtShape" type="CollisionShape2D" parent="Hurtbox"]
+[node name="HurtShape" type="CollisionShape2D" parent="Hurtbox" unique_id=300637056]
 position = Vector2(0.5, 7)
 shape = SubResource("RectangleShape2D_0a554")
 
-[node name="HealthComponent" type="Node" parent="."]
+[node name="HealthComponent" type="Node" parent="." unique_id=590846566]
 script = ExtResource("6_pl06t")
 max_health = 40
 metadata/_custom_type_script = "uid://80wd66fc28hx"
 
-[node name="StaminaComponent" type="Node" parent="."]
+[node name="StaminaComponent" type="Node" parent="." unique_id=1942007887]
 script = ExtResource("7_88ehi")
 metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
 
-[node name="EnemyHealthBar" parent="." instance=ExtResource("8_al217")]
+[node name="EnemyHealthBar" parent="." unique_id=571708010 instance=ExtResource("8_al217")]
 position = Vector2(-14.4827585, -3.4482758)

@@ -20,7 +20,7 @@ y_sort_enabled = true
 script = ExtResource("1_32lhk")
 player_scene = ExtResource("2_7g83o")
 chunks_scene = ExtResource("6_chunkmgr")
-start_with_companion = true
+start_with_wolf_rune = true
 
 [node name="WolfMenuDim" type="PointLight2D" parent="." unique_id=848447484]
 

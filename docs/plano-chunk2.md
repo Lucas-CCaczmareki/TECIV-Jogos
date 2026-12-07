@@ -100,11 +100,11 @@ quando fizer sentido).
 ## Etapa 3: 4 totens e porta do boss
 - Nó `Puzzle_Boss` com:
   - 4 `Totem.tscn`: (1080,280) sala do topo direito, (1256,728) canto NE do salão, (808,856) recuo oeste do
-    salão, (904,1176) sala em L.
+	salão, (904,1176) sala em L.
   - `Door` no corredor do boss (664,1608), `player_can_open = false`, tamanho normal: o corredor foi
-    estreitado para 1 tile nesse trecho (`Walls`, tiles x 40 e 42, y 98-100).
+	estreitado para 1 tile nesse trecho (`Walls`, tiles x 40 e 42, y 98-100).
   - `PuzzleController`: `Rule.ALL`, os 4 totens, a porta, `open_doors_on_solve = false` (o 4º totem só
-    **destranca**; o jogador abre com F, e é aí que o puzzle conclui e salva), `latch = true`.
+	**destranca**; o jogador abre com F, e é aí que o puzzle conclui e salva), `latch = true`.
   - `checkpoint_point`: Marker2D em (664,1520), antes da porta (GDD: checkpoint antes do boss).
 - **Totem aceso é salvo na hora** (não move o checkpoint): `totem.gd` ganha `@export var keep_lit := false`,
   ligado só nestes 4. Ao ativar, emite `Events.object_consumed(Game.persistent_id(self))`; em `_enter_tree`,
@@ -125,10 +125,10 @@ quando fizer sentido).
   `disable_collision_for_test = false`.
   - Exports `controller` e `chest`, ligados na cena.
   - `open_for(open_time)`: `set_raised(false)`, sem colisão para ninguém; o que impede o jogador é o tempo curto.
-    Ao acabar, sobem e `controller.reset_puzzle()`.
+	Ao acabar, sobem e `controller.reset_puzzle()`.
   - `open_forever()`: `set_raised(false)` e `layout_changed`, que faz `chunk.gd` refazer a malha.
   - Os tiros passam por cima destes espinhos (grupo `low_obstacle`, tratado em `atk_scene.gd` e `laser.gd`);
-    os do Chunk1 continuam barrando.
+	os do Chunk1 continuam barrando.
   - `SpikeBarrier`: `pressure_plate` agora é opcional; `set_raised()` público.
 - Layout ajustado pelo usuário: baú no canto (216,99), 5 espinhos fechando o canto, totens em (26,104),
   (-42,168), (232,232).
