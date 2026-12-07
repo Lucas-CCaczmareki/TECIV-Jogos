@@ -1,16 +1,15 @@
 [gd_scene format=3 uid="uid://slgtics50cbx"]
 
 [ext_resource type="Script" uid="uid://ckf21vf3rwoe3" path="res://scripts/characters/enemies/tank.gd" id="1_xyilc"]
-[ext_resource type="SpriteFrames" path="res://assets/sprites/characters/enemies/tank/tank_frames.tres" id="frames_tank"]
 [ext_resource type="Script" uid="uid://chp5gk27fgmst" path="res://scripts/characters/components/shielded_hurtbox.gd" id="2_xyilc"]
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/components/health_component.gd" id="3_rspw7"]
 [ext_resource type="Script" uid="uid://kksdgc3nmou4" path="res://scripts/characters/components/directional_sprite.gd" id="3_vpiqf"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/components/stamina_component.gd" id="4_vpiqf"]
 [ext_resource type="PackedScene" uid="uid://d14tj3qvyyko8" path="res://scenes/ui/EnemyHealthBar.tscn" id="9_xyilc"]
 [ext_resource type="Resource" uid="uid://fln4fdlmpamm" path="res://resources/items/drop_inimigo_forte.tres" id="drop_table"]
+[ext_resource type="SpriteFrames" uid="uid://c6tjjnq5k3aob" path="res://assets/sprites/characters/enemies/tank/tank_frames.tres" id="frames_tank"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
-radius = 10.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xyilc"]
 size = Vector2(54, 56)
@@ -20,10 +19,10 @@ scale = Vector2(0.82, 0.82)
 collision_layer = 32
 collision_mask = 43
 script = ExtResource("1_xyilc")
-personal_radius = 14.0
 shield_radius = 150.0
 drop_table = ExtResource("drop_table")
 telegraph_time = 0.5
+personal_radius = 14.0
 base_speed = 90.0
 knockback_resistance = 0.8
 damage_flash_target = NodePath("AnimatedSprite2D")
@@ -35,7 +34,6 @@ offset = Vector2(0, -39)
 script = ExtResource("3_vpiqf")
 
 [node name="FeetShape" type="CollisionShape2D" parent="." unique_id=729090905]
-position = Vector2(0, 0)
 visible = false
 shape = SubResource("CircleShape2D_feet")
 
@@ -47,7 +45,6 @@ monitoring = false
 script = ExtResource("2_xyilc")
 
 [node name="HurtShape" type="CollisionShape2D" parent="Hurtbox" unique_id=684149833]
-position = Vector2(0, 0)
 visible = false
 shape = SubResource("RectangleShape2D_xyilc")
 debug_color = Color(0.96386415, 0.16382211, 0.26132813, 0.41960785)

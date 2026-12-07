@@ -30,6 +30,8 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/enemies/SoldierB_Revolver.tscn" id="30_tyawu"]
 [ext_resource type="PackedScene" path="res://scenes/characters/enemies/SoldierB_Smg.tscn" id="31_40ccr"]
 [ext_resource type="PackedScene" uid="uid://dg1iou63qb8y2" path="res://scenes/characters/enemies/Priest.tscn" id="32_40ccr"]
+[ext_resource type="PackedScene" uid="uid://slgtics50cbx" path="res://scenes/characters/enemies/Tank.tscn" id="33_b3ggp"]
+[ext_resource type="PackedScene" uid="uid://4ni2cs5ja3eg" path="res://scenes/characters/enemies/SniperEnemy.tscn" id="34_pes6n"]
 [ext_resource type="Script" uid="uid://g2mm6bioifvi" path="res://scripts/world/player_barrier.gd" id="90_barreira"]
 [ext_resource type="PackedScene" uid="uid://rkwplteb0sku" path="res://scenes/combat/weapons/Shotgun.tscn" id="reward_shotgun"]
 
@@ -5052,10 +5054,10 @@ position = Vector2(626.8, -51.6)
 flank_chance = 1.0
 
 [node name="SoldierA" parent="." unique_id=865425551 instance=ExtResource("25_n765f")]
-position = Vector2(241.40001, -74.59999)
+position = Vector2(230.20001, -72)
 
 [node name="SoldierA2" parent="." unique_id=253319398 instance=ExtResource("24_083sh")]
-position = Vector2(312.4, -20.8)
+position = Vector2(257.80002, -71.6)
 
 [node name="SoldierA5" parent="." unique_id=2081672047 instance=ExtResource("25_n765f")]
 position = Vector2(226.19998, 97.2)
@@ -5064,9 +5066,15 @@ position = Vector2(226.19998, 97.2)
 position = Vector2(327.19998, 94.799995)
 
 [node name="SoldierB2" parent="." unique_id=1612770577 instance=ExtResource("31_40ccr")]
-position = Vector2(509.19998, 164.4)
+position = Vector2(458.4, -22.59999)
 
 [node name="Priest" parent="." unique_id=1893790755 instance=ExtResource("32_40ccr")]
 position = Vector2(708.39996, 41.6)
+
+[node name="Tank" parent="." unique_id=789171770 instance=ExtResource("33_b3ggp")]
+position = Vector2(10.199999, 72.2)
+
+[node name="SniperEnemy" parent="." unique_id=653008819 instance=ExtResource("34_pes6n")]
+position = Vector2(730.19995, -56.200012)
 
 [connection signal="player_fell" from="Puzzle_1/SewerHazard" to="Puzzle_1/Puzzle_1_controler" method="_on_player_fell"]
