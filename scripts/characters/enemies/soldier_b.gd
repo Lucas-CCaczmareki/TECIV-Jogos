@@ -215,3 +215,17 @@ func _reset_tactics() -> void:
 	_bursts_done = 0
 	_at_cover = false
 	_clear_spot()
+
+# ==============================================================================
+# ANIMAÇÃO
+# ==============================================================================
+# querendo atirar (ENGAGE, aviso ou rajada) o corpo olha pra onde a arma aponta, mesmo
+# andando (anda de lado/de costas, como o Player com o mouse). Indo pra cobertura, olha
+# pra onde anda (base)
+func _update_animation() -> void:
+	var aiming := mode == Mode.ENGAGE or is_telegraphing or _burst_left > 0
+	if not aiming or state == State.IDLE or state == State.DEAD or not is_instance_valid(target):
+		super()
+		return
+	sprite.update_facing(target.global_position - global_position)
+	sprite.play_move(move_velocity.length_squared() > 1.0)
