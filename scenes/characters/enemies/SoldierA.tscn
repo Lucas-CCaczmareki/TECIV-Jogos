@@ -344,6 +344,7 @@ size = Vector2(15, 25)
 collision_layer = 32
 collision_mask = 43
 script = ExtResource("1_xyilc")
+weighted_targeting = true
 telegraph_time = 0.3
 drop_table = ExtResource("drop_table")
 lunge_distance = 12.0

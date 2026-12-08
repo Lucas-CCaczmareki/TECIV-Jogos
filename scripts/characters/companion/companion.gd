@@ -174,6 +174,7 @@ func _ready() -> void:
 	_create_hold_marker()
 	Events.enemy_alerted.connect(_on_enemy_alerted)
 	Events.enemy_calmed.connect(_on_enemy_calmed)
+	hitbox.source_group = &"companion" # mordida conta pro aggro do inimigo
 	sprite.action_finished.connect(_on_action_finished)
 	_load_skills()
 	Events.wolf_skills_changed.connect(_load_skills)
@@ -641,6 +642,14 @@ func _unstick(closest: Vector2) -> void:
 # ==============================================================================
 func in_combat() -> bool:
 	return not _alerted_enemies.is_empty()
+
+## O lobo está lutando com esse inimigo (indo morder por ordem, ou foco da IA)? Usado pelo alvo
+## ponderado do inimigo
+func is_fighting(enemy: Node) -> bool:
+	if state == State.ATTACK and is_instance_valid(_attack_target):
+		if _attack_target == enemy or _attack_target.get_parent() == enemy or _attack_target.owner == enemy:
+			return true
+	return brain != null and brain.focus_target == enemy
 
 func _on_chunk_changed(_chunk_id: int) -> void:
 	_stuck_check_timer = NAV_SETTLE_TIME

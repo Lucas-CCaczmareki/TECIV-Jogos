@@ -199,6 +199,7 @@ func atk() -> void:
 	slash.set_stun_duration(stun_duration * _get_combo_mult(combo_stun_mult))
 	slash.set_target_mask(target_mask)
 	slash.set_aim_point(aim_point)
+	slash.source_group = _source_group()
 	slash.set_hitbox_size_multiplier(
 	_get_combo_mult(combo_hitbox_mult)
 	)

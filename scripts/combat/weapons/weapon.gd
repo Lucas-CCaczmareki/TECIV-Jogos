@@ -40,6 +40,13 @@ func stop_sounds() -> void:
 		if player:
 			player.stop()
 
+# grupo de quem empunha ("player" / "companion"; inimigo: ""), vai no golpe pro aggro
+func _source_group() -> StringName:
+	for group: StringName in [&"player", &"companion"]:
+		if wielder and wielder.is_in_group(group):
+			return group
+	return &""
+
 # isso instancia o atk dentro do Projectiles do World (evita q a bala suma se o dono morrer)
 func _spawn_atk(attack: Node2D) -> void:
 	var parent := get_tree().get_first_node_in_group("projectiles")

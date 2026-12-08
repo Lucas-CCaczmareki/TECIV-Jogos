@@ -5,6 +5,8 @@ class_name Hitbox
 @export var knockback: float = 0.0
 ## Tempo (s) de stun em quem é atingido (0 = sem stun), igual ao stun_duration das armas
 @export var stun_duration: float = 0.0
+## Grupo de quem golpeia ("player" / "companion"), pro aggro dos inimigos
+@export var source_group: StringName = &""
 
 var _already_hit: Array[Area2D] = []
 
@@ -35,7 +37,7 @@ func _on_area_entered(area: Area2D) -> void:
 	_already_hit.append(area)
 	# Hurtbox recebe a direção do golpe (escudo do Tank); bloqueado = sem empurrão nem stun
 	if area is Hurtbox:
-		if not (area as Hurtbox).receive_hit(damage, global_position.direction_to(area.global_position)):
+		if not (area as Hurtbox).receive_hit(damage, global_position.direction_to(area.global_position), source_group):
 			return
 	else:
 		area.take_damage(damage)
