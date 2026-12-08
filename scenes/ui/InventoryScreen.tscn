@@ -87,8 +87,8 @@ theme_override_constants/separation = 14
 
 
 [node name="Weapons" type="PanelContainer" parent="Center/Panel/VBox/Columns"]
+custom_minimum_size = Vector2(196, 0)
 layout_mode = 2
-size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("inner")
 
 
@@ -103,10 +103,11 @@ theme_override_colors/font_color = Color(0.85, 0.7, 0.42, 1)
 text = "ARMAS EQUIPADAS"
 
 
-[node name="Equipped" type="HBoxContainer" parent="Center/Panel/VBox/Columns/Weapons/VBox"]
-custom_minimum_size = Vector2(0, 84)
+[node name="Equipped" type="GridContainer" parent="Center/Panel/VBox/Columns/Weapons/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
 
 
 [node name="OwnedLabel" type="Label" parent="Center/Panel/VBox/Columns/Weapons/VBox"]
@@ -119,12 +120,12 @@ text = "ARSENAL"
 layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
-columns = 3
+columns = 2
 
 
 [node name="Powerups" type="PanelContainer" parent="Center/Panel/VBox/Columns"]
-custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("inner")
 
 

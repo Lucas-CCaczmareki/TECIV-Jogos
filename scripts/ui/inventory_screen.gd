@@ -6,10 +6,10 @@ class_name InventoryScreen
 # Consumível: mostra o que está no slot (é um só, usado com a tecla própria).
 # Permanentes: 2 slots; arraste um dos obtidos (ou o do outro slot) pra equipar -> Game.equip_permanent()
 
-const SLOT_SIZE := Vector2(120, 72)
+const SLOT_SIZE := Vector2(80, 80) # quadrado com o sprite da arma (2 colunas)
 const PERMANENT_SIZE := Vector2(130, 44)
 
-@onready var equipped_row: HBoxContainer = $Center/Panel/VBox/Columns/Weapons/VBox/Equipped
+@onready var equipped_row: GridContainer = $Center/Panel/VBox/Columns/Weapons/VBox/Equipped
 @onready var owned_grid: GridContainer = $Center/Panel/VBox/Columns/Weapons/VBox/Owned
 @onready var powerup_slots: VBoxContainer = $Center/Panel/VBox/Columns/Powerups/VBox/Slots
 @onready var powerup_owned: VBoxContainer = $Center/Panel/VBox/Columns/Powerups/VBox/Owned
