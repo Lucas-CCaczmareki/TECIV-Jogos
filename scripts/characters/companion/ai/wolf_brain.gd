@@ -77,6 +77,7 @@ func _ready() -> void:
 			own.append(action.duplicate(true) as WolfAction)
 	actions = own
 	Events.enemy_attack_telegraphed.connect(_on_attack_telegraphed)
+	Events.enemy_attack_telegraphed_path.connect(_on_attack_telegraphed_path)
 	Events.enemy_attack_ended.connect(_on_attack_ended)
 	if show_debug and OS.is_debug_build():
 		_create_debug_label()
@@ -240,12 +241,20 @@ func nav_point(point: Vector2, tolerance := 60.0) -> Variant:
 	var closest := NavigationServer2D.map_get_closest_point(wolf.nav_agent.get_navigation_map(), point)
 	return closest if closest.distance_to(point) <= tolerance else null
 
-## Ameaças (avisos de ataque) que pegam o ponto: lista de {from, to, radius, hit_time}
+## Ameaças (avisos de ataque) que pegam o ponto: lista de {from, to, radius, hit_time}.
+## Ameaça em caminho (ricochete): from/to é o trecho que pega o ponto
 func threats_at(point: Vector2, margin := 0.0) -> Array:
 	var hits := []
 	for threat in threats.values():
-		if _distance_to_segment(point, threat["from"], threat["to"]) <= threat["radius"] + margin:
-			hits.append(threat)
+		var points: PackedVector2Array = threat.get("points", PackedVector2Array())
+		if points.is_empty():
+			if _distance_to_segment(point, threat["from"], threat["to"]) <= threat["radius"] + margin:
+				hits.append(threat)
+			continue
+		for i in points.size() - 1:
+			if _distance_to_segment(point, points[i], points[i + 1]) <= threat["radius"] + margin:
+				hits.append({"from": points[i], "to": points[i + 1], "radius": threat["radius"], "hit_time": threat["hit_time"]})
+				break
 	return hits
 
 func _distance_to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
@@ -256,6 +265,11 @@ func _distance_to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
 # ==============================================================================
 func _on_attack_telegraphed(enemy_id: int, from: Vector2, to: Vector2, radius: float, delay: float) -> void:
 	threats[enemy_id] = {"from": from, "to": to, "radius": radius, "hit_time": clock + delay}
+
+func _on_attack_telegraphed_path(enemy_id: int, points: PackedVector2Array, radius: float, delay: float) -> void:
+	if points.size() < 2:
+		return
+	threats[enemy_id] = {"from": points[0], "to": points[points.size() - 1], "points": points, "radius": radius, "hit_time": clock + delay}
 
 func _on_attack_ended(enemy_id: int) -> void:
 	threats.erase(enemy_id)

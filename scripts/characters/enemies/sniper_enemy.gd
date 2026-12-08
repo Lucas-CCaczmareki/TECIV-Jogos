@@ -6,6 +6,8 @@ class_name SniperEnemy
 # fim (lock_time, outra cor): é o aviso do tiro, dá pra sair da linha. Atira o Laser da Sniper
 # (mesma classe do jogador), fica visível por um tempo e troca de posição.
 # Levar dano também revela. Stun/freeze durante a mira cancelam o tiro.
+# O Laser ricocheteia nas paredes: a linha de mira e a zona de perigo mostram o caminho inteiro,
+# e sem visão do alvo ele procura um tiro de tabela (um ricochete que passa pelo alvo).
 
 # ==============================================================================
 # AJUSTES (editáveis no Inspector)
@@ -23,6 +25,16 @@ class_name SniperEnemy
 @export var lock_color: Color = Color(1.0, 0.1, 0.1, 0.95)
 @export var track_width: float = 2.0
 @export var lock_width: float = 5.0
+
+@export_group("Ricochete")
+## Sem visão do alvo, procura um ângulo em que o tiro ricocheteia e passa pelo alvo
+@export var use_bank_shots: bool = true
+## Ângulos testados na busca do tiro de tabela (volta inteira)
+@export var bank_shot_samples: int = 120
+## O caminho tem que passar a menos disso (px) do centro do alvo
+@export var bank_shot_tolerance: float = 26.0
+## Refaz a busca a cada tanto (s) (o alvo anda)
+@export var bank_shot_recheck: float = 0.3
 
 @export_group("Visibilidade")
 ## Quanto some quando escondido (0 = visível, 1 = invisível). 0,65 = 35% de opacidade
@@ -55,6 +67,11 @@ var _cooldown := 0.0
 var _reveal_timer := 0.0
 var _search_retry := 0.0
 var _aim_line: Line2D
+var _aim_dir := Vector2.ZERO # direção do tiro (direto ou de tabela)
+var _locked_path := PackedVector2Array() # caminho do tiro travado (com ricochetes)
+var _bank_dir := Vector2.ZERO # último tiro de tabela achado
+var _bank_timer := 0.0
+var _laser := {} # max_range / max_bounces / bounce_mask do Laser da arma
 
 # ==============================================================================
 # CICLO DE VIDA
@@ -71,6 +88,7 @@ func _ready() -> void:
 func _update_movement(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	_search_retry = maxf(_search_retry - delta, 0.0)
+	_bank_timer = maxf(_bank_timer - delta, 0.0)
 	if _reveal_timer > 0.0:
 		_reveal_timer -= delta
 		if _reveal_timer <= 0.0:
@@ -102,9 +120,11 @@ func _update_position(delta: float) -> void:
 	if _has_spot():
 		_move_to_spot(delta)
 		return
-	if not too_close and _can_shoot_target():
+	var shot_dir := Vector2.ZERO if too_close else _pick_shot_dir()
+	if shot_dir != Vector2.ZERO:
 		move_velocity = Vector2.ZERO
-		_aim_at_target()
+		_aim_dir = shot_dir
+		_aim_weapon(shot_dir)
 		if _cooldown <= 0.0:
 			_start_aim()
 		return
@@ -156,33 +176,30 @@ func _update_aim(delta: float) -> void:
 	move_velocity = Vector2.ZERO
 	_aim_timer -= delta
 	if aim == Aim.TRACK:
-		if not is_instance_valid(target) or not _can_see(target):
-			_stop_aim() # perdeu a visão: procura outra posição
+		var dir := _pick_shot_dir() if is_instance_valid(target) else Vector2.ZERO
+		if dir == Vector2.ZERO:
+			_stop_aim() # sem tiro (nem direto nem de tabela): procura outra posição
 			_cooldown = 0.5
 			return
-		_aim_at_target()
-		_draw_aim(target.global_position)
+		_aim_dir = dir
+		_aim_weapon(dir)
+		_aim_line.points = _shot_path(dir)
 		if _aim_timer <= 0.0:
 			_lock()
 	elif aim == Aim.LOCK:
 		weapon_manager.aim_at(_locked_point)
-		_draw_aim(_locked_point)
+		_aim_line.points = _locked_path
 		_tick_telegraph(delta) # dispara em _on_telegraph_finished
 
 func _lock() -> void:
 	aim = Aim.LOCK
-	var from := _muzzle()
-	var dir := from.direction_to(target.global_position)
-	_locked_point = from + dir * 1200.0 # alcance do Laser (max_range)
+	_locked_point = _aim_point(_aim_dir) # trava a direção
+	_locked_path = _shot_path(_aim_dir)
 	_aim_line.default_color = lock_color
 	_aim_line.width = lock_width
 	_enter_attack_state()
-	# a zona de perigo vai até a parede (o laser para nela)
-	var end := _locked_point
-	var hit := get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(from, _locked_point, vision_ray.collision_mask))
-	if not hit.is_empty():
-		end = hit["position"]
-	_start_telegraph(from, end, shot_danger_radius, lock_time)
+	# a zona de perigo é o caminho inteiro do laser, com os ricochetes
+	_start_telegraph_path(_locked_path, shot_danger_radius, lock_time)
 
 func _on_telegraph_finished() -> void:
 	if aim != Aim.LOCK or weapon == null:
@@ -203,12 +220,83 @@ func _on_telegraph_finished() -> void:
 		if spot.is_finite():
 			_go_to_spot(spot)
 
-func _draw_aim(point: Vector2) -> void:
-	var from := _muzzle()
-	var to := point
-	var hit := get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(from, from + from.direction_to(point) * 1200.0, vision_ray.collision_mask))
-	to = hit["position"] if not hit.is_empty() else from + from.direction_to(point) * 1200.0
-	_aim_line.points = PackedVector2Array([from, to])
+# ==============================================================================
+# CAMINHO DO TIRO (ricochete) E TIRO DE TABELA
+# ==============================================================================
+## Direção do tiro: direto com o alvo à vista e na faixa; senão um tiro de tabela; ZERO = sem tiro
+func _pick_shot_dir() -> Vector2:
+	if not is_instance_valid(target) or weapon == null:
+		return Vector2.ZERO
+	if _can_shoot_target():
+		return _muzzle().direction_to(target.global_position)
+	if not use_bank_shots:
+		return Vector2.ZERO
+	# o último achado ainda passa pelo alvo: mantém (sem refazer a busca)
+	if _bank_dir != Vector2.ZERO and _bank_timer > 0.0 and _path_miss(_shot_path(_bank_dir)) <= bank_shot_tolerance:
+		return _bank_dir
+	if _bank_timer > 0.0:
+		return Vector2.ZERO if _bank_dir == Vector2.ZERO else _bank_dir
+	_bank_timer = bank_shot_recheck
+	_bank_dir = _find_bank_shot()
+	return _bank_dir
+
+# testa ângulos em volta; fica com o que passa mais perto do alvo depois de ricochetear e refina
+func _find_bank_shot() -> Vector2:
+	var best_angle := 0.0
+	var best_miss := INF
+	var samples := maxi(bank_shot_samples, 8)
+	var jitter := randf() * TAU / samples
+	for k in samples:
+		var angle := TAU * k / samples + jitter
+		var miss := _path_miss(_shot_path(Vector2.RIGHT.rotated(angle)), true)
+		if miss < best_miss:
+			best_miss = miss
+			best_angle = angle
+	if best_miss == INF:
+		return Vector2.ZERO
+	# refina em volta do melhor (passos de meio intervalo)
+	var step := TAU / samples * 0.5
+	for i in 4:
+		for side: float in [-1.0, 1.0]:
+			var angle := best_angle + step * side
+			var miss := _path_miss(_shot_path(Vector2.RIGHT.rotated(angle)), true)
+			if miss < best_miss:
+				best_miss = miss
+				best_angle = angle
+		step *= 0.5
+	return Vector2.RIGHT.rotated(best_angle) if best_miss <= bank_shot_tolerance else Vector2.ZERO
+
+## Menor distância (px) do caminho até o centro do alvo. only_after_bounce: ignora o 1º trecho
+## (tiro de tabela de verdade: o direto já foi testado com a visão)
+func _path_miss(path: PackedVector2Array, only_after_bounce := false) -> float:
+	if not is_instance_valid(target):
+		return INF
+	var best := INF
+	var start := 1 if only_after_bounce else 0
+	for i in range(start, path.size() - 1):
+		var closest := Geometry2D.get_closest_point_to_segment(target.global_position, path[i], path[i + 1])
+		best = minf(best, closest.distance_to(target.global_position))
+	return best
+
+## Caminho do Laser da arma saindo do cano na direção dir (mesmo cálculo do tiro)
+func _shot_path(dir: Vector2) -> PackedVector2Array:
+	if _laser.is_empty():
+		_laser = {"max_range": 1200.0, "max_bounces": 2, "bounce_mask": 1}
+		var state := weapon.atk_scene.get_state() if weapon and weapon.atk_scene else null
+		if state:
+			for i in state.get_node_property_count(0):
+				var key := String(state.get_node_property_name(0, i))
+				if _laser.has(key):
+					_laser[key] = state.get_node_property_value(0, i)
+	return Laser.trace_path(get_world_2d().direct_space_state, _muzzle(), dir, float(_laser["max_range"]), int(_laser["max_bounces"]), int(_laser["bounce_mask"]), Laser.low_obstacle_rids(get_tree()))
+
+# ponto bem longe na direção dir a partir do pivô da arma: o pivô gira exatamente pra dir
+func _aim_point(dir: Vector2) -> Vector2:
+	var pivot: Node2D = weapon_manager.weapon_pivot if weapon_manager.weapon_pivot else weapon_manager
+	return pivot.global_position + dir * 100000.0
+
+func _aim_weapon(dir: Vector2) -> void:
+	weapon_manager.aim_at(_aim_point(dir))
 
 func _stop_aim() -> void:
 	aim = Aim.NONE

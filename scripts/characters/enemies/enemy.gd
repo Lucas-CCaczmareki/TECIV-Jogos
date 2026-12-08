@@ -412,6 +412,16 @@ func _start_telegraph(from: Vector2, to: Vector2, radius: float, duration := -1.
 	var time := telegraph_time if duration < 0.0 else duration
 	_threat_active = true
 	Events.enemy_attack_telegraphed.emit(get_instance_id(), from, to, radius, time + hit_delay)
+	_begin_telegraph(time)
+
+## Igual ao _start_telegraph, com a zona num caminho de vários trechos (tiro com ricochete)
+func _start_telegraph_path(points: PackedVector2Array, radius: float, duration := -1.0, hit_delay := 0.0) -> void:
+	var time := telegraph_time if duration < 0.0 else duration
+	_threat_active = true
+	Events.enemy_attack_telegraphed_path.emit(get_instance_id(), points, radius, time + hit_delay)
+	_begin_telegraph(time)
+
+func _begin_telegraph(time: float) -> void:
 	if time <= 0.0:
 		_on_telegraph_finished()
 		return
