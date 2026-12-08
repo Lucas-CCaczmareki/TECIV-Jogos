@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"pulso_temporal"
 display_name = "Pulso temporal"
-description = "Causa dano em todos os inimigos visíveis na tela."
+description = "Causa 55 de dano em todos os inimigos visíveis na tela."
 type = 1
 color = Color(1, 0.95, 0.55, 1)
 pulse_damage = 55.0

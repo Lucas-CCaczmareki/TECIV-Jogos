@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"balas_fantasma"
-display_name = "Balas fantasma"
-description = "As armas não gastam munição por 10 s."
+display_name = "Munição fantasma"
+description = "Enche o pente e as armas não gastam munição por 10 s."
 type = 1
 color = Color(0.66, 0.45, 0.95, 1)
 duration = 10.0

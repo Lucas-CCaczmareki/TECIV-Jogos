@@ -1,8 +1,8 @@
 extends Control
 class_name ConsumableHUD
 
-# Slot do power-up temporário, ao lado da munição (GDD 12): ícone do item guardado,
-# a tecla de uso e a barrinha do tempo do efeito ativo.
+# Slot do item equipado na tecla de uso, ao lado da munição (GDD 12): ícone, nome com a
+# quantidade na bolsa, a tecla de uso e a barrinha do tempo do efeito ativo.
 
 @onready var _icon: Control = $Frame/Icone
 @onready var _name: Label = $Nome
@@ -21,12 +21,21 @@ func bind(inventory: Inventory) -> void:
 	_inventory = inventory
 	if _inventory != null:
 		_inventory.changed.connect(_refresh)
+		_inventory.use_failed.connect(_flash)
+	_refresh()
+
+# não deu pra usar (vida cheia): o nome vira o aviso por um instante
+func _flash(message: String) -> void:
+	_name.text = message
+	_name.modulate = Color(0.95, 0.45, 0.38)
+	await get_tree().create_timer(1.2).timeout
+	_name.modulate = Color.WHITE
 	_refresh()
 
 func _refresh() -> void:
-	var item: ItemData = _inventory.consumable if _inventory else null
+	var item: ItemData = _inventory.equipped if _inventory else null
 	_icon.visible = item != null
-	_name.text = item.display_name if item else ""
+	_name.text = "%s x%d" % [item.display_name, _inventory.count(item)] if item else ""
 	if item:
 		_icon.modulate = item.color
 

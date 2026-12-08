@@ -1,8 +1,9 @@
 extends ItemCollidable
 class_name ItemPickup
 
-# Item no chão: o jogador coleta ao pisar. Cura aplica na hora; power-up temporário vai pro slot
-# do Inventory (slot cheio: o item fica no chão); permanente vai pro Game.
+# Item no chão: o jogador pega com a tecla de interagir (F), com o popup "Pegar". Curas e
+# power-ups temporários vão pra bolsa do Inventory (cheia: avisa e o item fica no chão);
+# permanente vai pro Game.
 # Com `random_items`, sorteia um deles ao nascer, com mais peso pra quem perdeu mais vida.
 
 @export var item: ItemData
@@ -11,6 +12,10 @@ class_name ItemPickup
 @export var base_weight := 0.1
 
 var _id: StringName # só item colocado na cena: coletado, não volta (drop não é salvo)
+var _player: Node2D # jogador em cima do item (pode pegar)
+var _prompt: InteractionPrompt
+
+const PROMPT_SCENE := preload("res://scenes/ui/InteractionPrompt.tscn")
 
 @onready var _icon: Polygon2D = $Icone
 @onready var _outline: Polygon2D = $Contorno
@@ -32,6 +37,36 @@ func _ready() -> void:
 	_icon.color = item.color
 	if item.type == ItemData.Type.CONSUMABLE:
 		_outline.color = Color.WHITE # contorno claro: diferente das curas
+	body_exited.connect(_on_body_exited)
+	_prompt = PROMPT_SCENE.instantiate() as InteractionPrompt
+	_prompt.text = "Pegar %s" % item.display_name
+	_prompt.position = Vector2(0, -32)
+	add_child(_prompt)
+
+# pisar não pega mais: só mostra o popup (ItemCollidable chamava interact aqui)
+func _on_body_entered(body: Node2D) -> void:
+	if body.is_in_group("player"):
+		_player = body
+		_prompt.set_shown(true)
+
+func _on_body_exited(body: Node2D) -> void:
+	if body == _player:
+		_player = null
+		_prompt.set_shown(false)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("interact") or event.is_echo() or not is_instance_valid(_player):
+		return
+	get_viewport().set_input_as_handled()
+	if _can_collect(_player):
+		interact(_player)
+	else:
+		_prompt.flash_message(_refuse_message())
+
+func _refuse_message() -> String:
+	if item.type == ItemData.Type.PERMANENT:
+		return "Já obtido"
+	return "Inventário cheio (%d/%d)" % [item.stack_max, item.stack_max]
 
 func _can_collect(body: Node) -> bool:
 	var player := body as Character
@@ -39,22 +74,18 @@ func _can_collect(body: Node) -> bool:
 		return false
 	if item.type == ItemData.Type.PERMANENT:
 		return not item.id in Game.permanents_owned
-	if item.type == ItemData.Type.CONSUMABLE:
-		var inventory := _inventory(player)
-		return inventory != null and inventory.has_free_slot()
-	return item.can_apply(player, _companion())
+	var inventory := _inventory(player)
+	return inventory != null and inventory.can_take(item)
 
 func interact(actor: Node) -> void:
 	if not enabled or _interacted:
 		return
-	match item.type:
-		ItemData.Type.CONSUMABLE:
-			_inventory(actor).take(item)
-		ItemData.Type.PERMANENT:
-			Game.add_permanent(item.id)
-		_:
-			item.apply(actor as Character, _companion())
-	Events.progress_notice.emit(item.display_name)
+	if item.type == ItemData.Type.PERMANENT:
+		Game.add_permanent(item.id)
+		Events.progress_notice.emit("Power-up permanente: %s" % item.display_name)
+	else:
+		_inventory(actor).take(item) # curas e temporários: bolsa
+		Events.progress_notice.emit("%s enviado para o inventário" % item.display_name)
 	if _id != &"":
 		Events.object_consumed.emit(_id)
 	super(actor)

@@ -13,6 +13,8 @@ enum Type { HEAL, CONSUMABLE, PERMANENT }
 @export_multiline var description: String
 @export var type: Type = Type.HEAL
 @export var color: Color = Color.WHITE # ícone provisório, até ter arte
+## Quantos cabem na bolsa (curas e temporários; permanentes não usam)
+@export var stack_max := 2
 
 @export_group("Cura (fração da vida máxima)")
 @export_range(0.0, 1.0, 0.01) var heal_player := 0.0

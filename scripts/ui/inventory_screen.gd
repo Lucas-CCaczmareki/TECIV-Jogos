@@ -3,17 +3,21 @@ class_name InventoryScreen
 
 # Inventário (TDD 12). Armas: arraste do arsenal (ou de outro slot) pra um slot equipado,
 # que chama WeaponManager.equip(). O resto ainda espera outros sistemas:
-# Consumível: mostra o que está no slot (é um só, usado com a tecla própria).
+# Itens (meio): bolsa de curas e power-ups temporários (até 2 de cada). Clique ou arrasto pro
+# slot do E equipa, botão direito usa na hora. Passar o mouse mostra a descrição (ItemTooltip).
 # Permanentes: 2 slots; arraste um dos obtidos (ou o do outro slot) pra equipar -> Game.equip_permanent()
 
 const SLOT_SIZE := Vector2(80, 80) # quadrado com o sprite da arma (2 colunas)
 const PERMANENT_SIZE := Vector2(130, 44)
+const ITEM_SIZE := Vector2(96, 84)
 
 @onready var equipped_row: GridContainer = $Center/Panel/VBox/Columns/Weapons/VBox/Equipped
 @onready var owned_grid: GridContainer = $Center/Panel/VBox/Columns/Weapons/VBox/Owned
 @onready var powerup_slots: VBoxContainer = $Center/Panel/VBox/Columns/Powerups/VBox/Slots
 @onready var powerup_owned: VBoxContainer = $Center/Panel/VBox/Columns/Powerups/VBox/Owned
-@onready var consumable_label: Label = $Center/Panel/VBox/Columns/Consumables/VBox/EquippedItem
+@onready var item_key_row: HBoxContainer = $Center/Panel/VBox/Columns/Consumables/VBox/Equipped
+@onready var item_grid: GridContainer = $Center/Panel/VBox/Columns/Consumables/VBox/Owned
+@onready var item_key_label: Label = $Center/Panel/VBox/Columns/Consumables/VBox/EquippedLabel
 # skills do lobo (TDD 08/10): estado no Game; some até o lobo ser encontrado
 @onready var wolf_skills_panel: Control = $Center/Panel/VBox/WolfSkills
 @onready var wolf_equipped_row: HBoxContainer = $Center/Panel/VBox/WolfSkills/VBox/Row/Equipped
@@ -22,6 +26,7 @@ const PERMANENT_SIZE := Vector2(130, 44)
 const SKILL_SLOT_SIZE := Vector2(130, 60)
 
 var _weapon_manager: WeaponManager
+var _inventory: Inventory
 
 func open(weapon_manager: WeaponManager) -> void:
 	_weapon_manager = weapon_manager
@@ -59,12 +64,40 @@ func _refresh_after_permanent() -> void:
 	_fill_wolf_skills()
 
 func _fill_consumable(weapon_manager: WeaponManager) -> void:
-	var inventory: Inventory = null
+	_inventory = null
 	if weapon_manager != null:
-		inventory = weapon_manager.get_parent().get_node_or_null("Inventory") as Inventory
-	var item: ItemData = inventory.consumable if inventory else null
-	consumable_label.text = "%s\n%s" % [item.display_name, item.description] if item else "Nenhum"
-	consumable_label.modulate = item.color if item else Color.WHITE
+		_inventory = weapon_manager.get_parent().get_node_or_null("Inventory") as Inventory
+	_fill_items()
+
+func _fill_items() -> void:
+	for child in item_key_row.get_children() + item_grid.get_children():
+		child.queue_free()
+	item_key_label.text = "ITEM NO BOTÃO %s" % UIKeys.key_name(&"use_consumable")
+	var equipped: ItemData = _inventory.equipped if _inventory else null
+	item_key_row.add_child(_make_item(equipped, _inventory.count(equipped) if equipped else 0, true))
+	if _inventory == null:
+		return
+	for item in _inventory.items():
+		item_grid.add_child(_make_item(item, _inventory.count(item), false, item == equipped))
+
+func _make_item(item: ItemData, amount: int, key_slot: bool, equipped := false) -> ItemSlot:
+	var slot := ItemSlot.new()
+	slot.custom_minimum_size = ITEM_SIZE
+	slot.setup(item, amount, key_slot, equipped)
+	slot.equip_requested.connect(_on_item_equip)
+	slot.use_requested.connect(_on_item_use)
+	return slot
+
+# deferido: estamos dentro do clique/drop de um slot que vai ser recriado
+func _on_item_equip(item: ItemData) -> void:
+	if _inventory:
+		_inventory.equip(item)
+	_fill_items.call_deferred()
+
+func _on_item_use(item: ItemData) -> void:
+	if _inventory:
+		_inventory.use_item(item)
+	_fill_items.call_deferred()
 
 func _on_wolf_skill_dropped(slot_index: int, skill_id: StringName) -> void:
 	Game.equip_wolf_skill(slot_index, skill_id) # o lobo e a HUD do menu releem pelo Events

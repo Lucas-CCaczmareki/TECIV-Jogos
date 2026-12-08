@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 id = &"cura_b"
-display_name = "Essência espectral"
+display_name = "Poção do lobo"
 description = "Recupera 30% da vida do lobo."
 color = Color(0.36, 0.76, 0.86, 1)
 heal_companion = 0.3

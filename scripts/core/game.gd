@@ -11,6 +11,9 @@ var objective := "" # mostrado no pause
 var checkpoint_chunk := ""
 var checkpoint_position := Vector2.INF # INF = PlayerSpawnPoint da chunk
 var checkpoint_weapons: Array[PackedScene] = []
+## Bolsa do Inventory (curas e temporários): {"items": [[ItemData, qtd], ...], "equipped": ItemData}.
+## Salva a cada mudança, como as armas: o game over não devolve nem tira itens
+var inventory_state := {}
 
 # Skills do lobo (TDD 08/10): liberadas e equipadas ficam aqui e voltam no respawn.
 # Começa com Trocar posição e Atrair; Restringir e Proteger são liberadas na partida.
@@ -96,6 +99,7 @@ func new_run() -> void:
 	checkpoint_chunk = ""
 	checkpoint_position = Vector2.INF
 	checkpoint_weapons = [] # não usar clear(): o array pode ser o mesmo de quem salvou
+	inventory_state = {}
 	wolf_skills_unlocked = WOLF_DEFAULT_SKILLS.duplicate()
 	wolf_skills_equipped = WOLF_DEFAULT_SKILLS.duplicate()
 	wolf_extra_slot = false

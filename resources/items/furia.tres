@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"furia"
-display_name = "Fúria do gatilho"
-description = "35% menos espera entre disparos por 12 s."
+display_name = "Elixir da fúria"
+description = "Atira 35% mais rápido (menos espera entre disparos) por 12 s."
 type = 1
 color = Color(1, 0.55, 0.15, 1)
 duration = 12.0
