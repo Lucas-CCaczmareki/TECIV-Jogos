@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CutsceneData" format=3]
+
+[ext_resource type="Script" uid="uid://djkxw4euia6wc" path="res://scripts/cutscenes/cutscene_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://drb8tnmkac68d" path="res://scripts/cutscenes/cutscene_page.gd" id="2_page"]
+[ext_resource type="Texture2D" uid="uid://0p1gg2vyeh48" path="res://assets/cutscenes/companion/scene4_frame1.jpg" id="img_1"]
+[ext_resource type="Texture2D" uid="uid://c6owrmumwyvnb" path="res://assets/cutscenes/companion/scene4_frame2.jpg" id="img_2"]
+[ext_resource type="Texture2D" uid="uid://cabaxexschead" path="res://assets/cutscenes/companion/scene4_frame3.jpg" id="img_3"]
+
+[sub_resource type="Resource" id="page_1"]
+script = ExtResource("2_page")
+image = ExtResource("img_1")
+text = ""
+
+[sub_resource type="Resource" id="page_2"]
+script = ExtResource("2_page")
+image = ExtResource("img_2")
+text = ""
+
+[sub_resource type="Resource" id="page_3"]
+script = ExtResource("2_page")
+image = ExtResource("img_3")
+text = ""
+
+[resource]
+script = ExtResource("1_data")
+pages = Array[ExtResource("2_page")]([SubResource("page_1"), SubResource("page_2"), SubResource("page_3")])

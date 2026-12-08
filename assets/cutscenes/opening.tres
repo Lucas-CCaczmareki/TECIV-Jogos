@@ -4,9 +4,6 @@
 [ext_resource type="Script" uid="uid://drb8tnmkac68d" path="res://scripts/cutscenes/cutscene_page.gd" id="2_page"]
 [ext_resource type="Texture2D" uid="uid://x3bl4pf071bk" path="res://assets/cutscenes/opening/scene1_take1_3.jpg" id="img_1"]
 [ext_resource type="Texture2D" uid="uid://ry7q45iuva7c" path="res://assets/cutscenes/opening/scene2_take0_0.jpg" id="img_2"]
-[ext_resource type="Texture2D" uid="uid://0p1gg2vyeh48" path="res://assets/cutscenes/opening/scene4_frame1.jpg" id="img_3"]
-[ext_resource type="Texture2D" uid="uid://c6owrmumwyvnb" path="res://assets/cutscenes/opening/scene4_frame2.jpg" id="img_4"]
-[ext_resource type="Texture2D" uid="uid://cabaxexschead" path="res://assets/cutscenes/opening/scene4_frame3.jpg" id="img_5"]
 
 [sub_resource type="Resource" id="page_1"]
 script = ExtResource("2_page")
@@ -18,21 +15,6 @@ script = ExtResource("2_page")
 image = ExtResource("img_2")
 text = "(texto da cena 2 - a definir)"
 
-[sub_resource type="Resource" id="page_3"]
-script = ExtResource("2_page")
-image = ExtResource("img_3")
-text = "(texto da cena 3 - a definir)"
-
-[sub_resource type="Resource" id="page_4"]
-script = ExtResource("2_page")
-image = ExtResource("img_4")
-text = "(texto da cena 4 - a definir)"
-
-[sub_resource type="Resource" id="page_5"]
-script = ExtResource("2_page")
-image = ExtResource("img_5")
-text = "(texto da cena 5 - a definir)"
-
 [resource]
 script = ExtResource("1_data")
-pages = Array[ExtResource("2_page")]([SubResource("page_1"), SubResource("page_2"), SubResource("page_3"), SubResource("page_4"), SubResource("page_5")])
+pages = Array[ExtResource("2_page")]([SubResource("page_1"), SubResource("page_2")])

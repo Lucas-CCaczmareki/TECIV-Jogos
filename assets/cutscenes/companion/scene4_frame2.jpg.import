@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6owrmumwyvnb"
-path="res://.godot/imported/scene4_frame2.jpg-bb9e9c4ad500cb8b7e53aea8ca956dab.ctex"
+path="res://.godot/imported/scene4_frame2.jpg-9016b28ac0a7dbee0b9d3487e0a0aba5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/cutscenes/opening/scene4_frame2.jpg"
-dest_files=["res://.godot/imported/scene4_frame2.jpg-bb9e9c4ad500cb8b7e53aea8ca956dab.ctex"]
+source_file="res://assets/cutscenes/companion/scene4_frame2.jpg"
+dest_files=["res://.godot/imported/scene4_frame2.jpg-9016b28ac0a7dbee0b9d3487e0a0aba5.ctex"]
 
 [params]
 
