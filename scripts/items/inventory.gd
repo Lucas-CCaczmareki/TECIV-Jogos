@@ -1,7 +1,7 @@
 extends Node
 class_name Inventory
 
-# Filho do Player (TDD 10). Bolsa de curas e power-ups temporários (até stack_max de cada, 2),
+# Filho do Player (TDD 10). Bolsa de curas e power-ups temporários (sem limite; stack_max > 0 limita),
 # um deles equipado na tecla de uso (E), e o tempo dos efeitos.
 # A bolsa fica salva no Game a cada mudança (como as armas): volta igual depois do game over.
 # Os permanentes ficam em Game; aqui eles são aplicados no jogador (o lobo aplica os dele).
@@ -45,7 +45,7 @@ func count(item: ItemData) -> int:
 
 ## Cabe mais um desse na bolsa?
 func can_take(item: ItemData) -> bool:
-	return item != null and count(item) < item.stack_max
+	return item != null and (item.stack_max <= 0 or count(item) < item.stack_max)
 
 ## Guarda na bolsa. Sem nada no E, já equipa
 func take(item: ItemData) -> bool:
@@ -114,7 +114,7 @@ func _load() -> void:
 		var item := entry[0] as ItemData
 		if item != null and int(entry[1]) > 0:
 			_items.append(item)
-			_counts[item] = mini(int(entry[1]), item.stack_max)
+			_counts[item] = int(entry[1]) if item.stack_max <= 0 else mini(int(entry[1]), item.stack_max)
 	var saved_equipped = Game.inventory_state.get("equipped")
 	equipped = saved_equipped if saved_equipped in _items else null
 
