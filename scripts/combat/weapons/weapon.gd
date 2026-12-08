@@ -33,6 +33,13 @@ func setup(new_wielder: CharacterBody2D, new_target_mask: int) -> void:
 func set_visibility(visibility: bool) -> void:
 	visible = visibility
 
+# para os sons da arma. Chamada ao guardar a arma: fora da árvore o AudioStreamPlayer só pausa,
+# e voltava a tocar o resto do tiro/recarga quando a arma era equipada de novo
+func stop_sounds() -> void:
+	for player in [atk_sfx, reload_sfx]:
+		if player:
+			player.stop()
+
 # isso instancia o atk dentro do Projectiles do World (evita q a bala suma se o dono morrer)
 func _spawn_atk(attack: Node2D) -> void:
 	var parent := get_tree().get_first_node_in_group("projectiles")

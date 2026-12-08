@@ -115,6 +115,7 @@ func _set_active(weapon: Weapon) -> void:
 	if active_weapon != null:
 		if active_weapon is RangedWeapon:
 			active_weapon.cancel_reload()
+		active_weapon.stop_sounds() # senão o som pausado volta ao equipar de novo
 		if active_weapon.get_parent() == weapon_pivot:
 			weapon_pivot.remove_child(active_weapon)
 	active_weapon = weapon
