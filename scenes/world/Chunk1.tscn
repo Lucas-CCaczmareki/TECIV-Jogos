@@ -35,6 +35,16 @@
 [ext_resource type="Script" uid="uid://g2mm6bioifvi" path="res://scripts/world/player_barrier.gd" id="90_barreira"]
 [ext_resource type="PackedScene" uid="uid://rkwplteb0sku" path="res://scenes/combat/weapons/Shotgun.tscn" id="reward_shotgun"]
 
+[ext_resource type="PackedScene" path="res://scenes/interactables/WolfCell.tscn" id="e9_cell"]
+[ext_resource type="Script" path="res://scripts/characters/companion/sleeping_wolf.gd" id="e9_sleeping"]
+[ext_resource type="Resource" path="res://resources/dialogue/wolf_cell_intro.tres" id="e9_intro"]
+[ext_resource type="Resource" path="res://resources/dialogue/wolf_cell_ask.tres" id="e9_ask"]
+[ext_resource type="Resource" path="res://resources/dialogue/wolf_cell_no_key.tres" id="e9_nokey"]
+[ext_resource type="Resource" path="res://resources/dialogue/wolf_cell_join.tres" id="e9_join"]
+
+[sub_resource type="CircleShape2D" id="e9_talk_shape"]
+radius = 130.0
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_63kva"]
 size = Vector2(39.666687, 3.4717407)
 
@@ -49,9 +59,6 @@ _data = {
 "points": PackedVector2Array(0, 0, 0, 0, -108, 0, 0, 0, 0, 0, 100, 0)
 }
 point_count = 2
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_companion_encounter"]
-size = Vector2(36, 36)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8lefu"]
 size = Vector2(57.369045, 32.209873)
@@ -4633,13 +4640,10 @@ position = Vector2(-85.200035, -120.200035)
 [node name="Puzzle_Door" parent="Puzzle_1" unique_id=812808381 instance=ExtResource("4_door_scene")]
 position = Vector2(-66.199974, 156.59995)
 scale = Vector2(0.99999994, 0.99999994)
-player_can_open = false
 
 [node name="Puzzle_1_controler" type="Node" parent="Puzzle_1" unique_id=479484216 node_paths=PackedStringArray("elements", "doors", "checkpoint_point")]
 script = ExtResource("12_yc7dj")
 elements = [NodePath("../PuzzleKey")]
-doors = [NodePath("../Puzzle_Door")]
-open_doors_on_solve = false
 reset_on_player_death = true
 checkpoint_point = NodePath("../puzzle_restart")
 
@@ -4653,7 +4657,7 @@ scale = Vector2(0.99999994, 0.99999994)
 
 [node name="PressurePlate" parent="Puzzle_2" unique_id=1030613173 instance=ExtResource("8_sro54")]
 z_index = -2
-position = Vector2(-81.40001, 85.19999)
+position = Vector2(-48, -58.4)
 
 [node name="Espinhos" type="Node2D" parent="Puzzle_2" unique_id=1951968438]
 
@@ -4663,15 +4667,22 @@ pressure_plate = NodePath("../../PressurePlate")
 disable_collision_for_test = false
 
 [node name="CompanionSpawnPoint" type="Marker2D" parent="Puzzle_2" unique_id=638802815]
-position = Vector2(-73.00011, -19.000042)
+position = Vector2(-83, -46.4)
 
-[node name="CompanionEncounter" type="Area2D" parent="Puzzle_2" unique_id=1999293625]
-position = Vector2(-6.000096, -65.60005)
-collision_layer = 0
-collision_mask = 2
+[node name="WolfCell" parent="Puzzle_2" instance=ExtResource("e9_cell")]
+position = Vector2(-105, -85.4)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Puzzle_2/CompanionEncounter" unique_id=1196152749]
-shape = SubResource("RectangleShape2D_companion_encounter")
+[node name="SleepingWolf" type="Area2D" parent="Puzzle_2"]
+position = Vector2(-83, -46.4)
+script = ExtResource("e9_sleeping")
+companion_scene = ExtResource("15_companion")
+intro = ExtResource("e9_intro")
+ask_again = ExtResource("e9_ask")
+no_key = ExtResource("e9_nokey")
+join = ExtResource("e9_join")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Puzzle_2/SleepingWolf"]
+shape = SubResource("e9_talk_shape")
 
 [node name="Puzzle_2_controler" type="Node" parent="Puzzle_2" unique_id=603630751 node_paths=PackedStringArray("elements", "doors", "checkpoint_point")]
 script = ExtResource("12_yc7dj")

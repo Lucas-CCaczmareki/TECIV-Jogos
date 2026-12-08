@@ -33,6 +33,8 @@ var controls_screen: ControlsScreen
 var inventory_screen: InventoryScreen
 var game_over_screen: GameOverScreen
 var wolf_menu_hud: WolfMenuHUD
+var dialogue_screen: DialogueScreen
+var _dialogue_open := false
 var _game_hud: Control # tudo que some quando o inventário abre
 var _checkpoint_label: Label
 var _progress_label: Label # abaixo do de checkpoint: o último totem mostra os dois
@@ -87,6 +89,11 @@ func _ready() -> void:
 	add_child(game_over_screen)
 	game_over_screen.continue_pressed.connect(Game.respawn)
 	game_over_screen.menu_pressed.connect(Game.go_to_menu)
+
+	# conversas e cutscenes no meio do jogo (Events.dialogue_requested)
+	dialogue_screen = DialogueScreen.new()
+	add_child(dialogue_screen)
+	Events.dialogue_requested.connect(_on_dialogue_requested)
 
 	# por último: fica por cima e recebe o ESC antes do pause
 	controls_screen = controls_screen_scene.instantiate()
@@ -245,7 +252,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 # ESC: fecha a tela de cima; sem nenhuma aberta, pausa
 func _on_back() -> void:
-	if _game_over:
+	if _game_over or _dialogue_open:
 		return
 	if inventory_screen.visible:
 		_close_inventory()
@@ -268,7 +275,7 @@ func _open_controls() -> void:
 	controls_screen.open()
 
 func _open_inventory() -> void:
-	if _game_over or get_tree().paused or _wolf_menu_open:
+	if _game_over or get_tree().paused or _wolf_menu_open or _dialogue_open:
 		return
 	get_tree().paused = true
 	_set_crosshair(false)
@@ -280,6 +287,30 @@ func _close_inventory() -> void:
 	_game_hud.show()
 	get_tree().paused = false
 	_set_crosshair(true)
+
+# ==============================================================================
+# DIÁLOGO
+# ==============================================================================
+func _on_dialogue_requested(data: Resource, tag: StringName) -> void:
+	var dialogue := data as DialogueData
+	if dialogue == null or _game_over:
+		return
+	if _dialogue_open:
+		await dialogue_screen.visibility_changed # uma de cada vez: espera a atual fechar
+	var pauses := dialogue.pause_game
+	_dialogue_open = pauses
+	if pauses:
+		get_tree().paused = true
+		_set_crosshair(false)
+		_game_hud.hide()
+	var choice := await dialogue_screen.play(dialogue)
+	if pauses:
+		_dialogue_open = false
+		_game_hud.show()
+		if not _game_over:
+			get_tree().paused = false
+			_set_crosshair(true)
+	Events.dialogue_finished.emit(tag, choice)
 
 func _on_run_failed(reason: StringName) -> void:
 	_game_over = true

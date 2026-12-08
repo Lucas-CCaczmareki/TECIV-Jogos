@@ -77,3 +77,13 @@ signal wolf_skills_changed
 # power-ups permanentes obtidos/equipados mudaram (estado em Game; jogador e lobo reaplicam)
 @warning_ignore("unused_signal")
 signal permanents_changed
+
+# ==============================================================================
+# DIÁLOGO (TDD 13)
+# ==============================================================================
+# alguém do mundo quer uma conversa (DialogueData) na tela. tag identifica a resposta
+@warning_ignore("unused_signal")
+signal dialogue_requested(data: Resource, tag: StringName)
+# a conversa acabou. choice: índice da opção escolhida (-1 = sem pergunta)
+@warning_ignore("unused_signal")
+signal dialogue_finished(tag: StringName, choice: int)
