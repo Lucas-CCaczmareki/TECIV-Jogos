@@ -16,6 +16,11 @@ func use(wolf: Companion, _target: Node2D) -> bool:
 	SkillFX.burst(fx_parent, wolf.global_position, SkillFX.SPECTRAL, 20, 120.0)
 	for enemy in affected_enemies(wolf):
 		enemy.taunt(wolf, taunt_duration)
+	# o que não é inimigo mas segue alvo (Orbes Perseguidores do boss) também é redirecionado
+	for node in wolf.get_tree().get_nodes_in_group("tauntable"):
+		var tauntable := node as Node2D
+		if tauntable and tauntable.global_position.distance_to(wolf.global_position) <= taunt_radius:
+			tauntable.call("taunt", wolf, taunt_duration)
 	return true # o uivo acontece mesmo sem ninguém por perto
 
 ## Inimigos que o uivo alcança agora (a HUD contextual também usa)

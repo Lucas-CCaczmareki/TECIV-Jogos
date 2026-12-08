@@ -7,6 +7,9 @@
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/components/health_component.gd" id="5_health"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/components/stamina_component.gd" id="6_stamina"]
 [ext_resource type="PackedScene" uid="uid://d14tj3qvyyko8" path="res://scenes/ui/EnemyHealthBar.tscn" id="7_bar"]
+[ext_resource type="Script" path="res://scripts/characters/enemies/boss/attacks/fan_attack.gd" id="8_fan"]
+[ext_resource type="Script" path="res://scripts/characters/enemies/boss/attacks/debris_attack.gd" id="9_debris"]
+[ext_resource type="Script" path="res://scripts/characters/enemies/boss/attacks/orbs_attack.gd" id="10_orbs"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 9.0
@@ -58,3 +61,16 @@ script = ExtResource("6_stamina")
 [node name="EnemyHealthBar" parent="." instance=ExtResource("7_bar")]
 
 [node name="Attacks" type="Node" parent="."]
+
+[node name="LequeEstilhacos" type="Node" parent="Attacks"]
+script = ExtResource("8_fan")
+weight = 1.2
+
+[node name="ChuvaEscombros" type="Node" parent="Attacks"]
+script = ExtResource("9_debris")
+cooldown = 3.0
+
+[node name="OrbesPerseguidores" type="Node" parent="Attacks"]
+script = ExtResource("10_orbs")
+weight = 0.8
+cooldown = 7.0

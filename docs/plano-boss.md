@@ -13,11 +13,11 @@ A sala atual (18×16 tiles, 1440×1280 px de mundo) cabe quase inteira na tela (
 ## Andamento
 - [x] Etapa 1: sala maior com pilares
 - [x] Etapa 2: boss base, arena, fases, barra e vitória
-- [ ] Etapa 3: ataques comuns
+- [x] Etapa 3: ataques comuns
 - [ ] Etapa 4: especiais da fase 1
 - [ ] Etapa 5: especiais da fase 2
 - [ ] Etapa 6: Cristais de Ancoragem
-- [ ] Etapa 7: Eco do Rei, balanceamento e documentação
+- [ ] Etapa 7: balanceamento e documentação (Eco do Rei cortado pelo usuário)
 
 **Decisões do usuário:**
 - Sala de 29×26 com 4 pilares.
@@ -161,6 +161,13 @@ Cada ataque tem um script em `scripts/characters/enemies/boss/attacks/` e um nó
 - Explode (`Explosion.spawn` pequena) ao tocar a hurtbox do player ou do lobo, ou uma parede (layer 1).
 - **Destrutível:** `Hurtbox` + `HealthComponent` pequenos na layer 2048, então as balas do player acertam.
 - **Atrair:** ver como `taunt_skill` encontra os alvos. O orbe expõe `taunt(source, duration)` e passa a seguir o lobo.
+
+**Feito:**
+- Nós `LequeEstilhacos` (peso 1.2), `ChuvaEscombros` (peso 1, cooldown 3 s) e `OrbesPerseguidores` (peso 0.8, cooldown 7 s) em `Boss/Attacks`. Valores por fase em arrays exportados.
+- **Alvo do boss:** o jogador, e não o mais próximo como nos inimigos comuns. Sem isso, o lobo colado mordendo puxava todos os ataques. O Atrair continua valendo, e `nearest_target()` fica para a Investida (lobo como isca). A Chuva mira o lobo também.
+- **Balas do boss:** `Bullet.tscn` com escala 2.5, z 1 e tom roxo, nascendo 60 px à frente do peito. Sem isso ficavam escondidas atrás do sprite.
+- **Orbe:** explode só no alvo que persegue (jogador, ou lobo depois do Atrair) ou na parede; a explosão pega quem estiver perto. Ao fim do tempo só se desfaz. O Atrair alcança o grupo `tauntable` (`taunt_skill.gd`).
+- Helpers do boss para os ataques: `telegraph()`, `end_telegraph()`, `muzzle_position()`, `aim_target()`, `windup_pose()` e `release_pose()`.
 
 **Pronto quando:** os três aparecem nas três fases com as quantidades da tabela do GDD, a IA do lobo esquiva dos círculos e os orbes podem ser destruídos e atraídos.
 

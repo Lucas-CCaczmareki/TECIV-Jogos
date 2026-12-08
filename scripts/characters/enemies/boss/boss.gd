@@ -175,7 +175,8 @@ func _run_attack(attack: BossAttack) -> void:
 		return # cancelado: quem cancelou já cuidou do estado
 	_current_attack = null
 	attack_velocity = Vector2.ZERO
-	_end_threat()
+	end_telegraph()
+	release_pose()
 	if state == State.ATTACK:
 		state = State.CHASE
 		_has_path_target = false
@@ -209,10 +210,60 @@ func _cancel_attack() -> void:
 	if _current_attack:
 		_current_attack.cancel()
 		_current_attack = null
+	end_telegraph()
+	release_pose()
 	if state == State.ATTACK:
 		state = State.CHASE
 		_has_path_target = false
 		_rest_timer = _rest_time()
+
+# ==============================================================================
+# APOIO AOS ATAQUES (BossAttack)
+# ==============================================================================
+## Aviso do ataque: "!" sobre a cabeça e a zona de perigo pro lobo esquivar (cápsula from -> to)
+func telegraph(from: Vector2, to: Vector2, radius: float, delay: float, marker := true) -> void:
+	_threat_active = true
+	Events.enemy_attack_telegraphed.emit(get_instance_id(), from, to, radius, delay)
+	if marker:
+		_show_telegraph_marker(true)
+
+## O golpe avisado saiu ou foi cancelado
+func end_telegraph() -> void:
+	_show_telegraph_marker(false)
+	_end_threat()
+
+## De onde saem os projéteis: o peito do Rei (a origem do nó fica nos pés)
+func muzzle_position() -> Vector2:
+	return global_position + Vector2(0, -30) * global_scale
+
+## Para onde mirar: o alvo atual (o jogador, ou o lobo durante o Atrair)
+func aim_target() -> Node2D:
+	if is_instance_valid(target):
+		return target
+	return get_tree().get_first_node_in_group("player") as Node2D
+
+## O boss foca o jogador (não o mais próximo, como os inimigos comuns): senão o lobo, sempre
+## colado mordendo, puxaria todos os ataques. O Atrair continua valendo
+func _pick_target() -> Node2D:
+	if is_instance_valid(taunt_target):
+		return taunt_target
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	return player if player else super()
+
+## Quem estiver mais perto, jogador ou lobo (a Investida usa: o lobo serve de isca)
+func nearest_target() -> Node2D:
+	return super._pick_target()
+
+## Pose de preparação (o Rei se ergue): sem animação de ataque na arte, o sprite sobe um pouco
+func windup_pose(time: float) -> void:
+	var tween := create_tween()
+	tween.tween_property(sprite, "offset:y", -37.0, time * 0.6).set_trans(Tween.TRANS_SINE)
+
+func release_pose() -> void:
+	if not is_instance_valid(sprite) or is_equal_approx(sprite.offset.y, -32.0):
+		return
+	var tween := create_tween()
+	tween.tween_property(sprite, "offset:y", -32.0, 0.12)
 
 # ==============================================================================
 # FASES
