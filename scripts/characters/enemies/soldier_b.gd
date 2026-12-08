@@ -15,6 +15,9 @@ class_name SoldierB
 @export var burst_count: int = 2
 ## Rajadas até ir pra cobertura
 @export var bursts_before_cover: int = 2
+## Espera (s) depois de uma rajada antes do aviso da próxima (soma com o telegraph_time).
+## 0 = começa o aviso assim que a arma deixa
+@export var burst_interval: float = 0.0
 ## Raio (px) da zona de perigo do disparo (a IA do lobo esquiva dela)
 @export var shot_danger_radius: float = 40.0
 
@@ -39,6 +42,7 @@ var _cover_timer := 0.0 # tempo restante parado na cobertura
 var _at_cover := false
 var _hit_cover_timer := 0.0
 var _engage_retry := 0.0 # espera entre buscas de ponto de tiro (sem achar nenhum)
+var _burst_wait := 0.0 # tempo restante até poder começar a próxima rajada (burst_interval)
 
 # ==============================================================================
 # CICLO DE VIDA
@@ -46,6 +50,7 @@ var _engage_retry := 0.0 # espera entre buscas de ponto de tiro (sem achar nenhu
 func _update_movement(delta: float) -> void:
 	_hit_cover_timer = maxf(_hit_cover_timer - delta, 0.0)
 	_engage_retry = maxf(_engage_retry - delta, 0.0)
+	_burst_wait = maxf(_burst_wait - delta, 0.0)
 	super(delta) # Enemy: alvo, percepção, stun/freeze (e a perseguição padrão, que é trocada abaixo)
 
 	if state == State.DEAD or state == State.STUN or state == State.FREEZE:
@@ -83,7 +88,7 @@ func _update_engage(delta: float) -> void:
 		move_velocity = Vector2.ZERO
 		if weapon.ammo <= 0:
 			_go_cover() # sem bala: recarrega na cobertura
-		elif weapon._can_atk():
+		elif weapon._can_atk() and _burst_wait <= 0.0:
 			_telegraph_shot(shot_danger_radius, -1.0, _bullet_speed())
 		return
 
@@ -122,6 +127,7 @@ func _fire_burst() -> void:
 
 func _finish_burst() -> void:
 	_burst_left = 0
+	_burst_wait = burst_interval
 	_end_threat()
 	_exit_attack_state()
 	_bursts_done += 1

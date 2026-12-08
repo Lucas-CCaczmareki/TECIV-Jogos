@@ -1,10 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://nxryf2h76nqj"]
 
-[ext_resource type="PackedScene" path="res://scenes/characters/enemies/SoldierB.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://scenes/combat/weapons/Revolver.tscn" id="2_weapon"]
+[ext_resource type="PackedScene" uid="uid://brqh5hp5codh7" path="res://scenes/characters/enemies/SoldierB.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://gu66j5k05lat" path="res://scenes/combat/weapons/Revolver.tscn" id="2_weapon"]
 
-[node name="SoldierB" instance=ExtResource("1_base")]
-burst_count = 2
+[node name="SoldierB" unique_id=302685281 instance=ExtResource("1_base")]
+burst_count = 3
 
-[node name="WeaponManager" parent="." index="3"]
+[node name="WeaponManager" parent="." index="3" unique_id=1644377737]
 weapon_scenes = Array[PackedScene]([ExtResource("2_weapon")])
