@@ -44,7 +44,8 @@ static func attach_guard(character: Character, bubble_color: Color) -> ShieldBub
 static func _fit(bubble: ShieldBubble, character: Character) -> void:
 	var hurt_shape := character.get_node_or_null("Hurtbox/HurtShape") as CollisionShape2D
 	if hurt_shape:
-		bubble.position = hurt_shape.position
+		# soma a posição do nó Hurtbox (no Tank ele fica no meio do corpo, não nos pés)
+		bubble.position = (hurt_shape.get_parent() as Node2D).position + hurt_shape.position
 		var rect := hurt_shape.shape as RectangleShape2D
 		if rect:
 			bubble.radius = rect.size.length() * 0.5 * character.global_scale.x + 8.0

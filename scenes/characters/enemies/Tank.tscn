@@ -12,7 +12,7 @@
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xyilc"]
-size = Vector2(54, 56)
+size = Vector2(60, 56)
 
 [node name="Tank" type="CharacterBody2D" unique_id=789171770 node_paths=PackedStringArray("damage_flash_target")]
 scale = Vector2(0.82, 0.82)
@@ -29,7 +29,8 @@ damage_flash_target = NodePath("AnimatedSprite2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1555606826]
 sprite_frames = ExtResource("frames_tank")
-animation = &"idle_down"
+animation = &"idle_left"
+frame_progress = 0.1076789
 offset = Vector2(0, -39)
 script = ExtResource("3_vpiqf")
 

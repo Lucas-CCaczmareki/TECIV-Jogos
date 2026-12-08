@@ -61,9 +61,6 @@ class_name Tank
 ## Quadro (0 = primeiro) em que o golpe acerta, em attack_a_* e attack_b_*
 @export var strike_a_impact_frame: int = 4
 @export var strike_b_impact_frame: int = 5
-## Andando, só usa os sprites de cima/baixo se o movimento for mais vertical que isso
-## (componente y da direção normalizada); senão fica nos de lado
-@export_range(0.0, 1.0) var vertical_sprite_threshold: float = 0.95
 @export_group("")
 
 # ==============================================================================
@@ -298,16 +295,13 @@ func _update_animation() -> void:
 	if strike != Strike.NONE:
 		return
 	var moving := state == State.CHASE and move_velocity.length_squared() > 1.0
-	if moving:
-		# andando prefere os sprites de lado: cima/baixo só bem na vertical
-		sprite.update_facing_lateral(facing, sqrt(1.0 - vertical_sprite_threshold * vertical_sprite_threshold))
-	else:
-		sprite.update_facing(facing)
+	# só tem sprites de lado (left/right): olhando reto pra cima/baixo mantém o último lado
+	sprite.update_facing_horizontal(facing)
 	sprite.play_move(moving)
 
 # toca o golpe acelerado/desacelerado pra que o quadro de impacto comece no fim do aviso
 func _play_strike_animation(action: String, impact_frame: int, windup: float) -> void:
-	sprite.update_facing(_strike_dir)
+	sprite.update_facing_horizontal(_strike_dir)
 	sprite.play_action(action, true)
 	var frames := sprite.sprite_frames
 	if frames == null or not frames.has_animation(sprite.animation) or windup <= 0.0:
@@ -337,5 +331,5 @@ func _on_health_changed(current: int, maximum: int) -> void:
 	var hurt := current < _last_health
 	super(current, maximum)
 	if hurt and current > 0 and strike == Strike.NONE and state != State.DEAD and is_node_ready():
-		sprite.update_facing(facing)
+		sprite.update_facing_horizontal(facing)
 		sprite.play_action("hurt", true)
