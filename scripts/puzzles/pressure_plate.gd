@@ -12,6 +12,11 @@ signal toggled(is_pressed: bool)
 
 @export var pressed_color := Color(0.35, 0.85, 0.45)
 @export var released_color := Color(0.55, 0.55, 0.6)
+# Sons (E13): vazios até ter os arquivos (Audio.play_2d não toca SoundFx sem stream)
+@export_group("Sons")
+@export var press_sfx: SoundFx
+@export var release_sfx: SoundFx
+@export_group("")
 
 var _bodies: Array[Node2D] = []
 
@@ -42,6 +47,7 @@ func _on_body_exited(body: Node2D) -> void:
 
 func _emit_state(value: bool) -> void:
 	queue_redraw()
+	Audio.play_2d(press_sfx if value else release_sfx, global_position)
 	if value:
 		pressed.emit()
 	else:

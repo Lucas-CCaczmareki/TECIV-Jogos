@@ -80,6 +80,7 @@ func use_item(item: ItemData) -> bool:
 		return false
 	_remove_one(item)
 	item.apply(_player, companion)
+	Audio.play_ui(item.use_sfx)
 	if item.duration > 0.0:
 		_effects[item] = item.duration # usar de novo o mesmo só renova o tempo
 		_latest = item

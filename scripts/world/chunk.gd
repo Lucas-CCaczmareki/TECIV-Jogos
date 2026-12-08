@@ -13,12 +13,19 @@ class_name Chunk
 @export var companion_scene: PackedScene
 # folga das paredes, em pixels do mundo. Precisa ser menor que metade do corredor mais estreito
 # (1 tile = 80 px), senão a malha some ali e ninguém passa (ex: portas)
+## Música e som ambiente da chunk (E13). Vazio: mantém o que estiver tocando
+@export var music: AudioStream
+@export var ambience: AudioStream
 @export var nav_agent_radius_px: float = 32.0 # >= raio dos pés do maior inimigo (slime ~33 px)
 
 # ==============================================================================
 # CICLO DE VIDA
 # ==============================================================================
 func _ready() -> void:
+	if music:
+		Audio.play_music(music)
+	if ambience:
+		Audio.play_ambience(ambience)
 	# respawn depois de já ter encontrado o lobo: ele volta junto do jogador.
 	# Na troca de chunk ele já existe (é filho do World), então não nasce outro
 	if Game.companion_met and companion_scene != null and get_tree().get_first_node_in_group("companion") == null:

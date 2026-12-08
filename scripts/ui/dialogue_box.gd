@@ -14,6 +14,8 @@ const FONT := preload("res://assets/fonts/public_pixel.ttf") # pixel.ttf não te
 const GOLD := Color(0.95, 0.82, 0.45)
 
 @export var chars_per_second := 45.0
+## A cada quantas letras toca o Audio.dialogue_blip (máquina de escrever)
+@export var blip_every := 3
 
 var _speaker: Label
 var _text: Label
@@ -22,6 +24,7 @@ var _options: HBoxContainer
 var _typing: Tween
 var _waiting := false
 var _auto_timer: SceneTreeTimer
+var _blip_chars := 0
 ## Fala que não pausa o jogo (dicas): some sozinha, não pega clique nem tecla (o jogo continua usando)
 var passive := false:
 	set(value):
@@ -80,6 +83,7 @@ func say(speaker: String, text: String, auto_advance := 0.0) -> void:
 	_speaker.visible = speaker != ""
 	_text.text = text
 	_text.visible_ratio = 0.0
+	_blip_chars = 0
 	_next.hide()
 	_typing = create_tween()
 	_typing.tween_property(_text, "visible_ratio", 1.0, maxf(text.length() / chars_per_second, 0.05))
@@ -113,6 +117,14 @@ func choose(question: String, options: PackedStringArray, speaker := "") -> int:
 	var index: int = await _chosen
 	_clear_options()
 	return index
+
+func _process(_delta: float) -> void:
+	if _typing == null or not _typing.is_running():
+		return
+	var shown := _text.get_total_character_count() * _text.visible_ratio
+	if shown - _blip_chars >= blip_every:
+		_blip_chars = int(shown)
+		Audio.play_ui(Audio.dialogue_blip)
 
 func _clear_options() -> void:
 	for child in _options.get_children():

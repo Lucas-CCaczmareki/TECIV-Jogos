@@ -220,6 +220,7 @@ func _show_checkpoint_notice() -> void:
 func _show_progress_notice(text: String) -> void:
 	_progress_label.text = text
 	_show_notice(_progress_label)
+	Audio.play_ui(Audio.notice)
 
 func _show_notice(label: Label) -> void:
 	if _notice_tweens.has(label):
@@ -264,9 +265,11 @@ func _on_back() -> void:
 func _open_pause() -> void:
 	get_tree().paused = true
 	_set_crosshair(false)
+	Audio.play_ui(Audio.ui_open)
 	pause_screen.open(Game.objective)
 
 func _resume() -> void:
+	Audio.play_ui(Audio.ui_close)
 	pause_screen.hide()
 	get_tree().paused = false
 	_set_crosshair(true)
@@ -280,9 +283,11 @@ func _open_inventory() -> void:
 	get_tree().paused = true
 	_set_crosshair(false)
 	_game_hud.hide() # mockup do GDD: vida/stamina e armas somem com o inventário
+	Audio.play_ui(Audio.ui_open)
 	inventory_screen.open(_weapon_manager)
 
 func _close_inventory() -> void:
+	Audio.play_ui(Audio.ui_close)
 	inventory_screen.hide()
 	_game_hud.show()
 	get_tree().paused = false
@@ -316,6 +321,7 @@ func _on_dialogue_requested(data: Resource, tag: StringName) -> void:
 
 func _on_run_failed(reason: StringName) -> void:
 	_game_over = true
+	Audio.play_ui(Audio.game_over)
 	pause_screen.hide()
 	inventory_screen.hide()
 	controls_screen.hide()

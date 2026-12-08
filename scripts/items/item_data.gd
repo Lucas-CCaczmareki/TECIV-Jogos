@@ -35,6 +35,8 @@ enum Type { HEAL, CONSUMABLE, PERMANENT }
 @export var bond_mult := 1.0 # barra de Vínculo do lobo
 @export var extra_weapon_slot := false # 3ª arma equipada
 @export var extra_skill_slot := false # 3ª skill do lobo
+## Som de usar (E13)
+@export var use_sfx: SoundFx
 
 ## Serve pra alguém agora? (cura com a vida cheia fica no chão)
 func can_apply(player: Character, companion: Character) -> bool:

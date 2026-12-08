@@ -10,6 +10,8 @@ class_name ItemPickup
 @export var random_items: Array[ItemData] = []
 ## Peso mínimo no sorteio, pra qualquer opção poder sair mesmo com a vida cheia
 @export var base_weight := 0.1
+## Som de pegar (E13)
+@export var pickup_sfx: SoundFx
 
 var _id: StringName # só item colocado na cena: coletado, não volta (drop não é salvo)
 var _player: Node2D # jogador em cima do item (pode pegar)
@@ -80,6 +82,7 @@ func _can_collect(body: Node) -> bool:
 func interact(actor: Node) -> void:
 	if not enabled or _interacted:
 		return
+	Audio.play_2d(pickup_sfx, global_position)
 	if item.type == ItemData.Type.PERMANENT:
 		Game.add_permanent(item.id)
 		Events.progress_notice.emit("Power-up permanente: %s" % item.display_name)

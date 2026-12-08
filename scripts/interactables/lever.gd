@@ -14,6 +14,8 @@ enum Trigger {
 @export var off_animation: StringName = &"disable"
 @export var on_animation: StringName = &"enable"
 @export var initial_off_animation: StringName = &"default"
+## Som de puxar (E13)
+@export var toggle_sfx: SoundFx
 
 var _player: Node2D
 var _input_down := false
@@ -46,6 +48,7 @@ func set_active(value: bool) -> void:
 		return
 	state = new_state
 	_update_visual()
+	Audio.play_2d(toggle_sfx, global_position)
 	toggled.emit(value)
 
 # Contrato de dano do TDD 05: golpe do lobo (ou qualquer ataque que alcance a

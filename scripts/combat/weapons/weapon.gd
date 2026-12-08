@@ -14,8 +14,8 @@ class_name Weapon
 @onready var wielder: CharacterBody2D
 @onready var sprite: Sprite2D
 
-var atk_sfx: AudioStreamPlayer
-var reload_sfx: AudioStreamPlayer
+var atk_sfx: AudioStreamPlayer2D # nós FireSound/ReloadSound (2D: atenua com a distância, bus Weapons)
+var reload_sfx: AudioStreamPlayer2D
 var atkInstance: Node2D
 var atk_cooldownTimer: float = 0.0
 #var blocked_by_action: bool = false # se tornou desnecessário. Dono gerencia bloqueios simplesmente NÃO chamando try atk

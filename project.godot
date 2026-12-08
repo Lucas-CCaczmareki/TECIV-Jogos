@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 Events="*uid://b06bonm0ubrub"
 Game="*res://scripts/core/game.gd"
+Audio="*res://scenes/core/Audio.tscn"
 
 [display]
 

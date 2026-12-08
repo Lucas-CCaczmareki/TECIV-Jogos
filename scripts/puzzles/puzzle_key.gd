@@ -13,6 +13,9 @@ signal collected(actor: Node)
 
 var _collected := false
 
+## Som de pegar a chave (E13)
+@export var collect_sfx: SoundFx
+
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	queue_redraw()
@@ -24,6 +27,7 @@ func is_active() -> bool:
 func restore_solved() -> void:
 	_collected = true
 	hide()
+	Audio.play_2d(collect_sfx, global_position)
 	set_deferred("monitoring", false)
 
 # Chamado por PuzzleController.reset_puzzle(): a chave volta pro lugar

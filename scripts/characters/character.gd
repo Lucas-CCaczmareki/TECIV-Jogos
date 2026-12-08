@@ -25,6 +25,14 @@ class_name Character
 @export_group("Navegação")
 @export var path_refresh: float = 0.2 # de quanto em quanto tempo (s) recalcula a rota
 @export var repath_distance: float = 8.0
+# Sons (E13): vazios até ter os arquivos. Os das ações (ataque, esquiva, uivo...) ficam no
+# DirectionalSprite (action_sounds)
+@export_group("Sons")
+@export var hurt_sfx: SoundFx
+@export var death_sfx: SoundFx
+@export var footstep_sfx: SoundFx
+## Segundos entre passos andando
+@export var footstep_interval := 0.32
 @export_group("")
 
 # Máscara de luz dos personagens (camada 2D render 2, "Personagens"). O cenário fica na 1.
@@ -52,6 +60,7 @@ var modifiers: Dictionary = {
 var fx: CharacterFX
 var _last_health: int = 0
 var _character_stun_timer: float = 0.0
+var _footstep_timer := 0.0
 
 var nav_agent: NavigationAgent2D
 var _nav_anchor: Node2D # ponto que navega: os pés, não a origem do nó
@@ -72,6 +81,7 @@ var _path_timer: float = 0.0
 func _ready() -> void:
 	# os filhos vão ser obrigados a chamar o super() aqui
 	health.died.connect(_on_died)
+	health.died.connect(func(): Audio.play_2d(death_sfx, global_position, Audio.BUS_CHARACTERS))
 
 	# o componente avisa por signal, o dono (pai) é quem reage
 	if hurtbox:
@@ -97,6 +107,16 @@ func _physics_process(delta: float) -> void:
 	_decay_knockback(delta)
 	velocity = move_velocity + knockback_velocity # combina direçãos do vet de movimento e knockback (podem se anular ou somar)
 	move_and_slide()
+	_tick_footsteps(delta)
+
+func _tick_footsteps(delta: float) -> void:
+	if footstep_sfx == null or move_velocity.length() < 20.0 or is_stunned():
+		_footstep_timer = 0.0
+		return
+	_footstep_timer -= delta
+	if _footstep_timer <= 0.0:
+		_footstep_timer = footstep_interval
+		Audio.play_2d(footstep_sfx, global_position, Audio.BUS_CHARACTERS)
 
 func _use_character_light_mask(node: Node) -> void:
 	if node is CanvasItem:
@@ -192,6 +212,8 @@ func _on_health_changed(current: int, _maximum: int) -> void:
 	# Só aplica o efeito quando a vida diminui
 	if current < _last_health:
 		_flash_damage()
+		if current > 0:
+			Audio.play_2d(hurt_sfx, global_position, Audio.BUS_CHARACTERS)
 
 	_last_health = current
 

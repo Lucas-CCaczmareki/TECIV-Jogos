@@ -160,6 +160,7 @@ func open() -> void:
 		open_failed.emit()
 		return
 	is_open = true
+	Audio.play_ui(Audio.wolf_menu_open)
 	var resuming := executing # reabriu com a fila rodando: a fila continua dentro do menu
 	_set_executing(false)
 
@@ -188,6 +189,7 @@ func close() -> void:
 	if not is_open:
 		return
 	is_open = false
+	Audio.play_ui(Audio.wolf_menu_close)
 	cancel_aim()
 	if is_instance_valid(_hover_indicator):
 		_hover_indicator.queue_free()

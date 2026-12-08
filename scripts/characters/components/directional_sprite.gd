@@ -6,8 +6,12 @@ class_name DirectionalSprite
 # A animação da ação precisa estar SEM loop no SpriteFrames, senão nunca termina
 signal action_finished(action: String)
 
+## Som de cada ação (E13), pelo nome dela: "attack", "dodge", "dash", "howl"... Vazio: sem som
+@export var action_sounds: Dictionary[String, SoundFx] = {}
+
 var facing: String = "down"
 var _locked_action := "" # ação travada em andamento ("" = nenhuma)
+var _sounded_action := "" # ação que já tocou o som (o Player chama play_action todo frame da esquiva)
 
 func _ready() -> void:
 	animation_finished.connect(_on_animation_finished)
@@ -50,19 +54,26 @@ func play_move(moving: bool, running := false) -> void:
 	if moving:
 		prefix = "run_" if running else "walk_"
 	play(prefix + facing)
+	_sounded_action = ""
 
 # lock: a ação não é cortada pelo play_move até terminar (ou até cancel_action)
 func play_action(action: String, lock := false) -> void:   # "dodge", "attack", "dash", "howl"...
 	_locked_action = action if lock else ""
 	play(action + "_" + facing)
+	if action != _sounded_action:
+		_sounded_action = action
+		if action_sounds.has(action):
+			Audio.play_2d(action_sounds[action], global_position, Audio.BUS_CHARACTERS)
 
 func is_acting() -> bool:
 	return _locked_action != ""
 
 func cancel_action() -> void:
 	_locked_action = ""
+	_sounded_action = ""
 
 func _on_animation_finished() -> void:
+	_sounded_action = ""
 	if _locked_action == "":
 		return
 	var action := _locked_action

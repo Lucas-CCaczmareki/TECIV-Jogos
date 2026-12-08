@@ -47,6 +47,7 @@ func play(data: DialogueData) -> int:
 	box.anchor_left = 0.27 if box.passive else 0.15
 	box.anchor_right = 0.73 if box.passive else 0.85
 	box.offset_top = -130.0 if box.passive else -190.0
+	Audio.play_ui(Audio.dialogue_open)
 	show()
 	for i in data.lines.size():
 		if cutscene and i < data.images.size():

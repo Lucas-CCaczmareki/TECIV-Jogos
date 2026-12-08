@@ -25,6 +25,10 @@ texture = ExtResource("1_hna0a")
 [node name="Tip" type="Marker2D" parent="." unique_id=491863038]
 position = Vector2(19, -2)
 
-[node name="FireSound" type="AudioStreamPlayer" parent="." unique_id=1015167347]
+[node name="FireSound" type="AudioStreamPlayer2D" parent="." unique_id=1015167347]
+max_distance = 2400.0
+bus = &"Weapons"
 
-[node name="ReloadSound" type="AudioStreamPlayer" parent="." unique_id=999770078]
+[node name="ReloadSound" type="AudioStreamPlayer2D" parent="." unique_id=999770078]
+max_distance = 2400.0
+bus = &"Weapons"

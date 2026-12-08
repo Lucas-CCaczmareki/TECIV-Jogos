@@ -65,6 +65,10 @@ var state: State = State.IDLE:
 @export var show_telegraph_marker: bool = true
 ## Cor do "!"
 @export var telegraph_marker_color: Color = Color(1.0, 0.35, 0.25)
+## Som do aviso do ataque (E13)
+@export var telegraph_sfx: SoundFx
+## Som de quando nota o jogador/lobo (entra em alerta)
+@export var alert_sfx: SoundFx
 
 # Convivência entre inimigos. Raios em unidades locais (multiplicados pela escala do nó)
 @export_group("Desvio de outros inimigos")
@@ -189,6 +193,8 @@ func _is_alert() -> bool:
 func _announce_alert(alerted: bool) -> void:
 	if alerted:
 		Events.enemy_alerted.emit(get_instance_id())
+		if state != State.DEAD and is_inside_tree():
+			Audio.play_2d(alert_sfx, global_position, Audio.BUS_CHARACTERS)
 	else:
 		Events.enemy_calmed.emit(get_instance_id())
 
@@ -518,6 +524,7 @@ func _begin_telegraph(time: float) -> void:
 		return
 	is_telegraphing = true
 	_telegraph_timer = time
+	Audio.play_2d(telegraph_sfx, global_position, Audio.BUS_CHARACTERS)
 	_show_telegraph_marker(true)
 
 ## Avança o aviso; quando acaba, chama _on_telegraph_finished()
