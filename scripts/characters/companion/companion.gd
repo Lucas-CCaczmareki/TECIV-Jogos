@@ -235,9 +235,7 @@ func _update_movement(_delta: float) -> void:
 			move_velocity = Vector2.ZERO
 
 	_update_facing()
-	# uma animação só de movimento (walk_*): alternar walk/run piscava o sprite. Correndo, o
-	# _sync_animation_speed acelera a mesma animação
-	sprite.play_move(move_velocity != Vector2.ZERO)
+	sprite.play_move(move_velocity != Vector2.ZERO, is_running)
 	_sync_animation_speed()
 
 # diagonal = sprite lateral. Indo atacar, olha pro alvo (não pro deslize em volta dele)
@@ -883,7 +881,7 @@ func _update_dodge(delta: float) -> void:
 	if not is_dodging:
 		return # acabou neste frame (_on_dodge_ended já restaurou)
 	is_running = true
-	sprite.play_move(true)
+	sprite.play_move(true, true)
 	if _dodge_trail:
 		_dodge_trail.speed_scale = 1.0 / Engine.time_scale
 
