@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dne4thm3b7aux"
-path="res://.godot/imported/charger.png-eaab9b089e45c5ee70a23ddfc6f27c19.ctex"
+uid="uid://dr7dv2v2uvjgx"
+path="res://.godot/imported/charger_right.png-c80453a3bfdd611d42bfa068b4caea03.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/characters/enemies/charger/charger.png"
-dest_files=["res://.godot/imported/charger.png-eaab9b089e45c5ee70a23ddfc6f27c19.ctex"]
+source_file="res://assets/sprites/characters/enemies/charger/charger_right.png"
+dest_files=["res://.godot/imported/charger_right.png-c80453a3bfdd611d42bfa068b4caea03.ctex"]
 
 [params]
 

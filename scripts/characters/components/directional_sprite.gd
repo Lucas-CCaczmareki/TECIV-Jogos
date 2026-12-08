@@ -33,6 +33,15 @@ func update_facing_lateral(dir: Vector2, min_lateral := 0.2) -> void:
 	else:
 		facing = "down" if n.y > 0 else "up"
 
+# Só esquerda/direita (quem não tem sprites de cima/baixo, ex.: Investida, Bomber). Andando
+# reto pra cima/baixo (|x| da direção normalizada até min_x) mantém o último lado
+func update_facing_horizontal(dir: Vector2, min_x := 0.05) -> void:
+	var n := dir.normalized()
+	if absf(n.x) > min_x:
+		facing = "right" if n.x > 0 else "left"
+	elif facing != "left" and facing != "right":
+		facing = "left" # começa em "down": sem lado ainda, usa a esquerda
+
 # running só vale pra quem tem as animações run_* (hoje, o lobo)
 func play_move(moving: bool, running := false) -> void:
 	if is_acting():

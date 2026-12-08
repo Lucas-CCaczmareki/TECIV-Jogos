@@ -46,8 +46,10 @@ func _on_area_entered(area: Area2D) -> void:
 		area.stun(stun_duration)
 
 # utilizada quando o inimigo dá dano contínuo por contato. (ou seja, a área já ta dentro da hitbox)
-func hit_overlapping_areas() -> void:
-	_already_hit.clear()
+# reset = false: só acerta quem ainda não levou o golpe desde o enable() (não acerta 2x)
+func hit_overlapping_areas(reset := true) -> void:
+	if reset:
+		_already_hit.clear()
 
 	for area in get_overlapping_areas():
 		_on_area_entered(area)

@@ -24,6 +24,9 @@ class_name Charger
 ## Só carrega com o alvo entre essas distâncias (px)
 @export var charge_min_range: float = 160.0
 @export var charge_max_range: float = 520.0
+## Distância que tenta manter do alvo, em fração da charge_distance (0,5 = metade).
+## Carregar de perto deixa ele parado no aviso, um alvo fácil
+@export_range(0.1, 1.0) var keep_distance_ratio: float = 0.5
 ## Espera (s) entre uma investida e outra
 @export var charge_cooldown: float = 2.5
 ## Tempo (s) parado depois da carga (sem bater em nada)
@@ -109,12 +112,16 @@ func _update_chase(delta: float) -> void:
 	if _can_charge():
 		_start_charge_telegraph()
 
-# destino = alvo deslocado pro lado (alterna). Perto do alvo vai direto
+# destino = ponto a keep_distance_ratio * charge_distance do alvo, do lado onde ele está,
+# deslocado pro lado (alterna): de longe chega, de perto se afasta, no anel fica rodeando.
+# Sem ver o alvo vai até ele (zigue-zague) pra achar a linha de visão
 func _chase_destination() -> Vector2:
-	var to := target.global_position - global_position
-	if to.length() < charge_min_range:
-		return target.global_position
-	return target.global_position + to.normalized().orthogonal() * zigzag_amplitude * _zig_side
+	var away := global_position - target.global_position
+	var dir := away.normalized() if away.length() > 1.0 else Vector2.RIGHT
+	var side := dir.orthogonal() * zigzag_amplitude * _zig_side
+	if not _can_see(target):
+		return target.global_position + side
+	return target.global_position + dir * charge_distance * keep_distance_ratio + side
 
 func _can_charge() -> bool:
 	if _cooldown > 0.0 or not is_instance_valid(target):
@@ -131,7 +138,7 @@ func _start_charge_telegraph() -> void:
 	_charge_dir = global_position.direction_to(target.global_position)
 	var from := global_position
 	_start_telegraph(from, from + _charge_dir * charge_distance, charge_danger_radius)
-	sprite.update_facing(_charge_dir)
+	sprite.update_facing_horizontal(_charge_dir)
 	var feet := _nav_anchor.global_position if _nav_anchor else from
 	_lane.points = PackedVector2Array([feet, feet + _charge_dir * charge_distance])
 	_lane.visible = true
@@ -173,7 +180,7 @@ func _check_charge_collisions() -> void:
 			stun(enemy_stun)
 			return
 		if collider is Node and ((collider as Node).is_in_group("player") or (collider as Node).is_in_group("companion")):
-			hitbox.hit_overlapping_areas() # garante o dano mesmo se encostou de lado
+			hitbox.hit_overlapping_areas(false) # garante o dano mesmo se encostou de lado (sem acertar 2x)
 			_end_charge()
 			_recovery = charge_recovery
 			return
@@ -208,8 +215,11 @@ func _cancel_attack() -> void:
 # ==============================================================================
 func _update_animation() -> void:
 	var moving := move_velocity.length_squared() > 1.0 and state != State.DEAD
+	# só tem sprites de lado (left/right): reto pra cima/baixo mantém o último lado
 	if is_charging or is_telegraphing:
-		sprite.update_facing(_charge_dir)
+		sprite.update_facing_horizontal(_charge_dir)
 	elif moving:
-		sprite.update_facing(move_velocity)
+		sprite.update_facing_horizontal(move_velocity)
+	else:
+		sprite.update_facing_horizontal(Vector2.ZERO) # parado: mantém o lado (ou começa na esquerda)
 	sprite.play_move(moving) # sem animação de corrida no placeholder
