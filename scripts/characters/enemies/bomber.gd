@@ -26,7 +26,7 @@ class_name Bomber
 # ==============================================================================
 # NÓS E ESTADO
 # ==============================================================================
-@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var sprite: DirectionalSprite = $AnimatedSprite2D
 
 var _exploded := false
 var _blink_timer := 0.0
@@ -102,7 +102,8 @@ static func _explode_later(context: Node, pos: Vector2, radius: float, dmg: floa
 func _update_animation() -> void:
 	if state == State.DEAD:
 		return
-	if sprite.animation != &"idle" or not sprite.is_playing():
-		sprite.play(&"idle")
-	if absf(move_velocity.x) > 1.0:
-		sprite.flip_h = move_velocity.x < 0.0
+	# só tem idle de lado (idle_left / idle_right): reto pra cima/baixo mantém o último lado
+	sprite.update_facing_horizontal(move_velocity if move_velocity.length_squared() > 1.0 else Vector2.ZERO)
+	var anim := StringName("idle_" + sprite.facing)
+	if sprite.animation != anim or not sprite.is_playing():
+		sprite.play(anim)

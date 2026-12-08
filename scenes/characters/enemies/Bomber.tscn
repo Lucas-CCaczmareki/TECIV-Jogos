@@ -1,164 +1,63 @@
 [gd_scene format=3 uid="uid://ca2cnt77q68ef"]
 
-[ext_resource type="Texture2D" uid="uid://baiem465w54nd" path="res://assets/sprites/characters/enemies/slime/slime_attack.png" id="1_qb22b"]
 [ext_resource type="Script" uid="uid://dqkeswe6pdjfy" path="res://scripts/characters/enemies/bomber.gd" id="1_ug2gy"]
-[ext_resource type="Texture2D" uid="uid://bin065gfhgnvr" path="res://assets/sprites/characters/enemies/slime/slime_idle.png" id="1_x5nvu"]
-[ext_resource type="Texture2D" uid="uid://dgy45h125a7rv" path="res://assets/sprites/characters/enemies/slime/slime_hurt.png" id="2_ac2ri"]
+[ext_resource type="Texture2D" uid="uid://dfnoqexpuqihy" path="res://assets/sprites/characters/enemies/celina/celina_2.png" id="3_jppwn"]
+[ext_resource type="Texture2D" uid="uid://bxn3d5lo4u1o1" path="res://assets/sprites/characters/enemies/celina/celina_1.png" id="4_fc5tx"]
 [ext_resource type="Script" uid="uid://b0rkv8dhqkmax" path="res://scripts/characters/components/hurtbox.gd" id="6_88ehi"]
 [ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/components/health_component.gd" id="6_pl06t"]
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/components/stamina_component.gd" id="7_88ehi"]
 [ext_resource type="PackedScene" uid="uid://d14tj3qvyyko8" path="res://scenes/ui/EnemyHealthBar.tscn" id="8_al217"]
+[ext_resource type="Texture2D" uid="uid://corbubtpcy7be" path="res://assets/sprites/characters/enemies/celina/celina_1_right.png" id="10_r1"]
+[ext_resource type="Texture2D" uid="uid://cinuxabkqfjve" path="res://assets/sprites/characters/enemies/celina/celina_2_right.png" id="11_r2"]
+[ext_resource type="Script" uid="uid://kksdgc3nmou4" path="res://scripts/characters/components/directional_sprite.gd" id="12_dir"]
 [ext_resource type="Resource" uid="uid://5lftdpan8k24" path="res://resources/items/drop_inimigo.tres" id="drop_table"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_pl06t"]
-atlas = ExtResource("1_qb22b")
-region = Rect2(0, 0, 48, 32)
+[sub_resource type="AtlasTexture" id="AtlasTexture_51p88"]
+atlas = ExtResource("3_jppwn")
+region = Rect2(0, 0, 24, 24)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_88ehi"]
-atlas = ExtResource("1_qb22b")
-region = Rect2(48, 0, 48, 32)
+[sub_resource type="AtlasTexture" id="AtlasTexture_mla13"]
+atlas = ExtResource("4_fc5tx")
+region = Rect2(0, 0, 24, 24)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_al217"]
-atlas = ExtResource("1_qb22b")
-region = Rect2(96, 0, 48, 32)
+[sub_resource type="AtlasTexture" id="AtlasTexture_r1"]
+atlas = ExtResource("11_r2")
+region = Rect2(0, 0, 24, 24)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_ad11d"]
-atlas = ExtResource("1_qb22b")
-region = Rect2(144, 0, 48, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_pmuhl"]
-atlas = ExtResource("1_qb22b")
-region = Rect2(192, 0, 48, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_18eqt"]
-atlas = ExtResource("1_qb22b")
-region = Rect2(240, 0, 48, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_x1jks"]
-atlas = ExtResource("1_qb22b")
-region = Rect2(288, 0, 48, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_e0xxw"]
-atlas = ExtResource("1_qb22b")
-region = Rect2(336, 0, 48, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_q3ikh"]
-atlas = ExtResource("2_ac2ri")
-region = Rect2(0, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_jt5xa"]
-atlas = ExtResource("2_ac2ri")
-region = Rect2(32, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_v25yj"]
-atlas = ExtResource("2_ac2ri")
-region = Rect2(64, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_bm3o6"]
-atlas = ExtResource("2_ac2ri")
-region = Rect2(96, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_qb22b"]
-atlas = ExtResource("1_x5nvu")
-region = Rect2(0, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ac2ri"]
-atlas = ExtResource("1_x5nvu")
-region = Rect2(32, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ug2gy"]
-atlas = ExtResource("1_x5nvu")
-region = Rect2(64, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_i8ngh"]
-atlas = ExtResource("1_x5nvu")
-region = Rect2(96, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_mi4qg"]
-atlas = ExtResource("1_x5nvu")
-region = Rect2(128, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_oqjq5"]
-atlas = ExtResource("1_x5nvu")
-region = Rect2(160, 0, 32, 32)
+[sub_resource type="AtlasTexture" id="AtlasTexture_r2"]
+atlas = ExtResource("10_r1")
+region = Rect2(0, 0, 24, 24)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_ucufk"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_pl06t")
+"texture": SubResource("AtlasTexture_51p88")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_88ehi")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_al217")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_ad11d")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_pmuhl")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_18eqt")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_x1jks")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_e0xxw")
-}],
-"loop": 0,
-"name": &"attack",
-"speed": 12.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_q3ikh")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_jt5xa")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_v25yj")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_bm3o6")
-}],
-"loop": 0,
-"name": &"hurt",
-"speed": 6.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_qb22b")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_ac2ri")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_ug2gy")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_i8ngh")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_mi4qg")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_oqjq5")
+"texture": SubResource("AtlasTexture_mla13")
 }],
 "loop": 1,
-"name": &"idle",
+"name": &"idle_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r2")
+}],
+"loop": 1,
+"name": &"idle_right",
 "speed": 5.0
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
-radius = 4.5
+radius = 3.3333333
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0a554"]
-size = Vector2(15, 12)
+size = Vector2(21.666666, 12)
 
 [node name="Bomber" type="CharacterBody2D" unique_id=2067347224 node_paths=PackedStringArray("damage_flash_target")]
 z_index = -1
@@ -166,6 +65,9 @@ scale = Vector2(1.2, 1.2)
 collision_layer = 32
 collision_mask = 43
 script = ExtResource("1_ug2gy")
+trigger_distance = 250.0
+explosion_radius = 350.0
+explosion_knockback = 800.0
 drop_table = ExtResource("drop_table")
 ai_priority = 0.0
 telegraph_time = 0.6
@@ -173,17 +75,17 @@ base_speed = 330.0
 damage_flash_target = NodePath("AnimatedSprite2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1020903370]
-self_modulate = Color(1.5, 0.45, 0.35, 1)
 sprite_frames = SubResource("SpriteFrames_ucufk")
-animation = &"idle"
+animation = &"idle_right"
+frame_progress = 0.53530174
+script = ExtResource("12_dir")
 
 [node name="FeetShape" type="CollisionShape2D" parent="." unique_id=1401521480]
-position = Vector2(-0.68965507, 7.5862064)
+position = Vector2(0, 2.7)
 shape = SubResource("CircleShape2D_feet")
 debug_color = Color(0.56768215, 0.5475027, 0.3000727, 0.41960785)
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=1174514571]
-visible = false
 collision_layer = 2048
 collision_mask = 0
 monitoring = false
@@ -191,7 +93,7 @@ script = ExtResource("6_88ehi")
 metadata/_custom_type_script = "uid://b0rkv8dhqkmax"
 
 [node name="HurtShape" type="CollisionShape2D" parent="Hurtbox" unique_id=300637056]
-position = Vector2(0.5, 7)
+position = Vector2(4.9670535e-07, -4.7683716e-07)
 shape = SubResource("RectangleShape2D_0a554")
 
 [node name="HealthComponent" type="Node" parent="." unique_id=590846566]
@@ -204,4 +106,4 @@ script = ExtResource("7_88ehi")
 metadata/_custom_type_script = "uid://bb7ecbaa5lb8"
 
 [node name="EnemyHealthBar" parent="." unique_id=571708010 instance=ExtResource("8_al217")]
-position = Vector2(-14.4827585, -3.4482758)
+position = Vector2(-9.166666, -8.333333)
