@@ -30,8 +30,10 @@ const PROMPT_SCENE := preload("res://scenes/ui/InteractionPrompt.tscn")
 @export var join: DialogueData
 ## Escala do sprite na tela (a do Companion: 4 × 1.2)
 @export var sprite_scale := 4.8
-## Troca entre os dois quadros de dormir (respiração)
-@export var breath_time := 0.9
+## Quadro de dormir (um só: alternar os dois do sheet trocava a pose, deitado/enrolado)
+@export var sleep_animation: StringName = &"sleep_left_2"
+## Duração de uma respiração (o sprite infla e desinfla de leve)
+@export var breath_time := 1.6
 
 var _sprite: AnimatedSprite2D
 var _prompt: InteractionPrompt
@@ -48,7 +50,12 @@ func _ready() -> void:
 	add_child(_sprite)
 	_sprite.scale = Vector2.ONE * sprite_scale / global_scale.x
 	_sprite.position = Vector2(0, -12) / global_scale.x * sprite_scale / 4.8
-	_breathe(1)
+	if _sprite.sprite_frames.has_animation(sleep_animation):
+		_sprite.play(sleep_animation)
+	var base := _sprite.scale
+	var breath := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	breath.tween_property(_sprite, "scale", base * Vector2(1.0, 1.04), breath_time / 2.0)
+	breath.tween_property(_sprite, "scale", base, breath_time / 2.0)
 
 	_prompt = PROMPT_SCENE.instantiate() as InteractionPrompt
 	_prompt.text = "Conversar"
@@ -70,14 +77,6 @@ func _sleep_frames() -> SpriteFrames:
 	var frames: SpriteFrames = sprite.sprite_frames if sprite else SpriteFrames.new()
 	wolf.free()
 	return frames
-
-func _breathe(step: int) -> void:
-	if not is_inside_tree():
-		return
-	var anim := StringName("sleep_left_%d" % step)
-	if _sprite.sprite_frames.has_animation(anim):
-		_sprite.play(anim)
-	get_tree().create_timer(breath_time).timeout.connect(_breathe.bind(3 - step))
 
 func can_talk() -> bool:
 	return is_instance_valid(_player) and _alerted.is_empty() and not _busy
