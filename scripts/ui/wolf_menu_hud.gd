@@ -35,6 +35,7 @@ const CURSOR_TIP_OFFSET := Vector2(22, 14)
 
 var _skill_costs: Array[float] = []
 var _skill_names: Array[String] = []
+var _skill_point: Array[bool] = [] # skill de destino (Atrair): a dica da mira muda
 var _slot_reasons: Array[String] = [] # motivo de cada skill estar indisponível ("" = ok)
 var _hover_cost := 0.0 # custo do que o clique faria (contexto)
 var _hovered_button := -1
@@ -71,6 +72,7 @@ func _process(_delta: float) -> void:
 func bind(stamina: StaminaComponent, skills: Array) -> void:
 	_skill_costs.clear()
 	_skill_names.clear()
+	_skill_point.clear()
 	_slot_reasons.clear()
 	for i in _skill_buttons.size():
 		var button := _skill_buttons[i]
@@ -81,6 +83,7 @@ func bind(stamina: StaminaComponent, skills: Array) -> void:
 		button.icon = skills[i].get("icon")
 		_skill_costs.append(cost)
 		_skill_names.append(skills[i]["name"])
+		_skill_point.append(skills[i].get("aims_point", false))
 		_slot_reasons.append("")
 
 	if not stamina.stamina_changed.is_connected(_on_bond_changed):
@@ -173,8 +176,10 @@ func close() -> void:
 func show_aim(index: int, _max_range: float) -> void:
 	_aiming_index = index
 	var skill_key := UIKeys.key_name(SKILL_ACTIONS[index])
-	_aim_hint.text = "%s: escolha o alvo  ·  Confirmar [%s / %s]  ·  Cancelar [%s]" % [
-		_skill_names[index] if index < _skill_names.size() else "Skill",
+	var point := index < _skill_point.size() and _skill_point[index]
+	var what := "escolha o destino (uiva ao fechar o menu)" if point else "escolha o alvo"
+	_aim_hint.text = "%s: %s  ·  Confirmar [%s / %s]  ·  Cancelar [%s]" % [
+		_skill_names[index] if index < _skill_names.size() else "Skill", what,
 		UIKeys.key_name(&"fire"), skill_key, UIKeys.key_name(&"wolf_cancel"),
 	]
 	_aim_hint.visible = true
