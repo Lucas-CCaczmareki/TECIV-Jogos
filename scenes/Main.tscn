@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/CutsceneScreen.tscn" id="3_cutscene"]
 [ext_resource type="PackedScene" uid="uid://b0vc0hhpodpxm" path="res://scenes/World.tscn" id="4_world"]
 [ext_resource type="Resource" path="res://assets/cutscenes/opening.tres" id="5_opening"]
+[ext_resource type="Resource" path="res://assets/cutscenes/ending.tres" id="6_ending"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
@@ -12,3 +13,4 @@ menu_scene = ExtResource("2_menu")
 cutscene_scene = ExtResource("3_cutscene")
 world_scene = ExtResource("4_world")
 opening_cutscene = ExtResource("5_opening")
+ending_cutscene = ExtResource("6_ending")

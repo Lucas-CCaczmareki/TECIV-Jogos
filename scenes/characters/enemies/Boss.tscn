@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/enemies/boss/boss.gd" id="1_boss"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/characters/enemies/boss/boss_frames.tres" id="2_frames"]
+[ext_resource type="Script" uid="uid://kksdgc3nmou4" path="res://scripts/characters/components/directional_sprite.gd" id="3_dir"]
+[ext_resource type="Script" uid="uid://b0rkv8dhqkmax" path="res://scripts/characters/components/hurtbox.gd" id="4_hurt"]
+[ext_resource type="Script" uid="uid://80wd66fc28hx" path="res://scripts/characters/components/health_component.gd" id="5_health"]
+[ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/components/stamina_component.gd" id="6_stamina"]
+[ext_resource type="PackedScene" uid="uid://d14tj3qvyyko8" path="res://scenes/ui/EnemyHealthBar.tscn" id="7_bar"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
+radius = 9.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(36, 46)
+
+[node name="Boss" type="CharacterBody2D" node_paths=PackedStringArray("damage_flash_target")]
+scale = Vector2(1.1, 1.1)
+collision_layer = 32
+collision_mask = 43
+script = ExtResource("1_boss")
+detection_range = 4000.0
+restrain_immune = true
+telegraph_marker_color = Color(0.85, 0.55, 1, 1)
+personal_radius = 16.0
+base_speed = 120.0
+knockback_resistance = 1.0
+damage_flash_target = NodePath("AnimatedSprite2D")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("2_frames")
+animation = &"idle_down"
+offset = Vector2(0, -32)
+script = ExtResource("3_dir")
+
+[node name="FeetShape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("CircleShape2D_feet")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+position = Vector2(0, -27)
+collision_layer = 2048
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_hurt")
+
+[node name="HurtShape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("RectangleShape2D_hurt")
+debug_color = Color(0.96386415, 0.16382211, 0.26132813, 0.41960785)
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_health")
+max_health = 2400
+
+[node name="StaminaComponent" type="Node" parent="."]
+script = ExtResource("6_stamina")
+
+[node name="EnemyHealthBar" parent="." instance=ExtResource("7_bar")]
+
+[node name="Attacks" type="Node" parent="."]

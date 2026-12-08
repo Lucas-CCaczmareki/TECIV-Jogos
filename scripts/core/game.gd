@@ -225,6 +225,10 @@ func restart(skip_cutscene := true) -> void:
 func go_to_menu() -> void:
 	_with_main(func(main: Main): main.show_menu(), true)
 
+# boss derrotado: a demonstração acaba (cutscene final e depois o menu)
+func finish_demo() -> void:
+	_with_main(func(main: Main): main.show_ending(), true)
+
 # deferido: estas chamadas vêm de botões que estão dentro da cena que vai ser trocada
 func _with_main(action: Callable, menu_fallback := false) -> void:
 	get_tree().paused = false

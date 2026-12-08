@@ -72,3 +72,21 @@ signal wolf_skills_changed
 # power-ups permanentes obtidos/equipados mudaram (estado em Game; jogador e lobo reaplicam)
 @warning_ignore("unused_signal")
 signal permanents_changed
+
+# boss (TDD 09): a HUD mostra a barra e as falas; o World encerra a demonstração na vitória
+@warning_ignore("unused_signal")
+signal boss_started(boss_name: String, max_health: int)
+
+@warning_ignore("unused_signal")
+signal boss_health_changed(current: int, max_health: int)
+
+# fase nova (2 ou 3). Quem ouve: HUD (e a música, quando houver)
+@warning_ignore("unused_signal")
+signal boss_phase_changed(phase: int)
+
+# fala curta e quebrada do Rei durante a luta (GDD: a revelação acontece no combate)
+@warning_ignore("unused_signal")
+signal boss_line(text: String)
+
+@warning_ignore("unused_signal")
+signal boss_defeated

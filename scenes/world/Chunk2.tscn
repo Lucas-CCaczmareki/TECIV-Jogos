@@ -16,6 +16,9 @@
 [ext_resource type="PackedScene" uid="uid://c7jk572v27cgx" path="res://scenes/characters/enemies/Charger.tscn" id="32_ctlox"]
 [ext_resource type="PackedScene" uid="uid://ca2cnt77q68ef" path="res://scenes/characters/enemies/Bomber.tscn" id="33_lyosw"]
 [ext_resource type="Script" uid="uid://t6e8akgqwda4" path="res://scripts/world/water_divider.gd" id="90_divisor"]
+[ext_resource type="PackedScene" path="res://scenes/puzzles/Room.tscn" id="boss_room"]
+[ext_resource type="Script" uid="uid://gprravw3kflc" path="res://scripts/puzzles/room_spawn.gd" id="boss_room_spawn"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemies/Boss.tscn" id="boss_scene"]
 [ext_resource type="PackedScene" uid="uid://c2dww0l1seve8" path="res://scenes/interactables/Chest.tscn" id="chest"]
 [ext_resource type="PackedScene" uid="uid://dwh7o3l2ka04t" path="res://scenes/interactables/Door.tscn" id="door"]
 [ext_resource type="PackedScene" uid="uid://dutvmva6w5ctg" path="res://scenes/characters/enemies/SoldierA_Hammer.tscn" id="e_hammer"]
@@ -7178,6 +7181,9 @@ sources/3 = SubResource("TileSetAtlasSource_2j3js")
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_divisor"]
 size = Vector2(16, 178.3999)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sala_boss"]
+size = Vector2(464, 368)
+
 [node name="Chunk2" type="Node2D" unique_id=236224719]
 y_sort_enabled = true
 scale = Vector2(5, 5)
@@ -7406,8 +7412,26 @@ y_sort_enabled = true
 position = Vector2(158, 112.600006)
 disable_collision_for_test = false
 
-[node name="BossSpawn" type="Marker2D" parent="." unique_id=1862047315]
-position = Vector2(776, 1816)
+[node name="Sala_Boss" type="Node2D" parent="." unique_id=1060757102]
+y_sort_enabled = true
+
+[node name="Room" parent="Sala_Boss" unique_id=1662909218 node_paths=PackedStringArray("enemy_container", "checkpoint_point", "entry_doors") instance=ExtResource("boss_room")]
+position = Vector2(776, 1848)
+room_id = &"c2_boss"
+enemy_container = NodePath("../Inimigos")
+checkpoint_point = NodePath("../../Puzzle_Boss/checkpoint_boss")
+entry_doors = [NodePath("../../Puzzle_Boss/Porta_Boss")]
+
+[node name="CollisionShape2D" parent="Sala_Boss/Room" index="0"]
+shape = SubResource("RectangleShape2D_sala_boss")
+
+[node name="BossSpawn" type="Marker2D" parent="Sala_Boss/Room" unique_id=901127339]
+position = Vector2(0, -32)
+script = ExtResource("boss_room_spawn")
+scene = ExtResource("boss_scene")
+
+[node name="Inimigos" type="Node2D" parent="Sala_Boss" unique_id=2068356020]
+y_sort_enabled = true
 
 [node name="PulsoTemporal" parent="." unique_id=1224087765 instance=ExtResource("item_pickup")]
 position = Vector2(760, 1520)
@@ -7435,3 +7459,5 @@ position = Vector2(303.19995, 1231.4)
 [node name="Priest2" parent="." unique_id=413723954 instance=ExtResource("30_lyosw")]
 position = Vector2(326.8, 937.8)
 heal_radius = 250.0
+
+[editable path="Sala_Boss/Room"]

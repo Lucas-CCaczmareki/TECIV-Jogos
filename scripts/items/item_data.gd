@@ -84,7 +84,10 @@ func _pulse(player: Character) -> void:
 		var enemy := node as Enemy
 		if enemy != null and screen.has_point(enemy.global_position):
 			SkillFX.burst(enemy.get_parent().get_parent(), enemy.global_position, color, 24, 200.0)
-			enemy.take_damage(roundi(pulse_damage))
+			var amount := roundi(pulse_damage)
+			if enemy.has_method("pulse_damage_cap"): # boss: GDD limita a ~5% da vida
+				amount = mini(amount, enemy.pulse_damage_cap())
+			enemy.take_damage(amount)
 
 # mesmo escudo da skill Proteger (o HealthComponent conta a duração)
 func _shield(character: Character) -> void:

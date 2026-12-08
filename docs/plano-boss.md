@@ -12,7 +12,7 @@ A sala atual (18×16 tiles, 1440×1280 px de mundo) cabe quase inteira na tela (
 
 ## Andamento
 - [x] Etapa 1: sala maior com pilares
-- [ ] Etapa 2: boss base, arena, fases, barra e vitória
+- [x] Etapa 2: boss base, arena, fases, barra e vitória
 - [ ] Etapa 3: ataques comuns
 - [ ] Etapa 4: especiais da fase 1
 - [ ] Etapa 5: especiais da fase 2
@@ -108,6 +108,14 @@ A sala atual (18×16 tiles, 1440×1280 px de mundo) cabe quase inteira na tela (
   - `Game.finish_demo()` chama `_with_main(main.show_ending)`.
   - Criar `assets/cutscenes/ending.tres` com 1 ou 2 páginas de texto ("Fim da demonstração", agradecimento). O usuário troca o texto e as imagens depois.
   - O World escuta `boss_defeated`: espera ~2,5 s (a Room já abriu a porta e salvou o checkpoint) e chama `Game.finish_demo()`.
+- **Feito:**
+  - `Boss.tscn` com escala 1.1 (cerca de 3× a altura do jogador), `max_health = 2400` e `base_speed = 120`. `SpriteFrames` em `assets/sprites/characters/enemies/boss/boss_frames.tres`: linhas 4/5 olham para a direita e 6/7 para a esquerda (espelhadas).
+  - A barra de cima da cabeça fica transparente (`self_modulate`): só serve de referência para o "!" e o losango do Atrair.
+  - `Sala_Boss/Room` em (776,1848), área de 464×368 a partir da linha 104. O `RoomSpawn` `BossSpawn` fica em (776,1816) e os inimigos vão para `Sala_Boss/Inimigos`.
+  - `BossAttack.wait()` usa um Timer próprio: a corrotina não volta com o boss já liberado.
+  - `Boss.force_attack(nome)` serve para testar ataques.
+  - Pulso temporal: `item_data.gd` respeita `pulse_damage_cap()` (5% = 120).
+  - `World.ending_delay = 3.0` e `assets/cutscenes/ending.tres` (texto provisório, sem imagens), ligado em `Main.tscn`.
 - **Pronto quando:**
   - Entrar na sala fecha e tranca a porta e o boss nasce no centro.
   - A barra aparece, as fases trocam em 66% e 33% com fala e tint.

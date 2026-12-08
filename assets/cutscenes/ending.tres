@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CutsceneData" format=3]
+
+[ext_resource type="Script" uid="uid://djkxw4euia6wc" path="res://scripts/cutscenes/cutscene_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://drb8tnmkac68d" path="res://scripts/cutscenes/cutscene_page.gd" id="2_page"]
+
+[sub_resource type="Resource" id="page_1"]
+script = ExtResource("2_page")
+text = "O Rei Corrompido cai. A coroa rola pelo chão, e o fluxo do tempo na torre enfim se acalma."
+
+[sub_resource type="Resource" id="page_2"]
+script = ExtResource("2_page")
+text = "Fim da demonstração.
+Obrigado por jogar!"
+
+[resource]
+script = ExtResource("1_data")
+pages = Array[ExtResource("2_page")]([SubResource("page_1"), SubResource("page_2")])

@@ -5,6 +5,8 @@ extends Node2D
 ## Vidas conectadas: a morte do lobo também encerra a partida. Desligue pra testar com calma.
 @export var linked_lives := true
 @export var game_over_delay := 1.2 # tempo da morte na tela antes do game over
+## Tempo (s) entre derrotar o boss e o fim da demonstração (a sala abre e o checkpoint salva antes)
+@export var ending_delay := 3.0
 ## Brilho do cenário com o menu do lobo aberto (1 = normal). Personagens não escurecem
 @export var wolf_menu_brightness := Color(0.6, 0.62, 0.66)
 @export var wolf_menu_fade := 0.15
@@ -41,6 +43,7 @@ func _ready() -> void:
 	Events.wolf_menu_opened.connect(_fade_world.bind(true))
 	Events.wolf_menu_closed.connect(_fade_world.bind(false))
 	Events.checkpoint_requested.connect(_on_checkpoint_requested)
+	Events.boss_defeated.connect(_on_boss_defeated)
 	# antes da chunk entrar: com companion_met ligado, a Chunk faz o lobo nascer ao lado do
 	# PlayerSpawnPoint e a Chunk1 não dispara o encontro (que criaria um segundo lobo)
 	if start_with_companion and OS.is_debug_build():
@@ -97,6 +100,11 @@ func _on_checkpoint_requested(spawn_position: Vector2) -> void:
 	var weapon_manager := _player.get_node("WeaponManager") as WeaponManager
 	Game.save_checkpoint(_chunk_manager.current_chunk_path(), spawn_position, weapon_manager.get_owned_scenes())
 	Events.checkpoint_saved.emit()
+
+func _on_boss_defeated() -> void:
+	await get_tree().create_timer(ending_delay).timeout
+	if not _run_failed and is_inside_tree():
+		Game.finish_demo()
 
 func _setup_world_dim() -> void:
 	var image := Image.create(8, 8, false, Image.FORMAT_RGBA8)
