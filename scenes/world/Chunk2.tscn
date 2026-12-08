@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" uid="uid://7dm1p8334vhx" path="res://scenes/combat/weapons/Sniper.tscn" id="reward_sniper"]
 [ext_resource type="Script" uid="uid://c28bw503hk2pu" path="res://scripts/puzzles/timed_spikes.gd" id="timed_spikes"]
 [ext_resource type="PackedScene" uid="uid://88bh5gvpsev7" path="res://scenes/puzzles/Totem.tscn" id="totem"]
+[ext_resource type="Script" path="res://scripts/puzzles/hint_zone.gd" id="e11_hint"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_54snl"]
 texture = ExtResource("3_x223h")
@@ -7178,6 +7179,12 @@ sources/3 = SubResource("TileSetAtlasSource_2j3js")
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_divisor"]
 size = Vector2(16, 178.3999)
 
+[sub_resource type="RectangleShape2D" id="e11_DicasBau_shape"]
+size = Vector2(360, 220)
+
+[sub_resource type="RectangleShape2D" id="e11_DicasPortaBoss_shape"]
+size = Vector2(300, 260)
+
 [node name="Chunk2" type="Node2D" unique_id=236224719]
 y_sort_enabled = true
 scale = Vector2(5, 5)
@@ -7435,3 +7442,23 @@ position = Vector2(303.19995, 1231.4)
 [node name="Priest2" parent="." unique_id=413723954 instance=ExtResource("30_lyosw")]
 position = Vector2(326.8, 937.8)
 heal_radius = 250.0
+
+[node name="DicasBau" type="Area2D" parent="Puzzle_Bau" node_paths=PackedStringArray("puzzle")]
+position = Vector2(100, 170)
+script = ExtResource("e11_hint")
+puzzle = NodePath("../Puzzle_Bau_controler")
+hints = Array[String](["Esses totens acendem com um acerto, mas apagam rápido. Tem que acender os três quase juntos.", "Um tiro de Sniper atravessa mais de um totem de uma vez. Procura um ângulo que pegue a fila."])
+stuck_time = 90.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Puzzle_Bau/DicasBau"]
+shape = SubResource("e11_DicasBau_shape")
+
+[node name="DicasPortaBoss" type="Area2D" parent="Puzzle_Boss" node_paths=PackedStringArray("puzzle")]
+position = Vector2(664, 1500)
+script = ExtResource("e11_hint")
+puzzle = NodePath("../Puzzle_Boss_controler")
+hints = Array[String](["Essa porta tá selada. Sinto a mesma energia vindo de totens espalhados pelo castelo.", "São quatro totens. Eles acendem quando levam um golpe."])
+stuck_time = 40.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Puzzle_Boss/DicasPortaBoss"]
+shape = SubResource("e11_DicasPortaBoss_shape")

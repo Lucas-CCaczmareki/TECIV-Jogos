@@ -22,6 +22,11 @@ var _options: HBoxContainer
 var _typing: Tween
 var _waiting := false
 var _auto_timer: SceneTreeTimer
+## Fala que não pausa o jogo (dicas): some sozinha, não pega clique nem tecla (o jogo continua usando)
+var passive := false:
+	set(value):
+		passive = value
+		mouse_filter = Control.MOUSE_FILTER_IGNORE if value else Control.MOUSE_FILTER_STOP
 
 func _init() -> void:
 	theme = THEME
@@ -120,7 +125,7 @@ func _gui_input(event: InputEvent) -> void:
 		_advance()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or not _waiting:
+	if not is_visible_in_tree() or not _waiting or passive:
 		return
 	if event.is_action_pressed("ui_accept") or event.is_action_pressed("interact") or event.is_action_pressed("dodge"):
 		get_viewport().set_input_as_handled()

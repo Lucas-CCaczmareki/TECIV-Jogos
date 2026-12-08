@@ -295,8 +295,10 @@ func _on_dialogue_requested(data: Resource, tag: StringName) -> void:
 	var dialogue := data as DialogueData
 	if dialogue == null or _game_over:
 		return
-	if _dialogue_open:
-		await dialogue_screen.visibility_changed # uma de cada vez: espera a atual fechar
+	while dialogue_screen.visible: # uma de cada vez (inclusive dica do lobo): espera a atual fechar
+		await dialogue_screen.visibility_changed
+	if _game_over:
+		return
 	var pauses := dialogue.pause_game
 	_dialogue_open = pauses
 	if pauses:

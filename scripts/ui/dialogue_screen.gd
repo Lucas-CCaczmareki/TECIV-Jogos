@@ -42,6 +42,11 @@ func play(data: DialogueData) -> int:
 	_image.visible = cutscene
 	_image.texture = null
 	mouse_filter = Control.MOUSE_FILTER_STOP if cutscene else Control.MOUSE_FILTER_IGNORE
+	# dica do lobo (não pausa): caixa passiva e mais estreita, sem cobrir as HUDs dos cantos
+	box.passive = not data.pause_game
+	box.anchor_left = 0.27 if box.passive else 0.15
+	box.anchor_right = 0.73 if box.passive else 0.85
+	box.offset_top = -130.0 if box.passive else -190.0
 	show()
 	for i in data.lines.size():
 		if cutscene and i < data.images.size():

@@ -40,6 +40,7 @@
 [ext_resource type="Resource" path="res://resources/dialogue/wolf_cell_no_key.tres" id="e9_nokey"]
 [ext_resource type="Script" path="res://scripts/characters/companion/sleeping_wolf.gd" id="e9_sleeping"]
 [ext_resource type="PackedScene" uid="uid://rkwplteb0sku" path="res://scenes/combat/weapons/Shotgun.tscn" id="reward_shotgun"]
+[ext_resource type="Script" path="res://scripts/puzzles/hint_zone.gd" id="e11_hint"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_63kva"]
 size = Vector2(39.666687, 3.4717407)
@@ -4603,6 +4604,12 @@ size = Vector2(8.399963, 75.4)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vi683"]
 
+[sub_resource type="RectangleShape2D" id="e11_DicasEsgoto_shape"]
+size = Vector2(316, 335)
+
+[sub_resource type="RectangleShape2D" id="e11_DicasCela_shape"]
+size = Vector2(390, 360)
+
 [node name="Chunk1" type="Node2D" unique_id=880528380]
 y_sort_enabled = true
 scale = Vector2(5, 5)
@@ -5121,3 +5128,26 @@ position = Vector2(10.199999, 72.2)
 position = Vector2(594, -583.8)
 
 [connection signal="player_fell" from="Puzzle_1/SewerHazard" to="Puzzle_1/Puzzle_1_controler" method="_on_player_fell"]
+
+[node name="DicasEsgoto" type="Area2D" parent="Puzzle_1" node_paths=PackedStringArray("puzzle")]
+position = Vector2(7.8, -55.7)
+script = ExtResource("e11_hint")
+puzzle = NodePath("../Puzzle_1_controler")
+hints = Array[String](["Fundo demais pra atravessar a nado... Rolando ({dodge}) dá pra ir de uma plataforma pra outra.", "A rolagem sempre vai até o fim. Melhor esperar a plataforma chegar na frente antes de rolar. Na diagonal também dá.", "A chave deve estar na sala do outro lado do canal."])
+stuck_time = 60.0
+speaker = ""
+needs_companion = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Puzzle_1/DicasEsgoto"]
+shape = SubResource("e11_DicasEsgoto_shape")
+
+[node name="DicasCela" type="Area2D" parent="Puzzle_2" node_paths=PackedStringArray("puzzle", "progress_nodes")]
+position = Vector2(65, 50)
+script = ExtResource("e11_hint")
+puzzle = NodePath("../Puzzle_2_controler")
+progress_nodes = [NodePath("../PressurePlate")]
+hints = Array[String](["Os espinhos baixam enquanto alguém fica em cima da placa.", "A alavanca fica atrás dos espinhos. Uma mordida minha alcança: abre o menu ({wolf_menu}) e clica nela.", "Fica na placa e me manda morder a alavanca."])
+stuck_time = 90.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Puzzle_2/DicasCela"]
+shape = SubResource("e11_DicasCela_shape")
