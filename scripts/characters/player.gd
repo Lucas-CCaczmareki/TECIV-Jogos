@@ -205,7 +205,7 @@ func _handle_weapon_input() -> void:
 # marca _w como privado pq n vai usar o atributo aqui
 func _on_weapon_changed(w: Weapon) -> void:
 	_hide_reload_bar()
-	if w == null:
+	if not w is RangedWeapon: # arma corpo a corpo (ou nenhuma) não recarrega
 		return
 	if not w.reload_started.is_connected(_reload_started):
 		w.reload_started.connect(_reload_started)
