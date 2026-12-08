@@ -88,6 +88,8 @@ func _find_spot(center: Vector2, min_d: float, max_d: float, need_los: bool, loo
 		var path := NavigationServer2D.map_get_path(map, start, point, true)
 		if path.is_empty() or path[path.size() - 1].distance_to(point) > 12.0:
 			continue # sem caminho até lá
+		if not _accept_path(path, center):
+			continue
 		var score := _score_spot(point, look_at)
 		if score > best_score:
 			best_score = score
@@ -97,6 +99,11 @@ func _find_spot(center: Vector2, min_d: float, max_d: float, need_los: bool, loo
 ## Virtual: nota de um ponto candidato. Padrão: o mais perto de onde está (anda menos)
 func _score_spot(point: Vector2, _center: Vector2) -> float:
 	return -_feet().distance_to(point)
+
+## Virtual: recusa um caminho candidato (ex.: o Sniper não aceita rota que chegue perto do alvo).
+## Padrão: aceita todos
+func _accept_path(_path: PackedVector2Array, _center: Vector2) -> bool:
+	return true
 
 ## Sem parede (camada world) entre from e to
 func _line_clear(from: Vector2, to: Vector2) -> bool:

@@ -35,6 +35,12 @@ class_name SniperEnemy
 @export var corner_weight: float = 220.0
 ## Alvo mais perto que isso (px): foge pra outra posição
 @export var flee_distance: float = 420.0
+## Depois do tiro só troca de posição se o alvo estiver mais perto que isso (px).
+## Mais longe: fica onde está e atira de novo
+@export var reposition_distance: float = 700.0
+## Folga (px) pra rota de reposicionamento: nenhum ponto dela pode ficar mais perto do alvo
+## do que o sniper já está, menos essa folga (não anda em direção ao alvo)
+@export var approach_tolerance: float = 30.0
 @export_group("")
 
 # ==============================================================================
@@ -118,6 +124,15 @@ func _update_position(delta: float) -> void:
 		else:
 			_move_toward(target.global_position) # sem ponto com visão: chega mais perto
 
+# a rota até a posição nova não pode chegar mais perto do alvo do que ele já está
+func _accept_path(path: PackedVector2Array, center: Vector2) -> bool:
+	var limit := _feet().distance_to(center) - approach_tolerance
+	for i in range(1, path.size()):
+		var closest := Geometry2D.get_closest_point_to_segment(center, path[i - 1], path[i])
+		if closest.distance_to(center) < limit:
+			return false
+	return true
+
 # cantos: conta paredes em volta do ponto; e longe do alvo é melhor
 func _score_spot(point: Vector2, center: Vector2) -> float:
 	var walls := 0
@@ -182,8 +197,8 @@ func _on_telegraph_finished() -> void:
 	_exit_attack_state()
 	_cooldown = shot_cooldown
 	_reveal(reveal_time)
-	# troca de posição depois de atirar
-	if is_instance_valid(target):
+	# troca de posição depois de atirar, só se o alvo já chegou perto (longe: fica e atira de novo)
+	if is_instance_valid(target) and global_position.distance_to(target.global_position) < reposition_distance:
 		var spot := _find_spot(target.global_position, preferred_min, preferred_max, true)
 		if spot.is_finite():
 			_go_to_spot(spot)

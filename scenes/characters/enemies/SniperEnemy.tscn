@@ -26,7 +26,7 @@ preferred_min = 700.0
 preferred_max = 1000.0
 drop_table = ExtResource("drop_table")
 ai_priority = 1.6
-base_speed = 320.0
+base_speed = 450.0
 damage_flash_target = NodePath("AnimatedSprite2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=102080305]
