@@ -420,7 +420,10 @@ func order_move(point: Vector2) -> bool:
 	_attack_target = null
 	_move_order = true
 	_move_point = point
-	_attack_timer = attack_give_up_time * 2.0
+	# vai custe o que custar (stun e empurrão não param, ver stun/apply_knockback): o tempo
+	# limite é só a rede de segurança se a rota travar, proporcional à distância
+	var run_speed := get_speed() * run_speed_mult
+	_attack_timer = attack_give_up_time * 2.0 + 3.0 * _nav_anchor.global_position.distance_to(point) / maxf(run_speed, 1.0)
 	_has_path_target = false
 	_moved_in_command = true
 	_attack_by_ai = false
@@ -954,10 +957,18 @@ func _dodge_time_factor() -> float:
 func _stun_delta(delta: float) -> float:
 	return delta / Engine.time_scale if _in_command() else delta
 
+# correndo pro ponto do Atrair o empurrão não pega (vai até o ponto custe o que custar)
+func apply_knockback(impulse: Vector2) -> void:
+	if _move_order and state == State.ATTACK:
+		return
+	super(impulse)
+
 # atordoado no meio de um golpe ou skill: a ação é interrompida. Sem isso o sprite ficava
 # pausado numa ação travada (play_move não sobrescreve) e o action_finished nunca chegava:
 # o lobo travava no uivo/golpe pra sempre
 func stun(duration: float) -> void:
+	if _move_order and state == State.ATTACK:
+		return # correndo pro ponto do Atrair: não para nem atordoado
 	super(duration)
 	if not is_stunned():
 		return
