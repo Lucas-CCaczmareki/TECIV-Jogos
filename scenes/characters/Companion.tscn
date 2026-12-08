@@ -665,8 +665,7 @@ damage_flash_target = NodePath("Sprite")
 material = SubResource("ShaderMaterial_stun")
 scale = Vector2(4, 4)
 sprite_frames = SubResource("SpriteFrames_dndu5")
-animation = &"run_up"
-frame_progress = 0.42465153
+animation = &"walk_right"
 script = ExtResource("7_au3n7")
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=1147145791]

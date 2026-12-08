@@ -5075,6 +5075,6 @@ position = Vector2(708.39996, 41.6)
 position = Vector2(10.199999, 72.2)
 
 [node name="SniperEnemy" parent="." unique_id=653008819 instance=ExtResource("34_pes6n")]
-position = Vector2(730.19995, -56.200012)
+position = Vector2(594, -583.8)
 
 [connection signal="player_fell" from="Puzzle_1/SewerHazard" to="Puzzle_1/Puzzle_1_controler" method="_on_player_fell"]

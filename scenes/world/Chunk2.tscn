@@ -10,6 +10,11 @@
 [ext_resource type="Texture2D" uid="uid://cc1xxlgi1k24v" path="res://assets/sprites/tiles/walls_floor_grades.png" id="5_x223h"]
 [ext_resource type="Script" uid="uid://bw0o1iv6bsdn6" path="res://scripts/world/walls_collision.gd" id="6_54snl"]
 [ext_resource type="PackedScene" uid="uid://eoaepsylx87k" path="res://scenes/puzzles/SpikeBarrier.tscn" id="20_yc20b"]
+[ext_resource type="PackedScene" uid="uid://4ni2cs5ja3eg" path="res://scenes/characters/enemies/SniperEnemy.tscn" id="29_n7tih"]
+[ext_resource type="PackedScene" uid="uid://dg1iou63qb8y2" path="res://scenes/characters/enemies/Priest.tscn" id="30_lyosw"]
+[ext_resource type="PackedScene" uid="uid://slgtics50cbx" path="res://scenes/characters/enemies/Tank.tscn" id="31_h64jy"]
+[ext_resource type="PackedScene" uid="uid://c7jk572v27cgx" path="res://scenes/characters/enemies/Charger.tscn" id="32_ctlox"]
+[ext_resource type="PackedScene" uid="uid://ca2cnt77q68ef" path="res://scenes/characters/enemies/Bomber.tscn" id="33_lyosw"]
 [ext_resource type="Script" uid="uid://t6e8akgqwda4" path="res://scripts/world/water_divider.gd" id="90_divisor"]
 [ext_resource type="PackedScene" uid="uid://c2dww0l1seve8" path="res://scenes/interactables/Chest.tscn" id="chest"]
 [ext_resource type="PackedScene" uid="uid://dwh7o3l2ka04t" path="res://scenes/interactables/Door.tscn" id="door"]
@@ -17,17 +22,17 @@
 [ext_resource type="PackedScene" uid="uid://bniweslcyva8d" path="res://scenes/characters/enemies/Slime.tscn" id="e_slime"]
 [ext_resource type="PackedScene" uid="uid://bkyw5k5ef71fd" path="res://scenes/characters/enemies/SoldierA_Spear.tscn" id="e_spear"]
 [ext_resource type="PackedScene" uid="uid://balpjudmjcb5b" path="res://scenes/characters/enemies/SoldierA_Sword.tscn" id="e_sword"]
-[ext_resource type="Script" uid="uid://diilqg8oy5og7" path="res://scripts/puzzles/puzzle_controller.gd" id="puzzle_ctrl"]
-[ext_resource type="Script" uid="uid://c28bw503hk2pu" path="res://scripts/puzzles/timed_spikes.gd" id="timed_spikes"]
-[ext_resource type="PackedScene" path="res://scenes/puzzles/Totem.tscn" id="totem"]
-[ext_resource type="PackedScene" path="res://scenes/combat/weapons/Smg.tscn" id="reward_smg"]
-[ext_resource type="PackedScene" path="res://scenes/combat/weapons/Sniper.tscn" id="reward_sniper"]
-[ext_resource type="PackedScene" path="res://scenes/interactables/ItemPickup.tscn" id="item_pickup"]
 [ext_resource type="Resource" path="res://resources/items/cartucheira.tres" id="item_cartucheira"]
-[ext_resource type="Resource" path="res://resources/items/elo_reforcado.tres" id="item_elo_reforcado"]
-[ext_resource type="Resource" path="res://resources/items/runa_extra.tres" id="item_runa_extra"]
 [ext_resource type="Resource" path="res://resources/items/coldre_extra.tres" id="item_coldre_extra"]
+[ext_resource type="Resource" path="res://resources/items/elo_reforcado.tres" id="item_elo_reforcado"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/ItemPickup.tscn" id="item_pickup"]
 [ext_resource type="Resource" path="res://resources/items/pulso_temporal.tres" id="item_pulso_temporal"]
+[ext_resource type="Resource" path="res://resources/items/runa_extra.tres" id="item_runa_extra"]
+[ext_resource type="Script" uid="uid://diilqg8oy5og7" path="res://scripts/puzzles/puzzle_controller.gd" id="puzzle_ctrl"]
+[ext_resource type="PackedScene" uid="uid://bcggnwpp1jtex" path="res://scenes/combat/weapons/Smg.tscn" id="reward_smg"]
+[ext_resource type="PackedScene" uid="uid://7dm1p8334vhx" path="res://scenes/combat/weapons/Sniper.tscn" id="reward_sniper"]
+[ext_resource type="Script" uid="uid://c28bw503hk2pu" path="res://scripts/puzzles/timed_spikes.gd" id="timed_spikes"]
+[ext_resource type="PackedScene" uid="uid://88bh5gvpsev7" path="res://scenes/puzzles/Totem.tscn" id="totem"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_54snl"]
 texture = ExtResource("3_x223h")
@@ -7408,3 +7413,25 @@ position = Vector2(664, 1784)
 position = Vector2(760, 1520)
 scale = Vector2(0.2, 0.2)
 item = ExtResource("item_pulso_temporal")
+
+[node name="SniperEnemy" parent="." unique_id=653008819 instance=ExtResource("29_n7tih")]
+position = Vector2(115.799995, 429.8)
+
+[node name="SniperEnemy2" parent="." unique_id=879655998 instance=ExtResource("29_n7tih")]
+position = Vector2(419.6, 619.2)
+
+[node name="Priest" parent="." unique_id=1893790755 instance=ExtResource("30_lyosw")]
+position = Vector2(205.4, 388.4)
+
+[node name="Tank" parent="." unique_id=789171770 instance=ExtResource("31_h64jy")]
+position = Vector2(187.2, 863)
+
+[node name="Charger" parent="." unique_id=623819139 instance=ExtResource("32_ctlox")]
+position = Vector2(321.40002, 1023.4)
+
+[node name="Bomber" parent="." unique_id=2067347224 instance=ExtResource("33_lyosw")]
+position = Vector2(303.19995, 1231.4)
+
+[node name="Priest2" parent="." unique_id=413723954 instance=ExtResource("30_lyosw")]
+position = Vector2(326.8, 937.8)
+heal_radius = 250.0
