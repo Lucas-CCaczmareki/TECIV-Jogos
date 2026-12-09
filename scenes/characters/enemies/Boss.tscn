@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://scripts/characters/enemies/boss/attacks/fan_attack.gd" id="8_fan"]
 [ext_resource type="Script" path="res://scripts/characters/enemies/boss/attacks/debris_attack.gd" id="9_debris"]
 [ext_resource type="Script" path="res://scripts/characters/enemies/boss/attacks/orbs_attack.gd" id="10_orbs"]
+[ext_resource type="Script" path="res://scripts/characters/enemies/boss/attacks/decree_attack.gd" id="11_decree"]
+[ext_resource type="Script" path="res://scripts/characters/enemies/boss/attacks/charge_attack.gd" id="12_charge"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 9.0
@@ -74,3 +76,12 @@ cooldown = 3.0
 script = ExtResource("10_orbs")
 weight = 0.8
 cooldown = 7.0
+
+[node name="DecretoCoroa" type="Node" parent="Attacks"]
+script = ExtResource("11_decree")
+weight = 0.9
+cooldown = 6.0
+
+[node name="InvestidaCavaleiro" type="Node" parent="Attacks"]
+script = ExtResource("12_charge")
+cooldown = 5.0

@@ -14,7 +14,7 @@ A sala atual (18×16 tiles, 1440×1280 px de mundo) cabe quase inteira na tela (
 - [x] Etapa 1: sala maior com pilares
 - [x] Etapa 2: boss base, arena, fases, barra e vitória
 - [x] Etapa 3: ataques comuns
-- [ ] Etapa 4: especiais da fase 1
+- [x] Etapa 4: especiais da fase 1
 - [ ] Etapa 5: especiais da fase 2
 - [ ] Etapa 6: Cristais de Ancoragem
 - [ ] Etapa 7: balanceamento e documentação (Eco do Rei cortado pelo usuário)
@@ -182,6 +182,12 @@ Cada ataque tem um script em `scripts/characters/enemies/boss/attacks/` e um nó
 - Carrega em linha reta com uma `Hitbox` de contato (máscara 1536).
 - **Bateu em parede ou pilar:** `_stagger(2.5)`, com estrelas ou flash. Durante o stagger, recebe dano ×1,5 (a "principal janela de dano").
 - **Não bateu:** para depois da distância máxima.
+
+**Feito:**
+- `DecretoCoroa` (peso 0.9, cooldown 6 s): 24 balas douradas a 280 px/s com brecha de 3. Anéis por fase: 1, 1, 2 (o GDD não define escala).
+- `InvestidaCavaleiro` (cooldown 5 s): mira com `Boss.nearest_target()`, a 1400 px/s por até 2200 px. A faixa de aviso é cortada na primeira parede. Dano de contato: 40, empurrão 900.
+  - Parede ou pilar: `Boss.stagger(2.5)`.
+  - A `Hitbox` e a faixa são criadas por código no primeiro uso.
 
 **Pronto quando:** dá para atravessar o anel pela brecha, a Investida atordoa ao bater num pilar e o lobo serve de isca.
 
