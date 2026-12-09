@@ -7430,6 +7430,17 @@ position = Vector2(0, -32)
 script = ExtResource("boss_room_spawn")
 scene = ExtResource("boss_scene")
 
+[node name="Cristais" type="Node2D" parent="Sala_Boss"]
+
+[node name="Cristal_NE" type="Marker2D" parent="Sala_Boss/Cristais" groups=["boss_crystal_point"]]
+position = Vector2(976, 1648)
+
+[node name="Cristal_SO" type="Marker2D" parent="Sala_Boss/Cristais" groups=["boss_crystal_point"]]
+position = Vector2(576, 2000)
+
+[node name="Cristal_SE" type="Marker2D" parent="Sala_Boss/Cristais" groups=["boss_crystal_point"]]
+position = Vector2(976, 2000)
+
 [node name="Inimigos" type="Node2D" parent="Sala_Boss" unique_id=2068356020]
 y_sort_enabled = true
 

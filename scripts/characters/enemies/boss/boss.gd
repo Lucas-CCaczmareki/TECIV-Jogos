@@ -35,6 +35,16 @@ class_name Boss
 ## Distância (px do mundo) que tenta manter do alvo entre ataques
 @export var preferred_distance := 520.0
 
+@export_group("Cristais de Ancoragem")
+## Fase em que os cristais aparecem (nos Marker2D do grupo "boss_crystal_point")
+@export var crystal_phase := 3
+@export var crystal_health := 120
+## Dano recebido enquanto houver cristal de pé (defesa alta)
+@export_range(0.0, 1.0) var crystal_damage_mult := 0.2
+## Janela de dano cheio depois de cada cristal destruído (s)
+@export var crystal_window := 4.0
+@export var crystal_shield_color := Color(0.6, 0.85, 1.0)
+
 @export_group("Dano recebido")
 ## Multiplicador do dano enquanto atordoado pela Investida (a principal janela de dano)
 @export var stagger_damage_mult := 1.5
@@ -56,6 +66,9 @@ var _last_attack: BossAttack
 var _attack_serial := 0
 var _phase_timer: Timer
 var _sprite_tween: Tween
+var _crystals: Array[BossCrystal] = []
+var _window_timer := 0.0
+var _crystal_bubble: ShieldBubble
 
 @onready var sprite: DirectionalSprite = $AnimatedSprite2D
 @onready var attacks_root: Node = $Attacks
@@ -95,6 +108,7 @@ func _update_movement(delta: float) -> void:
 	if _stun_visual and state != State.STUN:
 		_set_stun_visual(false)
 	_update_taunt(delta)
+	_update_crystal_defense(delta)
 	target = _pick_target()
 
 	match state:
@@ -313,6 +327,46 @@ func _end_phase_transition() -> void:
 		return
 	hurtbox.set_detectable(true)
 	_rest_timer = 0.5
+	if phase == crystal_phase:
+		_spawn_crystals()
+
+# ==============================================================================
+# CRISTAIS DE ANCORAGEM (fase 3)
+# ==============================================================================
+func _spawn_crystals() -> void:
+	for point in get_tree().get_nodes_in_group("boss_crystal_point"):
+		var crystal := BossCrystal.spawn(fx_parent(), (point as Node2D).global_position, crystal_health)
+		crystal.destroyed.connect(_on_crystal_destroyed.bind(crystal))
+		_crystals.append(crystal)
+	if not _crystals.is_empty():
+		_crystal_bubble = ShieldBubble.new()
+		_crystal_bubble.name = "CrystalShield"
+		_crystal_bubble.color = crystal_shield_color
+		ShieldBubble._fit(_crystal_bubble, self)
+		add_child(_crystal_bubble)
+
+func _on_crystal_destroyed(crystal: BossCrystal) -> void:
+	_crystals.erase(crystal)
+	_window_timer = crystal_window
+	fx.flash(Color(0.6, 1.4, 2.0), 0.4)
+	if _crystals.is_empty() and is_instance_valid(_crystal_bubble):
+		_crystal_bubble._break()
+		_crystal_bubble = null
+
+## Defesa alta enquanto houver cristal de pé, fora da janela aberta por um cristal quebrado
+func is_anchored() -> bool:
+	return not _crystals.is_empty() and _window_timer <= 0.0
+
+func _update_crystal_defense(delta: float) -> void:
+	_window_timer = maxf(_window_timer - delta, 0.0)
+	if is_instance_valid(_crystal_bubble):
+		_crystal_bubble.visible = is_anchored()
+
+func _exit_tree() -> void:
+	super()
+	for crystal in _crystals: # os cristais ficam no "projectiles" do World
+		if is_instance_valid(crystal):
+			crystal.queue_free()
 
 ## Onde pendurar efeitos e projéteis: o nó "projectiles" do World (escala 1, a chunk tem escala 5)
 func fx_parent() -> Node:
@@ -330,6 +384,8 @@ func take_damage(amount: int) -> void:
 	if _transitioning:
 		return
 	var mult := damage_taken_mult
+	if is_anchored():
+		mult *= crystal_damage_mult
 	if state == State.STUN:
 		mult *= stagger_damage_mult
 	health.take_damage(maxi(roundi(amount * mult), 1))

@@ -16,7 +16,7 @@ A sala atual (18×16 tiles, 1440×1280 px de mundo) cabe quase inteira na tela (
 - [x] Etapa 3: ataques comuns
 - [x] Etapa 4: especiais da fase 1
 - [x] Etapa 5: especiais da fase 2
-- [ ] Etapa 6: Cristais de Ancoragem
+- [x] Etapa 6: Cristais de Ancoragem
 - [ ] Etapa 7: balanceamento e documentação (Eco do Rei cortado pelo usuário)
 
 **Decisões do usuário:**
@@ -222,6 +222,11 @@ Cada ataque tem um script em `scripts/characters/enemies/boss/attacks/` e um nó
   - Novo `scenes/characters/enemies/BossCrystal.tscn`: StaticBody + `Hurtbox` + `HealthComponent`, layer 2048, acertável pelo player e pelo lobo.
   - Enquanto houver cristal vivo, o boss tem redução de dano de ~80% e um anel visual (`ShieldBubble`/`SkillFX`).
   - Cada cristal destruído abre uma janela de ~4 s com dano cheio. Sem cristais, a redução acaba.
+- **Feito:**
+  - Pontos em `Sala_Boss/Cristais`: `Cristal_NE` (976,1648), `Cristal_SO` (576,2000) e `Cristal_SE` (976,2000), atrás dos pilares e longe da porta.
+  - O `BossCrystal` (`scripts/characters/enemies/boss/boss_crystal.gd`) tem 120 de vida e não bloqueia passagem. Nasce no fim da transição para a fase 3.
+  - **Defesa:** com cristal de pé, o boss leva 20% do dano e mostra a bolha azul. Cada cristal quebrado abre 4 s de dano cheio; sem cristais, o dano volta ao normal.
+  - Os exports ficam no grupo "Cristais de Ancoragem" do Boss. Os cristais somem quando o boss sai da árvore.
 - **Simplificação:** sem a "corrente" que prende o lobo do GDD. Fica anotada como pendência no `plano-boss.md`.
 
 ## Etapa 7: Eco do Rei, balanceamento e documentação
