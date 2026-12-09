@@ -6,6 +6,8 @@ class_name WeaponPickup
 @export var pickup_sfx: SoundFx = preload("res://resources/sfx/weapon_pickup.tres")
 ## Pega com o botão de interagir (mostra o prompt, como o baú). Desligado: pega só de encostar
 @export var require_interact := true
+## Somem junto quando a arma é pega (ex.: o brilho de tesouro posto em cima)
+@export var hide_with: Array[Node] = []
 
 var _player: Node2D
 var _input_down := false
@@ -61,4 +63,7 @@ func _pick(body: Node2D) -> void:
 		set_deferred("monitoring", false)
 		if _prompt:
 			_prompt.set_shown(false)
+		for node in hide_with:
+			if is_instance_valid(node):
+				node.queue_free()
 		queue_free()

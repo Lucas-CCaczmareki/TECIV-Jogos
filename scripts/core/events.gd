@@ -14,6 +14,8 @@ signal tutorial_requested(id: StringName)
 @warning_ignore("unused_signal")
 # zoom da câmera do jogador (a Room do chefe pede mais aberto). zoom <= 0: volta ao normal
 signal camera_zoom_requested(zoom: float)
+## A câmera puxa o centro pra perto de um ponto do mundo (weight 0 = solta, 0.5 = meio do caminho)
+signal camera_focus_requested(point: Vector2, weight: float)
 
 @warning_ignore("unused_signal")
 # ambiente (luz geral) de um trecho: a AmbientZone avisa, a ChunkManager aplica. id = instance id da zona
