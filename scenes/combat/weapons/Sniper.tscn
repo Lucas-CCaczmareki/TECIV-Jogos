@@ -3,6 +3,8 @@
 [ext_resource type="Texture2D" uid="uid://oifveveyrf4t" path="res://assets/sprites/weapons/sniper.png" id="1_bah1b"]
 [ext_resource type="Script" uid="uid://cga2rg6488hdb" path="res://scripts/combat/weapons/ranged_weapon.gd" id="1_r552j"]
 [ext_resource type="PackedScene" uid="uid://hjmt6h4aab6w" path="res://scenes/combat/attacks/Laser.tscn" id="2_wxktd"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/sniper_fire.ogg" id="snd_fire"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/sniper_reload.ogg" id="snd_reload"]
 
 [node name="Sniper" type="Node2D" unique_id=1187860261 node_paths=PackedStringArray("tip")]
 script = ExtResource("1_r552j")
@@ -26,9 +28,13 @@ offset = Vector2(2, 0)
 position = Vector2(31, -2)
 
 [node name="FireSound" type="AudioStreamPlayer2D" parent="." unique_id=1544014950]
+stream = ExtResource("snd_fire")
+volume_db = -4.0
 max_distance = 2400.0
 bus = &"Weapons"
 
 [node name="ReloadSound" type="AudioStreamPlayer2D" parent="." unique_id=1879899701]
+stream = ExtResource("snd_reload")
+volume_db = -6.0
 max_distance = 2400.0
 bus = &"Weapons"

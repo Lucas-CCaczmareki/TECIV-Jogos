@@ -5,6 +5,7 @@
 [ext_resource type="FontFile" uid="uid://byg858c4lqmgb" path="res://assets/fonts/pixel.ttf" id="3_title"]
 [ext_resource type="Texture2D" uid="uid://qvhv38dwhxq2" path="res://assets/ui/menu_background.jpg" id="4_bg"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ControlsScreen.tscn" id="5_controls"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/exploracao_chunk2.ogg" id="mus_menu"]
 
 [sub_resource type="Gradient" id="shade"]
 offsets = PackedFloat32Array(0, 0.45, 0.75)
@@ -34,6 +35,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
+music = ExtResource("mus_menu")
 
 [node name="Background" type="TextureRect" parent="." unique_id=639759354]
 layout_mode = 1

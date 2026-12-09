@@ -14,6 +14,8 @@ class_name Laser
 @export var max_bounces: int = 2
 ## Camadas que refletem o tiro (world)
 @export_flags_2d_physics var bounce_mask: int = 1
+## Som de cada ricochete (toca no ponto onde o tiro bate na parede). Vazio: sem som
+@export var bounce_sfx: SoundFx = preload("res://resources/sfx/ricochet.tres")
 
 var length: float = 0.0 # soma dos trechos
 var points := PackedVector2Array() # caminho (global): cano, ricochetes, fim
@@ -24,6 +26,9 @@ func _ready() -> void:
 	# o tiro vai até o alcance (não para no cursor) e ricocheteia nas paredes
 	points = trace_path(get_world_2d().direct_space_state, global_position, direction, max_range, max_bounces, bounce_mask, low_obstacle_rids(get_tree()))
 	_build_segments()
+	# pontos do meio do caminho são os ricochetes
+	for i in range(1, points.size() - 1):
+		Audio.play_2d(bounce_sfx, points[i], Audio.BUS_WEAPONS)
 
 	# tween faz uma interpolação de um valor a outro, ou espera um intervalo pra fazer alguma coisa
 	## Desligar a colisão (janela curta de tempo, simula hitscan)

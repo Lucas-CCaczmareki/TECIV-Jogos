@@ -29,6 +29,7 @@ const BUS_UI := &"UI"
 @export var wolf_menu_open: SoundFx ## menu do lobo: tempo desacelerando
 @export var wolf_menu_close: SoundFx
 @export var game_over: SoundFx
+@export var checkpoint_saved: SoundFx ## checkpoint salvo (tocado pelo HudManager)
 @export_group("")
 
 var _pool_2d: Array[AudioStreamPlayer2D] = []
@@ -126,6 +127,13 @@ func _crossfade(p: AudioStreamPlayer, stream: AudioStream) -> void:
 			p.play())
 	if stream:
 		fade.tween_property(p, "volume_db", 0.0, music_fade)
+
+# ao fechar o jogo: solta a música tocando (senão o stream vaza no fim)
+func _exit_tree() -> void:
+	for p in [_music, _ambience]:
+		if p:
+			p.stop()
+			p.stream = null
 
 func _on_node_added(node: Node) -> void:
 	if node is BaseButton:

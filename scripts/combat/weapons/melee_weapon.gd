@@ -18,8 +18,7 @@ signal attack_finished
 @export var combo_hitbox_mult: Array[float] = [1.0] # TODO: conferir se funciona direitinho pra todas armas
 
 ## Som do golpe (E13). As armas de fogo usam os nós FireSound/ReloadSound
-@export var swing_sfx: SoundFx
-
+@export var swing_sfx: SoundFx = preload("res://resources/sfx/swing.tres")
 @export_group("Cena do Ataque")
 @export var attack_animation_prefix: String = "slash_" # prefixo das animações: slash_1, thrust_1 etc.
 @export var attack_rotation_offset: float = 0.0

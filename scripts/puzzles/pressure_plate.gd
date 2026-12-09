@@ -14,8 +14,8 @@ signal toggled(is_pressed: bool)
 @export var released_color := Color(0.55, 0.55, 0.6)
 # Sons (E13): vazios até ter os arquivos (Audio.play_2d não toca SoundFx sem stream)
 @export_group("Sons")
-@export var press_sfx: SoundFx
-@export var release_sfx: SoundFx
+@export var press_sfx: SoundFx = preload("res://resources/sfx/plate_press.tres")
+@export var release_sfx: SoundFx = preload("res://resources/sfx/plate_release.tres")
 @export_group("")
 
 var _bodies: Array[Node2D] = []

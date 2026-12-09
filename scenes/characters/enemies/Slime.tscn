@@ -10,6 +10,8 @@
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/components/stamina_component.gd" id="7_88ehi"]
 [ext_resource type="PackedScene" uid="uid://d14tj3qvyyko8" path="res://scenes/ui/EnemyHealthBar.tscn" id="8_al217"]
 [ext_resource type="Resource" path="res://resources/items/drop_inimigo.tres" id="drop_table"]
+[ext_resource type="Resource" path="res://resources/sfx/slime_hurt.tres" id="sfx_slime_hurt"]
+[ext_resource type="Resource" path="res://resources/sfx/slime_death.tres" id="sfx_slime_death"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 4.5
@@ -173,6 +175,8 @@ scale = Vector2(1.45, 1.45)
 collision_layer = 32
 collision_mask = 43
 script = ExtResource("1_ug2gy")
+hurt_sfx = ExtResource("sfx_slime_hurt")
+death_sfx = ExtResource("sfx_slime_death")
 telegraph_time = 0.12
 drop_table = ExtResource("drop_table")
 drop_only_on_last_split = true

@@ -40,8 +40,7 @@ signal failed   # SEQUENCE errada ou janela de tempo estourada
 ## Até lá reset_puzzle() continua valendo
 @export var complete_on_solve := true
 ## Som de resolvido (E13), na interface: o jogador ouve mesmo longe
-@export var solved_sfx: SoundFx
-
+@export var solved_sfx: SoundFx = preload("res://resources/sfx/puzzle_solved.tres")
 var is_solved := false
 var is_completed := false # definitivo e salvo no checkpoint
 

@@ -1,6 +1,28 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/core/audio.gd" id="1_audio"]
+[ext_resource type="Resource" path="res://resources/sfx/ui_click.tres" id="sfx_ui_click"]
+[ext_resource type="Resource" path="res://resources/sfx/ui_hover.tres" id="sfx_ui_hover"]
+[ext_resource type="Resource" path="res://resources/sfx/ui_open.tres" id="sfx_ui_open"]
+[ext_resource type="Resource" path="res://resources/sfx/ui_close.tres" id="sfx_ui_close"]
+[ext_resource type="Resource" path="res://resources/sfx/dialogue_open.tres" id="sfx_dialogue_open"]
+[ext_resource type="Resource" path="res://resources/sfx/dialogue_blip.tres" id="sfx_dialogue_blip"]
+[ext_resource type="Resource" path="res://resources/sfx/notice.tres" id="sfx_notice"]
+[ext_resource type="Resource" path="res://resources/sfx/wolf_menu_open.tres" id="sfx_wolf_menu_open"]
+[ext_resource type="Resource" path="res://resources/sfx/wolf_menu_close.tres" id="sfx_wolf_menu_close"]
+[ext_resource type="Resource" path="res://resources/sfx/game_over.tres" id="sfx_game_over"]
+[ext_resource type="Resource" path="res://resources/sfx/checkpoint.tres" id="sfx_checkpoint"]
 
 [node name="Audio" type="Node"]
 script = ExtResource("1_audio")
+ui_click = ExtResource("sfx_ui_click")
+ui_hover = ExtResource("sfx_ui_hover")
+ui_open = ExtResource("sfx_ui_open")
+ui_close = ExtResource("sfx_ui_close")
+dialogue_open = ExtResource("sfx_dialogue_open")
+dialogue_blip = ExtResource("sfx_dialogue_blip")
+notice = ExtResource("sfx_notice")
+wolf_menu_open = ExtResource("sfx_wolf_menu_open")
+wolf_menu_close = ExtResource("sfx_wolf_menu_close")
+game_over = ExtResource("sfx_game_over")
+checkpoint_saved = ExtResource("sfx_checkpoint")

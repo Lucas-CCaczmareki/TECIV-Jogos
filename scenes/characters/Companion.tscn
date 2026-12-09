@@ -23,6 +23,10 @@
 [ext_resource type="Resource" path="res://resources/wolf_ai/flank.tres" id="38_flank"]
 [ext_resource type="Resource" path="res://resources/wolf_ai/hold_fight.tres" id="39_hold"]
 [ext_resource type="PackedScene" path="res://scenes/lights/WolfLight.tscn" id="luz_char"]
+[ext_resource type="Resource" path="res://resources/sfx/wolf_hurt.tres" id="sfx_wolf_hurt"]
+[ext_resource type="Resource" path="res://resources/sfx/wolf_death.tres" id="sfx_wolf_death"]
+[ext_resource type="Resource" path="res://resources/sfx/wolf_howl.tres" id="sfx_wolf_howl"]
+[ext_resource type="Resource" path="res://resources/sfx/wolf_bite.tres" id="sfx_wolf_bite"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_stun"]
 shader = ExtResource("21_stun")
@@ -659,6 +663,8 @@ scale = Vector2(1.2, 1.2)
 collision_layer = 8
 collision_mask = 33
 script = ExtResource("1_ax5w6")
+hurt_sfx = ExtResource("sfx_wolf_hurt")
+death_sfx = ExtResource("sfx_wolf_death")
 recall_hint_delay = 5.0
 damage_flash_target = NodePath("Sprite")
 
@@ -668,6 +674,10 @@ scale = Vector2(4, 4)
 sprite_frames = SubResource("SpriteFrames_dndu5")
 animation = &"walk_right"
 script = ExtResource("7_au3n7")
+action_sounds = Dictionary[String, Resource]({
+"attack": ExtResource("sfx_wolf_bite"),
+"howl": ExtResource("sfx_wolf_howl")
+})
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=1147145791]
 collision_layer = 1024

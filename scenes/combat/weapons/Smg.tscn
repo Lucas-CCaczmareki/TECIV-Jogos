@@ -3,6 +3,8 @@
 [ext_resource type="Texture2D" uid="uid://cahiytqrlvudi" path="res://assets/sprites/weapons/smg.png" id="1_hna0a"]
 [ext_resource type="Script" uid="uid://cga2rg6488hdb" path="res://scripts/combat/weapons/ranged_weapon.gd" id="1_pm6sv"]
 [ext_resource type="PackedScene" uid="uid://ckwccyivm68xr" path="res://scenes/combat/attacks/Bullet.tscn" id="2_gmuok"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/smg_fire.ogg" id="snd_fire"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/smg_reload.ogg" id="snd_reload"]
 
 [node name="Smg" type="Node2D" unique_id=760365875 node_paths=PackedStringArray("tip")]
 script = ExtResource("1_pm6sv")
@@ -26,9 +28,13 @@ texture = ExtResource("1_hna0a")
 position = Vector2(19, -2)
 
 [node name="FireSound" type="AudioStreamPlayer2D" parent="." unique_id=1015167347]
+stream = ExtResource("snd_fire")
+volume_db = -10.0
 max_distance = 2400.0
 bus = &"Weapons"
 
 [node name="ReloadSound" type="AudioStreamPlayer2D" parent="." unique_id=999770078]
+stream = ExtResource("snd_reload")
+volume_db = -6.0
 max_distance = 2400.0
 bus = &"Weapons"

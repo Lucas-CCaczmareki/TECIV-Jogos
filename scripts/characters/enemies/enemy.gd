@@ -116,6 +116,15 @@ var persist_id: StringName
 # CICLO DE VIDA E MÁQUINA DE ESTADOS
 # ==============================================================================
 func _ready() -> void:
+	# sons padrão de inimigo (cada cena pode trocar no Inspector)
+	if hurt_sfx == null:
+		hurt_sfx = preload("res://resources/sfx/enemy_hurt.tres")
+	if death_sfx == null:
+		death_sfx = preload("res://resources/sfx/enemy_death.tres")
+	if telegraph_sfx == null:
+		telegraph_sfx = preload("res://resources/sfx/enemy_telegraph.tres")
+	if alert_sfx == null:
+		alert_sfx = preload("res://resources/sfx/enemy_alert.tres")
 	super()
 	
 	if health_bar:

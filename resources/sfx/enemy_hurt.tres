@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SoundFx" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sound_fx.gd" id="1_sfx"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/characters/enemy_hurt_1.ogg" id="s0"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/characters/enemy_hurt_2.ogg" id="s1"]
+
+[sub_resource type="AudioStreamRandomizer" id="variacoes"]
+random_pitch = 1.0
+streams_count = 2
+stream_0/stream = ExtResource("s0")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("s1")
+stream_1/weight = 1.0
+
+[resource]
+script = ExtResource("1_sfx")
+stream = SubResource("variacoes")
+volume_db = -9.0
+pitch_variation = 0.12
+max_voices = 4

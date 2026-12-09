@@ -14,8 +14,7 @@ class_name Explosion
 @export var active_time: float = 0.12
 @export var color: Color = Color(1.0, 0.55, 0.2)
 ## Som da explosão (E13; na cena Explosion.tscn, vale pra todas)
-@export var sfx: SoundFx
-
+@export var sfx: SoundFx = preload("res://resources/sfx/explosion.tres")
 const SCENE_PATH := "res://scenes/combat/attacks/Explosion.tscn"
 
 # ==============================================================================

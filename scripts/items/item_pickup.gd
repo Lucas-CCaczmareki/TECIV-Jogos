@@ -11,8 +11,7 @@ class_name ItemPickup
 ## Peso mínimo no sorteio, pra qualquer opção poder sair mesmo com a vida cheia
 @export var base_weight := 0.1
 ## Som de pegar (E13)
-@export var pickup_sfx: SoundFx
-
+@export var pickup_sfx: SoundFx = preload("res://resources/sfx/item_pickup.tres")
 var _id: StringName # só item colocado na cena: coletado, não volta (drop não é salvo)
 var _player: Node2D # jogador em cima do item (pode pegar)
 var _prompt: InteractionPrompt

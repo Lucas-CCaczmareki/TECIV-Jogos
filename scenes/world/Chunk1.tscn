@@ -71,6 +71,9 @@
 [ext_resource type="Resource" path="res://resources/spawns/inimigos_chunk1.tres" id="spawn_table_c1"]
 [ext_resource type="PackedScene" path="res://scenes/lights/PointLight.tscn" id="ilum_point"]
 [ext_resource type="PackedScene" path="res://scenes/lights/WindowLight.tscn" id="ilum_window"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/exploracao_chunk1.ogg" id="mus_expl"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/combate.ogg" id="mus_combate"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/calabouco.ogg" id="amb_calabouco"]
 
 [sub_resource type="RectangleShape2D" id="room_coliseum_0"]
 size = Vector2(318.251, 232.903)
@@ -4672,6 +4675,9 @@ slime_scene = ExtResource("2_tbnbh")
 key_fx = ExtResource("dc_KeyPickup")
 unlock_fx = ExtResource("dc_LockUnlock")
 chunk_id = 1
+music = ExtResource("mus_expl")
+ambience = ExtResource("amb_calabouco")
+combat_music = ExtResource("mus_combate")
 companion_scene = ExtResource("15_companion")
 ambient_color = Color(0.22, 0.24, 0.34, 1)
 

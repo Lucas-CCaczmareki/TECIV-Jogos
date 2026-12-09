@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SoundFx" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sound_fx.gd" id="1_sfx"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/wolf_menu_open.ogg" id="s0"]
+
+[resource]
+script = ExtResource("1_sfx")
+stream = ExtResource("s0")
+volume_db = -8.0
+pitch_variation = 0.0
+max_voices = 1

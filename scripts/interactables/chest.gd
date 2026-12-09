@@ -10,8 +10,7 @@ enum RewardType {WEAPON, POWER_UP}
 @export var amount: float = 1.0
 @export var open_animation: StringName = &"open"
 ## Som de abrir (E13)
-@export var open_sfx: SoundFx
-
+@export var open_sfx: SoundFx = preload("res://resources/sfx/chest_open.tres")
 @export_group("Recompensa")
 @export var weapon_scene: PackedScene
 @export var weapon_name := "" # mostrado no aviso

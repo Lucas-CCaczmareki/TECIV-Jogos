@@ -17,9 +17,9 @@ signal closed
 @export var start_open := false
 # Sons (E13): vazios até ter os arquivos (Audio.play_2d não toca SoundFx sem stream)
 @export_group("Sons")
-@export var open_sfx: SoundFx
-@export var close_sfx: SoundFx
-@export var locked_sfx: SoundFx
+@export var open_sfx: SoundFx = preload("res://resources/sfx/door_open.tres")
+@export var close_sfx: SoundFx = preload("res://resources/sfx/door_close.tres")
+@export var locked_sfx: SoundFx = preload("res://resources/sfx/door_locked.tres")
 @export_group("")
 
 var is_open := false

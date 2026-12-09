@@ -3,8 +3,7 @@ class_name WeaponPickup
 
 @export var weapon_scene: PackedScene
 ## Som de pegar (E13)
-@export var pickup_sfx: SoundFx
-
+@export var pickup_sfx: SoundFx = preload("res://resources/sfx/weapon_pickup.tres")
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 

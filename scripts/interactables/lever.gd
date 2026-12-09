@@ -15,8 +15,7 @@ enum Trigger {
 @export var on_animation: StringName = &"enable"
 @export var initial_off_animation: StringName = &"default"
 ## Som de puxar (E13)
-@export var toggle_sfx: SoundFx
-
+@export var toggle_sfx: SoundFx = preload("res://resources/sfx/lever.tres")
 var _player: Node2D
 var _input_down := false
 

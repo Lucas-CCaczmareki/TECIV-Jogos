@@ -16,6 +16,9 @@ class_name Chunk
 ## Música e som ambiente da chunk (E13). Vazio: mantém o que estiver tocando
 @export var music: AudioStream
 @export var ambience: AudioStream
+## Música enquanto uma Room está em combate (volta pra music quando ela é limpa). Vazio: não troca.
+## Uma Room com music_override (sala do chefe) toca a dela no lugar
+@export var combat_music: AudioStream
 @export var nav_agent_radius_px: float = 32.0 # >= raio dos pés do maior inimigo (slime ~33 px)
 @export_group("Iluminação")
 ## Luz geral fora do alcance das luzes (branco = sem escurecer). Calabouço: penumbra azulada.
@@ -37,6 +40,7 @@ func _ready() -> void:
 		Audio.play_music(music)
 	if ambience:
 		Audio.play_ambience(ambience)
+	_connect_room_music(self)
 	# respawn depois de já ter encontrado o lobo: ele volta junto do jogador.
 	# Na troca de chunk ele já existe (é filho do World), então não nasce outro
 	if Game.companion_met and companion_scene != null and get_tree().get_first_node_in_group("companion") == null:
@@ -234,3 +238,24 @@ func _add_fire_tile_lights() -> void:
 		light.name = "LuzFogo%d" % placed.size()
 		layer.add_child(light)
 		light.position = layer.map_to_local(cell)
+
+# ==============================================================================
+# MÚSICA DE COMBATE
+# ==============================================================================
+# as Rooms avisam pra cima (started/cleared) e a chunk troca a música
+func _connect_room_music(node: Node) -> void:
+	for child in node.get_children():
+		if child is Room:
+			var room := child as Room
+			room.started.connect(_on_room_music_started.bind(room))
+			room.cleared.connect(_on_room_music_cleared)
+		_connect_room_music(child)
+
+func _on_room_music_started(room: Room) -> void:
+	var combat: AudioStream = room.music_override if room.music_override else combat_music
+	if combat:
+		Audio.play_music(combat)
+
+func _on_room_music_cleared() -> void:
+	if music:
+		Audio.play_music(music)

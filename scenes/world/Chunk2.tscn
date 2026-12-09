@@ -46,6 +46,10 @@
 [ext_resource type="PackedScene" path="res://scenes/lights/TorchLight.tscn" id="c2_torch_light"]
 [ext_resource type="PackedScene" path="res://scenes/lights/PointLight.tscn" id="c2_point"]
 [ext_resource type="Script" path="res://scripts/world/ambient_zone.gd" id="c2_ambient_zone"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/exploracao_chunk2.ogg" id="mus_expl"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/combate.ogg" id="mus_combate"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/calabouco.ogg" id="amb_calabouco"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/chefe.ogg" id="mus_chefe"]
 
 [sub_resource type="RectangleShape2D" id="c2_clara_0"]
 size = Vector2(256, 704)
@@ -12142,6 +12146,9 @@ y_sort_enabled = true
 scale = Vector2(5, 5)
 script = ExtResource("1_hiw8f")
 chunk_id = 2
+music = ExtResource("mus_expl")
+ambience = ExtResource("amb_calabouco")
+combat_music = ExtResource("mus_combate")
 companion_scene = ExtResource("2_2j3js")
 ambient_color = Color(0.22, 0.24, 0.34, 1)
 fire_tile_light = ExtResource("c2_torch_light")
@@ -12394,6 +12401,7 @@ y_sort_enabled = true
 [node name="Room" parent="Sala_Boss" unique_id=1662909218 node_paths=PackedStringArray("enemy_container", "checkpoint_point", "entry_doors") instance=ExtResource("boss_room")]
 position = Vector2(776, 1848)
 room_id = &"c2_boss"
+music_override = ExtResource("mus_chefe")
 enemy_container = NodePath("../Inimigos")
 checkpoint_point = NodePath("../../Puzzle_Boss/checkpoint_boss")
 entry_doors = [NodePath("../../Puzzle_Boss/Porta_Boss")]

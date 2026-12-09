@@ -216,6 +216,7 @@ func _create_notice_label(layer: CanvasLayer, text: String, top: float) -> Label
 	return label
 
 func _show_checkpoint_notice() -> void:
+	Audio.play_ui(Audio.checkpoint_saved)
 	_show_notice(_checkpoint_label)
 
 func _show_progress_notice(text: String) -> void:

@@ -59,3 +59,23 @@ https://varible-37.itch.io/top-down-town-house-and-cabin
 https://sethbb.itch.io/32rogues
 https://gradients.app/pt/palette
 https://nerijs.itch.io/pvfx-foundry?download
+# Áudio (todos CC0, OpenGameArt.org; convertidos pra .ogg, cortados e normalizados)
+## Música
+- Cave Music (exploração Chunk1): https://opengameart.org/content/cave-music
+- Dungeon theme (exploração Chunk2 e menu): https://opengameart.org/content/dungeon-theme-0
+- Hard Dungeon (combate): https://opengameart.org/content/hard-dungeon
+- Boss Battle #2 Symphonic Metal, por nene (chefe): https://opengameart.org/content/boss-battle-2-symphonic-metal
+- Dungeon Ambience, por yd (ambiente): https://opengameart.org/content/dungeon-ambience
+## Efeitos
+- 50 RPG sound effects, por Kenney: https://opengameart.org/content/50-rpg-sound-effects
+- 51 UI sound effects, por Kenney: https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks
+- 100 CC0 SFX, por rubberduck: https://opengameart.org/content/100-cc0-sfx
+- 80 CC0 RPG SFX, por rubberduck: https://opengameart.org/content/80-cc0-rpg-sfx
+- 80 CC0 creature SFX, por rubberduck (uivo e latido do lobo): https://opengameart.org/content/80-cc0-creature-sfx
+- 100 CC0 metal and wood SFX, por rubberduck: https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- RPG Sound Pack, por artisticdude: https://opengameart.org/content/rpg-sound-pack
+- Swishes sound pack, por artisticdude: https://opengameart.org/content/swishes-sound-pack
+- Gunshots, por kurt (SMG): https://opengameart.org/content/gunshots
+- Gunshot sounds, por Tabasco (Sniper): https://opengameart.org/content/gunshot-sounds
+- 2 gun reloads, por StarNinjas: https://opengameart.org/content/2-gun-reloads
+- Aviso de ataque dos inimigos: sintetizado (numpy)

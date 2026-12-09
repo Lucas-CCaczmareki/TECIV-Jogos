@@ -14,8 +14,7 @@ signal collected(actor: Node)
 var _collected := false
 
 ## Som de pegar a chave (E13)
-@export var collect_sfx: SoundFx
-
+@export var collect_sfx: SoundFx = preload("res://resources/sfx/key.tres")
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	queue_redraw()

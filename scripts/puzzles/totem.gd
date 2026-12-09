@@ -13,8 +13,7 @@ signal activated
 ## Aceso é salvo na hora e sobrevive ao respawn, mesmo antes de o puzzle ser concluído
 @export var keep_lit := false
 ## Som de acender (E13)
-@export var activate_sfx: SoundFx
-
+@export var activate_sfx: SoundFx = preload("res://resources/sfx/totem.tres")
 var _active := false
 var _id: StringName
 

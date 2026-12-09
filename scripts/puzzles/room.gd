@@ -21,6 +21,8 @@ enum State { IDLE, ACTIVE, CLEARED }
 # AJUSTES (editáveis no Inspector)
 # ==============================================================================
 @export var room_id: StringName
+## Música desta sala em combate no lugar da combat_music da chunk (sala do chefe). Vazio: a da chunk
+@export var music_override: AudioStream
 ## Esta sala só inicia ao retornar pelo sensor, depois de uma primeira travessia.
 @export var activate_on_return := false
 @export var requires_puzzle_2_completion := false

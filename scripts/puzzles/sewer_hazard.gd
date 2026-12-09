@@ -21,8 +21,7 @@ signal companion_fell(body: Node2D)
 @export var hazard_enabled := true
 @export var fill_color := Color(0.25, 0.55, 0.2, 0.45) # placeholder do visual
 ## Som de cair na água (E13)
-@export var splash_sfx: SoundFx
-
+@export var splash_sfx: SoundFx = preload("res://resources/sfx/splash.tres")
 func _ready() -> void:
 	if respawn_point == null:
 		push_error("SewerHazard '%s' precisa de respawn_point." % name)

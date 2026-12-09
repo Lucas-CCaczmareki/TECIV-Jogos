@@ -20,6 +20,9 @@
 [ext_resource type="Script" path="res://scripts/characters/components/dodge_component.gd" id="30_dodge"]
 [ext_resource type="Script" path="res://scripts/items/inventory.gd" id="inventory"]
 [ext_resource type="PackedScene" path="res://scenes/lights/PlayerLight.tscn" id="luz_char"]
+[ext_resource type="Resource" path="res://resources/sfx/player_hurt.tres" id="sfx_player_hurt"]
+[ext_resource type="Resource" path="res://resources/sfx/player_death.tres" id="sfx_player_death"]
+[ext_resource type="Resource" path="res://resources/sfx/footstep.tres" id="sfx_footstep"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lm3tt"]
 shader = ExtResource("2_q4687")
@@ -603,6 +606,9 @@ scale = Vector2(1.2, 1.2)
 collision_layer = 2
 collision_mask = 33
 script = ExtResource("1_rpfb3")
+hurt_sfx = ExtResource("sfx_player_hurt")
+death_sfx = ExtResource("sfx_player_death")
+footstep_sfx = ExtResource("sfx_footstep")
 sprint_mult = 1.8
 dodge_cost = 40.0
 sprint_cost = 15.0
