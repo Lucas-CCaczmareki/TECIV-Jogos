@@ -570,6 +570,7 @@ func _show_telegraph_marker(value: bool) -> void:
 		return
 	if value and _telegraph_marker == null:
 		_telegraph_marker = Label.new()
+		Lighting.unshaded(_telegraph_marker) # aviso: visível no escuro
 		_telegraph_marker.text = "!"
 		_telegraph_marker.add_theme_font_size_override("font_size", 30)
 		_telegraph_marker.add_theme_color_override("font_color", telegraph_marker_color)

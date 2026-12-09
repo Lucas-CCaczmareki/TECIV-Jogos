@@ -5,7 +5,7 @@
 [node name="LanternLight" instance=ExtResource("1_base")]
 light_color = Color(1, 0.8, 0.55, 1)
 intensity = 0.9
-radius = 220.0
+radius = 260.0
 softness = 0.85
 flicker_amount = 0.06
 flicker_speed = 3.0

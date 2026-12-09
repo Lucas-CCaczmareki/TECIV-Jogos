@@ -130,6 +130,7 @@ func _ensure_nodes() -> void:
 		boss.add_child(_hitbox)
 	if _lane == null:
 		_lane = Line2D.new()
+		Lighting.unshaded(_lane) # aviso: visível no escuro
 		_lane.width = lane_radius * 2.0
 		_lane.default_color = lane_color
 		_lane.z_index = -1

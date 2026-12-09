@@ -23,6 +23,7 @@ var area_radius := 0.0
 var affected: Array[Node2D] = []
 
 func _ready() -> void:
+	Lighting.unshaded_tree(self) # informação de jogo: visível no escuro
 	top_level = true
 	z_index = 20
 

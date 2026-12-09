@@ -40,6 +40,7 @@ static func spawn(parent: Node, pos: Vector2, dir: Vector2, follow: Node2D, orb_
 	return orb
 
 func _ready() -> void:
+	Lighting.unshaded_tree(self) # informação de jogo: visível no escuro
 	add_to_group("tauntable")
 	z_index = 10
 

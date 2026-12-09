@@ -11,3 +11,4 @@ script = ExtResource("1_anim")
 frame_count = 24
 columns = 8
 frame_ms = 80.0
+unshaded = true

@@ -22,6 +22,7 @@
 [ext_resource type="Resource" path="res://resources/wolf_ai/guard.tres" id="37_guard"]
 [ext_resource type="Resource" path="res://resources/wolf_ai/flank.tres" id="38_flank"]
 [ext_resource type="Resource" path="res://resources/wolf_ai/hold_fight.tres" id="39_hold"]
+[ext_resource type="PackedScene" path="res://scenes/lights/WolfLight.tscn" id="luz_char"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_stun"]
 shader = ExtResource("21_stun")
@@ -717,3 +718,5 @@ stun_duration = 0.4
 
 [node name="BiteShape" type="CollisionShape2D" parent="Hitbox" unique_id=1730429114]
 shape = SubResource("RectangleShape2D_bite")
+
+[node name="Luz" parent="." instance=ExtResource("luz_char")]

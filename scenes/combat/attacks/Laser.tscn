@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bbaxjasuofaft" path="res://scripts/combat/attacks/laser.gd" id="1_w3lok"]
 [ext_resource type="Texture2D" uid="uid://bjr0xoh8awvdj" path="res://assets/sprites/attacks/sniper_bullet.png" id="2_w3lok"]
+[ext_resource type="PackedScene" path="res://scenes/lights/PointLight.tscn" id="luz_proj"]
 
 [node name="Laser" type="Node2D" unique_id=1520165187]
 script = ExtResource("1_w3lok")
@@ -17,3 +18,9 @@ texture = ExtResource("2_w3lok")
 [node name="RayCast2D" type="RayCast2D" parent="." unique_id=94194190]
 target_position = Vector2(0, 0)
 collide_with_areas = true
+
+[node name="Luz" parent="." instance=ExtResource("luz_proj")]
+light_color = Color(1, 0.45, 0.4, 1)
+intensity = 0.9
+radius = 110.0
+softness = 1.0

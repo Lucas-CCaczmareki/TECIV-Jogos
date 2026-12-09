@@ -21,6 +21,7 @@ signal toggled(is_pressed: bool)
 var _bodies: Array[Node2D] = []
 
 func _ready() -> void:
+	Lighting.unshaded_tree(self) # informação de jogo: visível no escuro
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	queue_redraw()

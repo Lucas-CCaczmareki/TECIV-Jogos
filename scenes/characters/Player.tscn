@@ -19,6 +19,7 @@
 [ext_resource type="Script" uid="uid://bb7ecbaa5lb8" path="res://scripts/characters/components/stamina_component.gd" id="14_bb7xv"]
 [ext_resource type="Script" path="res://scripts/characters/components/dodge_component.gd" id="30_dodge"]
 [ext_resource type="Script" path="res://scripts/items/inventory.gd" id="inventory"]
+[ext_resource type="PackedScene" path="res://scenes/lights/PlayerLight.tscn" id="luz_char"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lm3tt"]
 shader = ExtResource("2_q4687")
@@ -686,3 +687,5 @@ scale = Vector2(2, 2)
 step = 0.0
 texture_under = ExtResource("6_miirx")
 texture_progress = ExtResource("6_rpfb3")
+
+[node name="Luz" parent="." instance=ExtResource("luz_char")]

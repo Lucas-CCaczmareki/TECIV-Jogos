@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/effects/sheet_animation.gd" id="1_anim"]
 [ext_resource type="Texture2D" path="res://assets/sprites/effects/ambient/crystal_purple.png" id="2_tex"]
+[ext_resource type="PackedScene" path="res://scenes/lights/CrystalLight.tscn" id="3_light"]
 
 [node name="Crystalpurple" type="Sprite2D"]
 texture = ExtResource("2_tex")
@@ -11,3 +12,8 @@ script = ExtResource("1_anim")
 frame_count = 24
 columns = 8
 frame_ms = 80.0
+unshaded = true
+
+[node name="Luz" parent="." instance=ExtResource("3_light")]
+position = Vector2(0, 0)
+light_color = Color(0.72, 0.45, 1, 1)

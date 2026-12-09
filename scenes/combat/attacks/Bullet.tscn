@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bsprv3dc7jdjb" path="res://scripts/combat/attacks/bullet.gd" id="1_uic2n"]
 [ext_resource type="Texture2D" uid="uid://dcsjn0d566akp" path="res://assets/sprites/attacks/fire_bullet.png" id="2_p2sfb"]
+[ext_resource type="PackedScene" path="res://scenes/lights/PointLight.tscn" id="luz_proj"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ucufk"]
 radius = 5.3851647
@@ -22,3 +23,9 @@ frame = 11
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1286916582]
 shape = SubResource("CircleShape2D_ucufk")
 debug_color = Color(0.8564939, 3.657937e-06, 8.663535e-07, 0.41960785)
+
+[node name="Luz" parent="." instance=ExtResource("luz_proj")]
+light_color = Color(1, 0.82, 0.5, 1)
+intensity = 0.9
+radius = 90.0
+softness = 1.0

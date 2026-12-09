@@ -13,6 +13,7 @@ class_name ShieldArc
 var _flash := 0.0
 
 func _ready() -> void:
+	Lighting.unshaded_tree(self) # informação de jogo: visível no escuro
 	top_level = true # ignora a escala do dono (a chunk tem escala 5)
 	z_index = 5
 

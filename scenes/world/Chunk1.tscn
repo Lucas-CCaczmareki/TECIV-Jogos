@@ -69,6 +69,8 @@
 [ext_resource type="PackedScene" uid="uid://rkwplteb0sku" path="res://scenes/combat/weapons/Shotgun.tscn" id="reward_shotgun"]
 [ext_resource type="Script" path="res://scripts/world/no_teleport_zone.gd" id="ntz_script"]
 [ext_resource type="Resource" path="res://resources/spawns/inimigos_chunk1.tres" id="spawn_table_c1"]
+[ext_resource type="PackedScene" path="res://scenes/lights/PointLight.tscn" id="ilum_point"]
+[ext_resource type="PackedScene" path="res://scenes/lights/WindowLight.tscn" id="ilum_window"]
 
 [sub_resource type="RectangleShape2D" id="room_coliseum_0"]
 size = Vector2(318.251, 232.903)
@@ -4671,6 +4673,7 @@ key_fx = ExtResource("dc_KeyPickup")
 unlock_fx = ExtResource("dc_LockUnlock")
 chunk_id = 1
 companion_scene = ExtResource("15_companion")
+ambient_color = Color(0.22, 0.24, 0.34, 1)
 
 [node name="Puzzle_1" type="Node2D" parent="." unique_id=1351486474]
 y_sort_enabled = true
@@ -5955,5 +5958,344 @@ position = Vector2(50.286, 10.535)
 
 [node name="Noroeste" parent="coliseum5/Room/SpawnPoints"]
 position = Vector2(111.939, -33.058)
+
+[node name="Iluminacao" type="Node2D" parent="."]
+
+[node name="Preenchimento1" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(610.0, 500.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento2" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(178.0, -363.2)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento3" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(1442.0, 660.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento4" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(546.0, 100.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento5" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(1490.0, 420.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento6" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(34.0, 116.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento7" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(1266.0, 660.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento8" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(354.0, -315.2)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento9" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(-14.0, -395.2)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento10" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(1378.0, 372.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento11" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(642.0, -11.2)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento12" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(850.0, 692.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento13" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(322.0, 516.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento14" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(-270.0, 116.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento15" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(1010.0, 692.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento16" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(242.0, -139.2)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento17" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(418.0, -1083.2)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento18" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(658.0, 148.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento19" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(642.0, -395.2)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento20" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(450.0, 36.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento21" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(578.0, -219.2)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento22" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(210.0, 116.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento23" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(610.0, 644.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento24" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(418.0, 452.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento25" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(-430.0, 84.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento26" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(322.0, -635.2)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento27" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(-46.0, -539.2)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento28" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(-78.0, 100.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento29" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(594.0, -555.2)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento30" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(274.0, -1083.2)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento31" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(1490.0, 308.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento32" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(1394.0, 804.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento33" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(2.0, -283.2)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento34" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(1538.0, 724.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento35" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(594.0, 324.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento36" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(1362.0, 468.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento37" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(386.0, 116.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento38" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(1154.0, 660.8)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento39" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(242.0, -27.2)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento40" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(450.0, -667.2)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="Preenchimento41" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(162.0, -523.2)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.36
+radius = 480.0
+softness = 1.0
+
+[node name="BrilhoAgua1" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(386.0, -891.2)
+light_color = Color(0.35, 0.8, 0.8, 1)
+intensity = 0.45
+radius = 520.0
+softness = 1.0
+flicker_amount = 0.15
+flicker_speed = 0.3
+
+[node name="BrilhoAgua2" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(322.0, -779.2)
+light_color = Color(0.35, 0.8, 0.8, 1)
+intensity = 0.45
+radius = 520.0
+softness = 1.0
+flicker_amount = 0.15
+flicker_speed = 0.3
+
+[node name="BrilhoAgua3" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(482.0, -779.2)
+light_color = Color(0.35, 0.8, 0.8, 1)
+intensity = 0.45
+radius = 520.0
+softness = 1.0
+flicker_amount = 0.15
+flicker_speed = 0.3
+
+[node name="BrilhoAgua4" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(290.0, -939.2)
+light_color = Color(0.35, 0.8, 0.8, 1)
+intensity = 0.45
+radius = 520.0
+softness = 1.0
+flicker_amount = 0.15
+flicker_speed = 0.3
+
+[node name="BrilhoAgua5" parent="Iluminacao" instance=ExtResource("ilum_point")]
+position = Vector2(466.0, -955.2)
+light_color = Color(0.35, 0.8, 0.8, 1)
+intensity = 0.45
+radius = 520.0
+softness = 1.0
+flicker_amount = 0.15
+flicker_speed = 0.3
+
+[node name="JanelaCela" parent="Iluminacao" instance=ExtResource("ilum_window")]
+position = Vector2(-78, -592)
+radius = 320.0
+angle = 50.0
 
 [connection signal="player_fell" from="Puzzle_1/SewerHazard" to="Puzzle_1/Puzzle_1_controler" method="_on_player_fell"]

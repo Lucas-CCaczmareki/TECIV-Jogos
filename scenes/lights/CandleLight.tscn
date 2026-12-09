@@ -5,7 +5,7 @@
 [node name="CandleLight" instance=ExtResource("1_base")]
 light_color = Color(1, 0.75, 0.45, 1)
 intensity = 0.8
-radius = 140.0
+radius = 170.0
 softness = 0.9
 flicker_amount = 0.25
 flicker_speed = 7.0

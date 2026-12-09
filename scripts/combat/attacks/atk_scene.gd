@@ -23,6 +23,7 @@ var source_group: StringName = &"" # grupo de quem atacou ("player" / "companion
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	Lighting.unshaded_tree(self) # informação de jogo: visível no escuro
 	if target_mask != 0:
 		collision.collision_mask = target_mask
 	

@@ -8,7 +8,7 @@ extends Node2D
 ## Tempo (s) entre derrotar o boss e o fim da demonstração (a sala abre e o checkpoint salva antes)
 @export var ending_delay := 3.0
 ## Brilho do cenário com o menu do lobo aberto (1 = normal). Personagens não escurecem
-@export var wolf_menu_brightness := Color(0.6, 0.62, 0.66)
+@export var wolf_menu_brightness := Color(0.78, 0.8, 0.84)
 @export var wolf_menu_fade := 0.15
 @export_group("Testes")
 ## Nasce com todas as armas do WeaponManager. Ignorado no jogo exportado em release
@@ -26,6 +26,8 @@ extends Node2D
 ## Começa nesta chunk em vez da inicial do ChunkManager (ex: scenes/_dev/EnemyArena.tscn, a arena
 ## dos inimigos). Um checkpoint salvo continua valendo. Ignorado no jogo exportado em release
 @export var test_start_chunk: PackedScene
+## Ignora o escuro das chunks (mapa claro pra editar e testar). Ignorado no jogo exportado em release
+@export var ignore_chunk_darkness := false
 @export_group("")
 
 var _run_failed := false
@@ -59,6 +61,7 @@ func _ready() -> void:
 	var chunk_manager := chunks_scene.instantiate() as ChunkManager
 	if test_start_chunk and OS.is_debug_build():
 		chunk_manager.initial_chunk = test_start_chunk
+	chunk_manager.ignore_darkness = ignore_chunk_darkness and OS.is_debug_build()
 	var initial_chunk := chunk_manager.prepare_initial_chunk()
 	if initial_chunk == null:
 		return

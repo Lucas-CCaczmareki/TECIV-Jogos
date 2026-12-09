@@ -14,6 +14,13 @@ var _chunk: Node2D
 var _fade: ColorRect
 var _message: Label
 var _transitioning := false
+## Debug (World, grupo Testes): ignora o escuro das chunks, mapa claro pra editar/testar
+var ignore_darkness := false
+const AMBIENT_ZONE_FADE := 0.6
+var _ambient: CanvasModulate # luz geral da chunk (só um por canvas)
+var _ambient_tween: Tween
+var _base_clear_color: Color = ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color", Color.BLACK)
+var _zones: Array = [] # [id, cor] das AmbientZone com o jogador dentro (a última vale)
 
 # no respawn, a chunk do checkpoint vale mais que a inicial
 func prepare_initial_chunk() -> Node2D:
@@ -30,6 +37,11 @@ func prepare_initial_chunk() -> Node2D:
 
 func _ready() -> void:
 	_create_fade()
+	_ambient = CanvasModulate.new()
+	_ambient.name = "Ambiente"
+	add_child(_ambient)
+	Events.ambient_zone_entered.connect(_on_ambient_zone_entered)
+	Events.ambient_zone_exited.connect(_on_ambient_zone_exited)
 	var chunk := prepare_initial_chunk()
 	if chunk != null:
 		_enter_chunk(chunk)
@@ -42,8 +54,46 @@ func _enter_chunk(chunk: Node2D) -> void:
 	add_child(chunk)
 	for node in chunk.find_children("*", "ChunkExit", true, false):
 		(node as ChunkExit).exit_reached.connect(_on_exit_reached)
+	_zones.clear()
+	apply_ambient(0.0)
 	if chunk is Chunk:
 		Events.chunk_changed.emit(chunk.chunk_id)
+
+# ==============================================================================
+# AMBIENTE (escuro da chunk e AmbientZones)
+# ==============================================================================
+## Reaplica a luz geral (cor da última zona com o jogador dentro, ou a da chunk)
+func apply_ambient(fade_time := AMBIENT_ZONE_FADE) -> void:
+	var target := Color.WHITE
+	if not ignore_darkness:
+		if not _zones.is_empty():
+			target = _zones.back()[1]
+		elif _chunk is Chunk:
+			target = (_chunk as Chunk).ambient_color
+	if _ambient_tween:
+		_ambient_tween.kill()
+	if fade_time <= 0.0:
+		_set_ambient(target)
+		return
+	_ambient_tween = create_tween()
+	_ambient_tween.tween_method(_set_ambient, _ambient.color, target, fade_time)
+
+# o vazio fora do mapa é a cor de fundo do projeto: escurece junto, senão fica mais claro que as paredes
+func _set_ambient(color: Color) -> void:
+	_ambient.color = color
+	RenderingServer.set_default_clear_color(_base_clear_color * color)
+
+func _exit_tree() -> void:
+	RenderingServer.set_default_clear_color(_base_clear_color)
+
+func _on_ambient_zone_entered(zone_id: int, color: Color, fade_time: float) -> void:
+	_zones = _zones.filter(func(z): return z[0] != zone_id)
+	_zones.append([zone_id, color])
+	apply_ambient(fade_time)
+
+func _on_ambient_zone_exited(zone_id: int, fade_time: float) -> void:
+	_zones = _zones.filter(func(z): return z[0] != zone_id)
+	apply_ambient(fade_time)
 
 func _on_exit_reached(next_chunk: String, message: String) -> void:
 	if _transitioning:

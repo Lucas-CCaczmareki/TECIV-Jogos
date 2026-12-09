@@ -33,6 +33,7 @@ static func spawn(context: Node, pos: Vector2, zone_radius: float, heal: int, ti
 	return zone
 
 func _ready() -> void:
+	Lighting.unshaded_tree(self) # informação de jogo: visível no escuro
 	collision_layer = 0
 	collision_mask = ENEMY_BODY_LAYER
 	monitorable = false

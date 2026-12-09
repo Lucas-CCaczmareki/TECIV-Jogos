@@ -18,6 +18,9 @@ var _ratio := 1.0
 var _chip := 1.0
 var _chip_tween: Tween
 
+func _ready() -> void:
+	Lighting.unshaded_tree(self) # visível no escuro
+
 func setup(component: HealthComponent) -> void:
 	_fit_to_owner()
 	component.health_changed.connect(_on_health_changed)

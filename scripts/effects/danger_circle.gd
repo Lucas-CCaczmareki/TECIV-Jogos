@@ -23,6 +23,7 @@ static func spawn(parent: Node, pos: Vector2, circle_radius: float, time: float,
 	return circle
 
 func _ready() -> void:
+	Lighting.unshaded_tree(self) # informação de jogo: visível no escuro
 	z_index = -1 # no chão, por baixo dos personagens
 
 func _process(delta: float) -> void:

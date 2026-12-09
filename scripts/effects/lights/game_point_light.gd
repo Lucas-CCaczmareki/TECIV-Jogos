@@ -144,4 +144,4 @@ func _radial(r: float) -> float:
 	if r >= 1.0:
 		return 0.0
 	var f := 1.0 - smoothstep(1.0 - softness, 1.0, r)
-	return f * f # cai mais natural que linear
+	return pow(f, 1.5) # cai mais natural que linear, sem apagar cedo demais

@@ -51,6 +51,7 @@ static func _fit(bubble: ShieldBubble, character: Character) -> void:
 			bubble.radius = rect.size.length() * 0.5 * character.global_scale.x + 8.0
 
 func _ready() -> void:
+	Lighting.unshaded_tree(self) # informação de jogo: visível no escuro
 	z_index = 5
 	scale = Vector2.ONE / get_parent().global_scale.abs() # raio em px da tela
 	if _health:

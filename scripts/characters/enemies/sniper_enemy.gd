@@ -79,6 +79,7 @@ var _laser := {} # max_range / max_bounces / bounce_mask do Laser da arma
 func _ready() -> void:
 	super()
 	_aim_line = Line2D.new()
+	Lighting.unshaded(_aim_line) # aviso: visível no escuro
 	_aim_line.top_level = true # pontos em coordenada global (o inimigo tem escala)
 	_aim_line.z_index = 15
 	_aim_line.visible = false

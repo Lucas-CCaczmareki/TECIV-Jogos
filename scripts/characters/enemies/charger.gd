@@ -70,6 +70,7 @@ func _ready() -> void:
 	hitbox.disable()
 	_zig_side = 1.0 if randf() < 0.5 else -1.0
 	_lane = Line2D.new()
+	Lighting.unshaded(_lane) # aviso: visível no escuro
 	_lane.top_level = true # coordenadas globais (o inimigo tem escala)
 	_lane.width = charge_danger_radius * 2.0
 	_lane.default_color = lane_color

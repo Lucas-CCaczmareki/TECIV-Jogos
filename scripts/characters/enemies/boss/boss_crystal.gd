@@ -24,6 +24,7 @@ static func spawn(parent: Node, pos: Vector2, crystal_health: int) -> BossCrysta
 	return crystal
 
 func _ready() -> void:
+	Lighting.unshaded_tree(self) # informação de jogo: visível no escuro
 	var hurtbox := Hurtbox.new()
 	hurtbox.collision_layer = 2048
 	hurtbox.collision_mask = 0

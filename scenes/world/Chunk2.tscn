@@ -43,6 +43,45 @@
 [ext_resource type="PackedScene" uid="uid://7dm1p8334vhx" path="res://scenes/combat/weapons/Sniper.tscn" id="reward_sniper"]
 [ext_resource type="Script" uid="uid://c28bw503hk2pu" path="res://scripts/puzzles/timed_spikes.gd" id="timed_spikes"]
 [ext_resource type="PackedScene" uid="uid://88bh5gvpsev7" path="res://scenes/puzzles/Totem.tscn" id="totem"]
+[ext_resource type="PackedScene" path="res://scenes/lights/TorchLight.tscn" id="c2_torch_light"]
+[ext_resource type="PackedScene" path="res://scenes/lights/PointLight.tscn" id="c2_point"]
+[ext_resource type="Script" path="res://scripts/world/ambient_zone.gd" id="c2_ambient_zone"]
+
+[sub_resource type="RectangleShape2D" id="c2_clara_0"]
+size = Vector2(256, 704)
+
+[sub_resource type="RectangleShape2D" id="c2_clara_1"]
+size = Vector2(64, 256)
+
+[sub_resource type="RectangleShape2D" id="c2_clara_2"]
+size = Vector2(64, 1280)
+
+[sub_resource type="RectangleShape2D" id="c2_clara_3"]
+size = Vector2(64, 192)
+
+[sub_resource type="RectangleShape2D" id="c2_clara_4"]
+size = Vector2(192, 448)
+
+[sub_resource type="RectangleShape2D" id="c2_clara_5"]
+size = Vector2(128, 192)
+
+[sub_resource type="RectangleShape2D" id="c2_clara_6"]
+size = Vector2(192, 640)
+
+[sub_resource type="RectangleShape2D" id="c2_clara_7"]
+size = Vector2(128, 64)
+
+[sub_resource type="RectangleShape2D" id="c2_clara_8"]
+size = Vector2(64, 576)
+
+[sub_resource type="RectangleShape2D" id="c2_clara_9"]
+size = Vector2(64, 192)
+
+[sub_resource type="RectangleShape2D" id="c2_clara_10"]
+size = Vector2(64, 256)
+
+[sub_resource type="RectangleShape2D" id="c2_clara_11"]
+size = Vector2(128, 64)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_54snl"]
 texture = ExtResource("3_x223h")
@@ -12104,6 +12143,8 @@ scale = Vector2(5, 5)
 script = ExtResource("1_hiw8f")
 chunk_id = 2
 companion_scene = ExtResource("2_2j3js")
+ambient_color = Color(0.22, 0.24, 0.34, 1)
+fire_tile_light = ExtResource("c2_torch_light")
 
 [node name="Water" type="Node2D" parent="." unique_id=1729475196]
 modulate = Color(0.62, 0.66, 0.74, 1)
@@ -12402,3 +12443,330 @@ position = Vector2(326.8, 937.8)
 heal_radius = 250.0
 
 [editable path="Sala_Boss/Room"]
+
+[node name="Iluminacao" type="Node2D" parent="."]
+
+[node name="AreaClara" type="Area2D" parent="Iluminacao"]
+script = ExtResource("c2_ambient_zone")
+ambient_color = Color(1, 1, 1, 1)
+
+[node name="Forma1" type="CollisionShape2D" parent="Iluminacao/AreaClara"]
+position = Vector2(128.0, 352.0)
+shape = SubResource("c2_clara_0")
+
+[node name="Forma2" type="CollisionShape2D" parent="Iluminacao/AreaClara"]
+position = Vector2(-32.0, 192.0)
+shape = SubResource("c2_clara_1")
+
+[node name="Forma3" type="CollisionShape2D" parent="Iluminacao/AreaClara"]
+position = Vector2(288.0, 704.0)
+shape = SubResource("c2_clara_2")
+
+[node name="Forma4" type="CollisionShape2D" parent="Iluminacao/AreaClara"]
+position = Vector2(-96.0, 224.0)
+shape = SubResource("c2_clara_3")
+
+[node name="Forma5" type="CollisionShape2D" parent="Iluminacao/AreaClara"]
+position = Vector2(416.0, 480.0)
+shape = SubResource("c2_clara_4")
+
+[node name="Forma6" type="CollisionShape2D" parent="Iluminacao/AreaClara"]
+position = Vector2(576.0, 544.0)
+shape = SubResource("c2_clara_5")
+
+[node name="Forma7" type="CollisionShape2D" parent="Iluminacao/AreaClara"]
+position = Vector2(160.0, 1024.0)
+shape = SubResource("c2_clara_6")
+
+[node name="Forma8" type="CollisionShape2D" parent="Iluminacao/AreaClara"]
+position = Vector2(384.0, 736.0)
+shape = SubResource("c2_clara_7")
+
+[node name="Forma9" type="CollisionShape2D" parent="Iluminacao/AreaClara"]
+position = Vector2(352.0, 1056.0)
+shape = SubResource("c2_clara_8")
+
+[node name="Forma10" type="CollisionShape2D" parent="Iluminacao/AreaClara"]
+position = Vector2(32.0, 928.0)
+shape = SubResource("c2_clara_9")
+
+[node name="Forma11" type="CollisionShape2D" parent="Iluminacao/AreaClara"]
+position = Vector2(416.0, 1216.0)
+shape = SubResource("c2_clara_10")
+
+[node name="Forma12" type="CollisionShape2D" parent="Iluminacao/AreaClara"]
+position = Vector2(192.0, 1376.0)
+shape = SubResource("c2_clara_11")
+
+[node name="Preenchimento1" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(856.0, 1832.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento2" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(648.0, 1816.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento3" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(840.0, 552.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento4" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(1208.0, 824.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento5" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(1192.0, 1016.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento6" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(760.0, 1000.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento7" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(744.0, 1960.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento8" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(808.0, 1704.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento9" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(1128.0, 1592.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento10" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(1016.0, 1032.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento11" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(1144.0, 280.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento12" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(1320.0, 1608.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento13" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(1192.0, 1256.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento14" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(872.0, 1256.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento15" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(760.0, 824.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento16" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(920.0, 1976.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento17" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(696.0, 1272.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento18" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(936.0, 808.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento19" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(1144.0, 552.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento20" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(952.0, 1736.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento21" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(632.0, 1672.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento22" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(600.0, 1960.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento23" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(1288.0, 440.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento24" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(680.0, 536.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento25" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(792.0, 1400.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento26" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(1016.0, 536.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento27" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(1160.0, 104.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento28" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(1080.0, 1256.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento29" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(728.0, 1528.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento30" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(936.0, 1528.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento31" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(840.0, 1096.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento32" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(1256.0, 1432.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento33" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(1240.0, 1112.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento34" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(1112.0, 808.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento35" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(1240.0, 920.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento36" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(888.0, 920.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento37" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(968.0, 1880.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento38" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(1304.0, 344.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0
+
+[node name="Preenchimento39" parent="Iluminacao" instance=ExtResource("c2_point")]
+position = Vector2(664.0, 1384.0)
+light_color = Color(0.6, 0.66, 0.9, 1)
+intensity = 0.3
+radius = 540.0
+softness = 1.0

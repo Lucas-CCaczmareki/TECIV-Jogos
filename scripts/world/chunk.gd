@@ -17,11 +17,22 @@ class_name Chunk
 @export var music: AudioStream
 @export var ambience: AudioStream
 @export var nav_agent_radius_px: float = 32.0 # >= raio dos pés do maior inimigo (slime ~33 px)
+@export_group("Iluminação")
+## Luz geral fora do alcance das luzes (branco = sem escurecer). Calabouço: penumbra azulada.
+## Um trecho com luz diferente usa uma AmbientZone
+@export var ambient_color := Color.WHITE
+## Luz criada em cada tile de fogo (tochas e fogueiras pintadas no tileset). Vazio: nenhuma
+@export var fire_tile_light: PackedScene
+## Camada e source (atlas) dos tiles de fogo
+@export var fire_tile_layer := "Objects"
+@export var fire_tile_source := 4
+@export_group("")
 
 # ==============================================================================
 # CICLO DE VIDA
 # ==============================================================================
 func _ready() -> void:
+	_add_fire_tile_lights()
 	if music:
 		Audio.play_music(music)
 	if ambience:
@@ -203,3 +214,23 @@ func _run_outline(layer: TileMapLayer, region: Node2D, x0: int, x1: int, y: int)
 	for i in pts.size():
 		pts[i] = region.to_local(layer.to_global(pts[i])) # tile -> mundo -> region
 	return pts
+
+# ==============================================================================
+# LUZ DOS TILES DE FOGO
+# ==============================================================================
+# um fogo pintado ocupa várias células: uma luz por grupo (células a até 2 de distância)
+func _add_fire_tile_lights() -> void:
+	if fire_tile_light == null:
+		return
+	var layer := get_node_or_null(fire_tile_layer) as TileMapLayer
+	if layer == null:
+		return
+	var placed: Array[Vector2i] = []
+	for cell in layer.get_used_cells_by_id(fire_tile_source):
+		if placed.any(func(p: Vector2i) -> bool: return absi(p.x - cell.x) <= 2 and absi(p.y - cell.y) <= 2):
+			continue
+		placed.append(cell)
+		var light := fire_tile_light.instantiate() as Node2D
+		light.name = "LuzFogo%d" % placed.size()
+		layer.add_child(light)
+		light.position = layer.map_to_local(cell)

@@ -18,6 +18,7 @@ const NO_BAR_OFFSET := Vector2(0, -90) # alvo sem barra de vida (alavanca)
 var orders: Array[Dictionary] = []
 
 func _ready() -> void:
+	Lighting.unshaded_tree(self) # informação de jogo: visível no escuro
 	top_level = true
 	z_index = 20
 

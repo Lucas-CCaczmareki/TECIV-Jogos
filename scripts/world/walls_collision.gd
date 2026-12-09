@@ -2,6 +2,10 @@ extends TileMapLayer
 
 const WORLD_COLLISION_LAYER := 1
 
+## Cria oclusores de luz nos mesmos retângulos das paredes: uma luz com "cast_shadows" ligado
+## não atravessa parede. Nenhuma luz projeta sombra por padrão (custa desempenho)
+@export var build_light_occluders := true
+
 
 func _ready() -> void:
 	var static_body := StaticBody2D.new()
@@ -55,3 +59,12 @@ func _add_collision_rect(
 	collision_shape.position = (map_to_local(first_cell) + map_to_local(last_cell)) / 2.0
 	collision_shape.shape = shape
 	static_body.add_child(collision_shape)
+
+	if build_light_occluders:
+		var half := shape.size / 2.0
+		var polygon := OccluderPolygon2D.new()
+		polygon.polygon = PackedVector2Array([-half, Vector2(half.x, -half.y), half, Vector2(-half.x, half.y)])
+		var occluder := LightOccluder2D.new()
+		occluder.occluder = polygon
+		occluder.position = collision_shape.position
+		static_body.add_child(occluder)

@@ -39,6 +39,7 @@ static func spawn(parent: Node, pos: Vector2) -> FrozenZone:
 	return zone
 
 func _ready() -> void:
+	Lighting.unshaded_tree(self) # informação de jogo: visível no escuro
 	z_index = -1
 	_area = Area2D.new()
 	_area.collision_layer = 0

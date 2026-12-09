@@ -26,6 +26,7 @@ func _enter_tree() -> void:
 			_active = true
 
 func _ready() -> void:
+	Lighting.unshaded_tree(self) # informação de jogo: visível no escuro
 	monitoring = false # só é detectado
 	queue_redraw()
 

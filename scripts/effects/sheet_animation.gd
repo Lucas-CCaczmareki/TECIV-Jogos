@@ -23,6 +23,15 @@ class_name SheetAnimation
 @export var one_shot := false
 ## Começa num quadro aleatório (não sincroniza com as iguais)
 @export var random_start := true
+## Brilha no escuro (não recebe luz): fogo, cristal, portal, brasas. Um suporte de metal
+## (castiçal, tocha de parede com haste) fica desligado e é iluminado pela própria luz filha
+@export var unshaded := false:
+	set(value):
+		unshaded = value
+		if value:
+			material = Lighting.UNSHADED
+		elif material == Lighting.UNSHADED:
+			material = null
 @export_group("Pausa entre ciclos")
 ## > 0: depois de cada ciclo some por um tempo aleatório entre min e max (ex.: goteira)
 @export var pause_min := 0.0

@@ -21,6 +21,7 @@ var _tween: Tween
 var _message_timer: SceneTreeTimer
 
 func _ready() -> void:
+	Lighting.unshaded_tree(self) # informação de jogo: visível no escuro
 	visible = false
 	z_as_relative = false
 	z_index = 100 # por cima do mundo
