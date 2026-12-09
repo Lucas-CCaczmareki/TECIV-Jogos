@@ -95,8 +95,8 @@ Estado levantado a partir do que existe no repositório. O Gustavo confirma e aj
 | G5 | Puzzles 1 e 2 | ⬜ | Canal de esgoto e Lobo com alavanca |
 | G6 | Puzzle 3 | ⬜ | Totens alinhados com a Sniper |
 | G7 | Chunk 2 | ⬜ | Combate misto, hazards, altar e preparação para o boss |
-| G8 | Boss: base e fases | ⬜ | Herança de Enemy, troca de fases, arena trancada |
-| G9 | Boss: ataques | ⬜ | Padrões das fases 2 e 3, inimigos extras |
+| G8 | Boss: base e fases | ✅ | Herança de Enemy, troca de fases, arena trancada, barra na HUD e tela de fim da demo ([plano](docs/plano-boss.md)) |
+| G9 | Boss: ataques | ✅ | 3 ataques comuns e os especiais das 3 fases. Sem inimigos extras (decisão) e sem o Eco do Rei (cortado) |
 | G10 | Cutscenes e narrativa | ⬜ | CutsceneData, diálogo, abertura, final, créditos |
 | G11 | Áudio | ⬜ | AudioManager, faixas por estado, SFX faltantes |
 

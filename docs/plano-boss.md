@@ -17,7 +17,7 @@ A sala atual (18×16 tiles, 1440×1280 px de mundo) cabe quase inteira na tela (
 - [x] Etapa 4: especiais da fase 1
 - [x] Etapa 5: especiais da fase 2
 - [x] Etapa 6: Cristais de Ancoragem
-- [ ] Etapa 7: balanceamento e documentação (Eco do Rei cortado pelo usuário)
+- [x] Etapa 7: balanceamento e documentação (Eco do Rei cortado pelo usuário)
 
 **Decisões do usuário:**
 - Sala de 29×26 com 4 pilares.
@@ -229,13 +229,33 @@ Cada ataque tem um script em `scripts/characters/enemies/boss/attacks/` e um nó
   - Os exports ficam no grupo "Cristais de Ancoragem" do Boss. Os cristais somem quando o boss sai da árvore.
 - **Simplificação:** sem a "corrente" que prende o lobo do GDD. Fica anotada como pendência no `plano-boss.md`.
 
-## Etapa 7: Eco do Rei, balanceamento e documentação
-- **Eco** (primeiro da ordem de corte do TDD). Novo `BossEcho.tscn`:
-  - Silhueta translúcida com pouca vida, `restrain_immune = false`, atraível.
-  - Depois de um ataque do boss (chance por peso, no máximo 1 eco vivo), surge na posição do boss 1,2 s depois e repete o último ataque, a partir de si, uma única vez. Depois some.
-  - Por isso `BossAttack.run()` recebe o "conjurador", que precisa ter `global_position`, `phase` e alvo. O `boss.gd` e o eco expõem essa interface.
-- Ajuste de vida, tempos e pesos jogando junto com o usuário.
-- Atualizar `docs/plano-boss.md` (andamento e pendências: corrente dos cristais, música por fase, arte das fases 2/3) e marcar G8/G9 no `README.md`, se houver checklist.
+## Etapa 7: balanceamento e documentação
+- **Eco do Rei: cortado** pelo usuário (é o primeiro da ordem de corte do TDD). Se voltar: `BossAttack.run()` já recebe o conjurador. O eco seria um `Boss` translúcido de pouca vida, com `restrain_immune = false`, repetindo o `_last_attack` uma vez.
+- Valores atuais para ajustar jogando. Tudo fica no Inspector do `Boss` e dos nós em `Boss/Attacks`:
+  - **Boss:** 2400 de vida. Fases em 66% e 33%. Descanso entre ataques de 1,6 / 1,2 / 0,9 s.
+  - **Dano no jogador (300 de vida):**
+
+| Ataque | Dano |
+|---|---|
+| Leque | 20 por bala |
+| Escombros | 35 |
+| Orbe | 30 |
+| Decreto | 20 por bala |
+| Investida | 40 |
+| Relógio | 25 por passagem |
+| Bala devolvida | até 25 |
+
+  - **Dano no boss:** ×1,5 atordoado pela Investida, ×0,2 com cristal de pé, Pulso temporal limitado a 120.
+- O `README.md` marca G8 e G9 como feitos.
+
+## Pendências
+- **Música:** `Events.boss_started` e `boss_phase_changed` já existem; falta o sistema de áudio (uma faixa por fase) e os rugidos.
+- **Arte:**
+  - não há sprites de ataque nem das fases 2 e 3 (hoje: tom e escala por fase, pose de erguer);
+  - orbes, cristais, manchas e o laser são procedurais.
+- **Textos:** falas do Rei (`phase_lines`) e a tela final (`assets/cutscenes/ending.tres`) são provisórios, sem imagens.
+- **Cristais:** sem a corrente que prende o lobo (GDD: "Trocar posição ajuda a libertá-lo").
+- **GDD/TDD:** o GDD tem inimigos extras na arena e não diz como o Decreto escala; registrar as decisões daqui. O TDD cita `boss_started`/`boss_defeated`; os sinais criados são esses mais `boss_health_changed`, `boss_phase_changed` e `boss_line`.
 
 ---
 
