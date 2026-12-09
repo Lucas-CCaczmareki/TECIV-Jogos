@@ -14,6 +14,14 @@
 [ext_resource type="Script" path="res://scripts/characters/enemies/boss/attacks/charge_attack.gd" id="12_charge"]
 [ext_resource type="Script" path="res://scripts/characters/enemies/boss/attacks/clock_attack.gd" id="13_clock"]
 [ext_resource type="Script" path="res://scripts/characters/enemies/boss/attacks/frozen_zone_attack.gd" id="14_frozen"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemies/SoldierA_Sword.tscn" id="inv_SoldierA_Sword"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemies/Slime.tscn" id="inv_Slime"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemies/SoldierB_Revolver.tscn" id="inv_SoldierB_Revolver"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemies/Priest.tscn" id="inv_Priest"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemies/Charger.tscn" id="inv_Charger"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemies/Tank.tscn" id="inv_Tank"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemies/SoldierA_Spear.tscn" id="inv_SoldierA_Spear"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemies/SoldierB_Smg.tscn" id="inv_SoldierB_Smg"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 9.0
@@ -28,6 +36,8 @@ collision_mask = 35
 script = ExtResource("1_boss")
 detection_range = 4000.0
 restrain_immune = true
+phase2_summons = Array[PackedScene]([ExtResource("inv_SoldierA_Sword"), ExtResource("inv_Slime"), ExtResource("inv_SoldierB_Revolver"), ExtResource("inv_Slime"), ExtResource("inv_Priest")])
+phase3_summons = Array[PackedScene]([ExtResource("inv_Charger"), ExtResource("inv_SoldierA_Spear"), ExtResource("inv_Tank"), ExtResource("inv_Charger"), ExtResource("inv_SoldierB_Smg")])
 telegraph_marker_color = Color(0.85, 0.55, 1, 1)
 personal_radius = 16.0
 base_speed = 120.0

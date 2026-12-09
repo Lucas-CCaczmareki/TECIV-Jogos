@@ -8,6 +8,10 @@ extends Node
 signal camera_bounds_changed(bounds: Rect2)
 
 @warning_ignore("unused_signal")
+# zoom da câmera do jogador (a Room do chefe pede mais aberto). zoom <= 0: volta ao normal
+signal camera_zoom_requested(zoom: float)
+
+@warning_ignore("unused_signal")
 # ambiente (luz geral) de um trecho: a AmbientZone avisa, a ChunkManager aplica. id = instance id da zona
 signal ambient_zone_entered(zone_id: int, color: Color, fade_time: float)
 signal ambient_zone_exited(zone_id: int, fade_time: float)

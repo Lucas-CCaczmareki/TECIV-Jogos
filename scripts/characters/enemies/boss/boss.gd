@@ -59,6 +59,22 @@ class_name Boss
 @export var crystal_window := 4.0
 @export var crystal_shield_color := Color(0.6, 0.85, 1.0)
 
+@export_group("Invocações")
+## Inimigos chamados um a um ao entrar na fase 2 (ordem da lista). Vazio: nenhum
+@export var phase2_summons: Array[PackedScene] = []
+## Inimigos chamados um a um ao entrar na fase 3
+@export var phase3_summons: Array[PackedScene] = []
+## Intervalo entre uma invocação e a próxima (s)
+@export var summon_interval := 3.5
+## Tempo do portal aberto antes do inimigo sair dele (s)
+@export var summon_portal_time := 0.9
+## Máximo de invocados vivos ao mesmo tempo (espera alguém morrer pra chamar o próximo)
+@export var max_summoned_alive := 5
+## Distância do chefe onde o portal abre (px), sempre longe do jogador
+@export var summon_distance_min := 300.0
+@export var summon_distance_max := 650.0
+## Efeito do portal (cena com Sprite2D). Vazio: só a explosão de partículas
+@export var summon_portal_scene: PackedScene = preload("res://scenes/props/ambient/VoidRift.tscn")
 @export_group("Dano recebido")
 ## Multiplicador do dano enquanto atordoado pela Investida (a principal janela de dano)
 @export var stagger_damage_mult := 1.5
@@ -88,6 +104,8 @@ var _dash_target := Vector2.INF
 var _dash_time := 0.0
 var _dash_fx_timer := 0.0
 var _dash_tries := 0
+var _summoned: Array[Enemy] = [] # invocados vivos (morrem junto com o chefe)
+var _summon_serial := 0 # troca de fase cancela a fila da fase anterior
 
 @onready var sprite: DirectionalSprite = $AnimatedSprite2D
 @onready var attacks_root: Node = $Attacks
@@ -399,6 +417,7 @@ func _on_health_changed(current: int, maximum: int) -> void:
 
 func _enter_phase(new_phase: int) -> void:
 	phase = new_phase
+	_summon_serial += 1 # para a fila de invocações da fase anterior
 	_cancel_attack()
 	_dash_target = Vector2.INF
 	if state == State.STUN:
@@ -434,6 +453,90 @@ func _end_phase_transition() -> void:
 	_begin_rest(0.5)
 	if phase == crystal_phase:
 		_spawn_crystals()
+	if phase == 2:
+		_start_summons(phase2_summons)
+	elif phase == 3:
+		_start_summons(phase3_summons)
+
+# ==============================================================================
+# INVOCAÇÕES (fases 2 e 3)
+# ==============================================================================
+# um por vez, no intervalo: abre o portal num ponto do chão longe do jogador e o inimigo sai.
+# Entram no mesmo container do chefe (o da Room), então a sala só termina quando todos morrem
+func _start_summons(list: Array[PackedScene]) -> void:
+	_summon_serial += 1
+	var serial := _summon_serial
+	for scene in list:
+		if scene == null:
+			continue
+		while _alive_summons() >= max_summoned_alive:
+			await get_tree().create_timer(0.5, false).timeout
+			if serial != _summon_serial or state == State.DEAD or not is_inside_tree():
+				return
+		var point := _summon_point()
+		_open_portal(point)
+		await get_tree().create_timer(summon_portal_time, false).timeout
+		if serial != _summon_serial or state == State.DEAD or not is_inside_tree():
+			return
+		_summon(scene, point)
+		await get_tree().create_timer(summon_interval, false).timeout
+		if serial != _summon_serial or state == State.DEAD or not is_inside_tree():
+			return
+
+func _alive_summons() -> int:
+	_summoned = _summoned.filter(func(e): return is_instance_valid(e) and not e.is_queued_for_deletion() and e.state != State.DEAD)
+	return _summoned.size()
+
+# ponto na malha de navegação, a uma distância do chefe e afastado do jogador
+func _summon_point() -> Vector2:
+	var map := get_world_2d().navigation_map
+	var player := _player()
+	var best := global_position
+	for i in 12:
+		var dir := Vector2.RIGHT.rotated(randf() * TAU)
+		var p := NavigationServer2D.map_get_closest_point(map, global_position + dir * randf_range(summon_distance_min, summon_distance_max))
+		if player == null or p.distance_to(player.global_position) > 350.0:
+			return p
+		best = p
+	return best
+
+func _open_portal(at: Vector2) -> void:
+	SkillFX.burst(fx_parent(), at, Color(0.75, 0.55, 1.0), 18, 200.0)
+	if summon_portal_scene == null:
+		return
+	var portal := summon_portal_scene.instantiate() as Node2D
+	fx_parent().add_child(portal)
+	portal.global_position = at
+	var full := portal.scale
+	portal.scale = full * 0.1
+	var tween := portal.create_tween()
+	tween.tween_property(portal, "scale", full, summon_portal_time * 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(summon_portal_time * 0.6)
+	tween.tween_property(portal, "modulate:a", 0.0, 0.5)
+	tween.tween_callback(portal.queue_free)
+
+func _summon(scene: PackedScene, at: Vector2) -> void:
+	var enemy := scene.instantiate() as Enemy
+	if enemy == null:
+		return
+	get_parent().add_child(enemy)
+	enemy.global_position = at
+	_summoned.append(enemy)
+	SkillFX.burst(fx_parent(), at, Color(0.75, 0.55, 1.0), 24, 260.0)
+
+# mata os invocados e tudo que nasceu deles na sala (filhos do slime), sem drop nem divisão
+func _kill_summons() -> void:
+	var targets: Array = _summoned.duplicate()
+	for node in get_parent().get_children():
+		if node is Enemy and node != self and not node in targets:
+			targets.append(node)
+	for enemy in targets:
+		if is_instance_valid(enemy) and enemy.state != State.DEAD:
+			if "split_generation" in enemy:
+				enemy.split_generation = enemy.max_splits
+			enemy.drop_table = null
+			enemy.health.take_damage(enemy.health.health + 100000)
+	_summoned.clear()
 
 # ==============================================================================
 # CRISTAIS DE ANCORAGEM (fase 3)
@@ -515,6 +618,8 @@ func stagger(duration: float) -> void:
 
 func _on_died() -> void:
 	_phase_timer.stop()
+	_summon_serial += 1
+	_kill_summons()
 	Events.boss_defeated.emit()
 	SkillFX.burst(fx_parent(), global_position, Color(0.75, 0.55, 1.0), 48, 420.0)
 	super()
