@@ -21,7 +21,7 @@ var slow_mult := 0.5
 var dissipate_cost := 15.0
 var color := Color(0.55, 0.85, 1.0)
 ## Balas devolvidas
-var return_speed := 520.0
+var return_speed := 380.0
 var return_damage_cap := 25.0
 ## Quem cria passa a função que dispara as balas devolvidas: func(origin, angle, damage)
 var fire_back: Callable

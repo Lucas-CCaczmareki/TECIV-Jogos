@@ -8,7 +8,7 @@ extends BossAttack
 ## Aviso: o ponteiro aparece fino no ângulo inicial (s)
 @export var windup := 0.9
 ## Tempo da volta completa, por fase (fase 1, 2, 3; só entra a partir da 2)
-@export var sweep_time_by_phase: Array[float] = [4.0, 4.0, 3.2]
+@export var sweep_time_by_phase: Array[float] = [7.0, 7.0, 5.5]
 ## Quanto o ponteiro gira (graus); 360 = uma volta
 @export var sweep_deg := 360.0
 @export var length := 2600.0

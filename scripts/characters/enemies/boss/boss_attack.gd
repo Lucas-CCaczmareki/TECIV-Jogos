@@ -95,10 +95,26 @@ func spawn_bullet(origin: Vector2, angle: float, speed: float, damage: float, kn
 	bullet.modulate = tint
 	bullet.scale = Vector2.ONE * BULLET_SCALE
 	bullet.z_index = 1 # por cima dos personagens: o sprite grande do Rei esconderia a saída
+	_add_halo(bullet)
 	boss.fx_parent().add_child(bullet)
 	# nasce um pouco à frente do corpo, não no meio dele
 	bullet.global_position = origin + Vector2.RIGHT.rotated(angle) * BULLET_FORWARD
 	return bullet
+
+# contorno escuro + brilho claro atrás da bala: o sprite pequeno some no chão do castelo
+func _add_halo(bullet: Node2D) -> void:
+	var body := bullet.get_node_or_null("Area2D")
+	if body == null:
+		return
+	for layer: Array in [[7.0, Color(0, 0, 0, 0.55)], [5.0, Color(1.6, 1.6, 1.6, 0.55)]]:
+		var circle := Polygon2D.new()
+		var points := PackedVector2Array()
+		for i in 16:
+			points.append(Vector2.RIGHT.rotated(TAU * i / 16.0) * float(layer[0]))
+		circle.polygon = points
+		circle.color = layer[1]
+		body.add_child(circle)
+		body.move_child(circle, 0) # desenha antes do sprite (fica atrás)
 
 ## Valor da fase atual numa lista exportada (fase 1 = índice 0; lista curta repete o último)
 func by_phase(values: Array):

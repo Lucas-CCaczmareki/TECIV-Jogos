@@ -24,7 +24,7 @@ size = Vector2(36, 46)
 [node name="Boss" type="CharacterBody2D" node_paths=PackedStringArray("damage_flash_target")]
 scale = Vector2(1.1, 1.1)
 collision_layer = 32
-collision_mask = 43
+collision_mask = 35
 script = ExtResource("1_boss")
 detection_range = 4000.0
 restrain_immune = true

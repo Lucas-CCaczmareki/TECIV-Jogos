@@ -19,7 +19,7 @@ extends BossAttack
 @export var knockback := 900.0
 ## Meia largura da faixa de perigo (px do mundo)
 @export var lane_radius := 90.0
-@export var lane_color := Color(1.0, 0.3, 0.25, 0.35)
+@export var lane_color := Color(1.0, 0.85, 0.3, 0.55)
 
 var _hitbox: Hitbox
 var _lane: Line2D
@@ -29,7 +29,7 @@ var _charging := false
 var _hit_wall := false
 
 func _perform() -> void:
-	var aim := boss.nearest_target()
+	var aim := boss.charge_target()
 	if aim == null:
 		return
 	_ensure_nodes()

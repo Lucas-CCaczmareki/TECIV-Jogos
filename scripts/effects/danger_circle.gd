@@ -31,9 +31,10 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var k := _time / duration if duration > 0.0 else 1.0
-	draw_circle(Vector2.ZERO, radius, Color(color, 0.16))
-	draw_circle(Vector2.ZERO, radius * k, Color(color, 0.32))
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(color, 0.9), 4.0)
+	draw_circle(Vector2.ZERO, radius, Color(color, 0.22))
+	draw_circle(Vector2.ZERO, radius * k, Color(color, 0.42))
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(0, 0, 0, 0.6), 9.0) # contorno escuro: destaca no chão
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(color, 1.0), 5.0)
 
 func _exit_tree() -> void:
 	Events.enemy_attack_ended.emit(get_instance_id())

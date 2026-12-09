@@ -19,7 +19,7 @@ extends BossAttack
 @export var recovery := 0.4
 
 @export_group("Balas")
-@export var bullet_speed := 550.0
+@export var bullet_speed := 380.0
 @export var bullet_damage := 20.0
 @export var bullet_knockback := 250.0
 @export var bullet_lifetime := 4.0

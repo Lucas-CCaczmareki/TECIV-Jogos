@@ -16,7 +16,7 @@ extends BossAttack
 @export var glow_color := Color(2.0, 1.75, 0.7)
 
 @export_group("Balas")
-@export var bullet_speed := 280.0
+@export var bullet_speed := 220.0
 @export var bullet_damage := 20.0
 @export var bullet_knockback := 200.0
 @export var bullet_lifetime := 9.0

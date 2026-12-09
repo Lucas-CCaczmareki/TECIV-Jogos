@@ -20,7 +20,7 @@ extends BossAttack
 @export var recovery := 0.4
 
 @export_group("Balas devolvidas")
-@export var return_speed := 520.0
+@export var return_speed := 380.0
 @export var return_damage_cap := 25.0
 @export var return_tint := Color(0.6, 0.9, 1.6)
 @export_group("")

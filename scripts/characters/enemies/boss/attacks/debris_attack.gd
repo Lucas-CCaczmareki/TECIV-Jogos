@@ -20,7 +20,7 @@ extends BossAttack
 @export var windup := 0.4
 ## Parado depois das explosões (s)
 @export var recovery := 0.5
-@export var circle_color := Color(1.0, 0.45, 0.25)
+@export var circle_color := Color(1.0, 0.8, 0.25)
 
 var _circles: Array[DangerCircle] = []
 

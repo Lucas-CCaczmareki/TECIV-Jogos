@@ -32,8 +32,22 @@ class_name Boss
 @export_group("Ritmo")
 ## Tempo (s) se reposicionando entre ataques, por fase
 @export var rest_time_by_phase: Array[float] = [1.6, 1.2, 0.9]
-## Distância (px do mundo) que tenta manter do alvo entre ataques
-@export var preferred_distance := 520.0
+## Distância (px do mundo) que tenta manter do jogador entre ataques
+@export var preferred_distance := 650.0
+## Fora desta faixa de distância do jogador, a posição é ruim e ele se reposiciona
+@export var min_distance := 320.0
+@export var max_distance := 1150.0
+
+@export_group("Reposicionamento (avanço rápido)")
+## Velocidade do avanço que reposiciona (não causa dano)
+@export var dash_speed := 1300.0
+## Chance de se reposicionar no começo de cada descanso, mesmo numa posição boa
+@export_range(0.0, 1.0) var dash_chance := 0.5
+## Ângulo (graus) que gira em volta do jogador: flanqueia em vez de ir direto
+@export var flank_angle_min := 50.0
+@export var flank_angle_max := 120.0
+## Distância mínima das paredes e pilares pra posição contar como boa (px do mundo)
+@export var wall_clearance := 170.0
 
 @export_group("Cristais de Ancoragem")
 ## Fase em que os cristais aparecem (nos Marker2D do grupo "boss_crystal_point")
@@ -69,6 +83,11 @@ var _sprite_tween: Tween
 var _crystals: Array[BossCrystal] = []
 var _window_timer := 0.0
 var _crystal_bubble: ShieldBubble
+var _rest_fresh := false # o descanso acabou de começar (decide se reposiciona)
+var _dash_target := Vector2.INF
+var _dash_time := 0.0
+var _dash_fx_timer := 0.0
+var _dash_tries := 0
 
 @onready var sprite: DirectionalSprite = $AnimatedSprite2D
 @onready var attacks_root: Node = $Attacks
@@ -93,7 +112,7 @@ func _engage() -> void:
 		return
 	_engaged = true
 	state = State.CHASE
-	_rest_timer = _rest_time()
+	_begin_rest(_rest_time())
 	Events.boss_started.emit(boss_name, health.max_health)
 	Events.boss_health_changed.emit(health.health, health.max_health)
 	_say(0)
@@ -117,11 +136,10 @@ func _update_movement(delta: float) -> void:
 		State.CHASE:
 			if _transitioning or target == null:
 				move_velocity = Vector2.ZERO
+			elif _dash_target.is_finite():
+				_update_dash(delta)
 			else:
-				_reposition()
-				_rest_timer -= delta
-				if _rest_timer <= 0.0:
-					_start_attack()
+				_update_rest(delta)
 		State.ATTACK:
 			move_velocity = attack_velocity
 		State.STUN:
@@ -130,20 +148,98 @@ func _update_movement(delta: float) -> void:
 			if _stun_timer <= 0.0:
 				_has_path_target = false
 				state = State.CHASE
-				_rest_timer = _rest_time() * 0.5
+				_begin_rest(_rest_time() * 0.5)
 		_:
 			move_velocity = Vector2.ZERO
 	_update_animation()
 
-# fica a uma distância média do alvo: nem colado, nem longe demais
-func _reposition() -> void:
-	var away := global_position - target.global_position
-	var distance := away.length()
-	if absf(distance - preferred_distance) < 120.0:
-		move_velocity = Vector2.ZERO
+# ==============================================================================
+# DESCANSO E REPOSICIONAMENTO
+# ==============================================================================
+# Entre ataques fica parado, virado pro jogador. No começo do descanso avança rápido pra um
+# flanco se a posição está ruim (perto/longe demais, sem linha de visão, colado na parede) ou,
+# às vezes, só pra mudar o ângulo. Antes de atacar confere de novo
+func _begin_rest(time: float) -> void:
+	_rest_timer = time
+	_rest_fresh = true
+	_dash_tries = 0
+
+func _update_rest(delta: float) -> void:
+	move_velocity = Vector2.ZERO
+	if _rest_fresh:
+		_rest_fresh = false
+		if _bad_position() or randf() < dash_chance:
+			_start_dash()
+			return
+	_rest_timer -= delta
+	if _rest_timer > 0.0:
 		return
-	var dir := away / distance if distance > 1.0 else Vector2.DOWN
-	_move_toward(target.global_position + dir * preferred_distance)
+	if _dash_tries < 2 and _bad_position() and _start_dash():
+		_rest_timer = 0.2
+		return
+	_start_attack()
+
+func _bad_position() -> bool:
+	var player := _player()
+	if player == null:
+		return false
+	var distance := global_position.distance_to(player.global_position)
+	return distance < min_distance or distance > max_distance \
+		or not _clear_line(muzzle_position(), player.global_position) \
+		or _near_wall(global_position)
+
+func _player() -> Node2D:
+	return get_tree().get_first_node_in_group("player") as Node2D
+
+func _clear_line(from: Vector2, to: Vector2) -> bool:
+	var query := PhysicsRayQueryParameters2D.create(from, to, 1)
+	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
+func _near_wall(point: Vector2) -> bool:
+	for dir: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		if not _clear_line(point, point + dir * wall_clearance):
+			return true
+	return false
+
+## Escolhe um ponto de flanco em volta do jogador e avança até ele. false = nenhum ponto bom
+func _start_dash() -> bool:
+	_dash_tries += 1
+	var player := _player()
+	if player == null:
+		return false
+	var map := get_world_2d().navigation_map
+	if NavigationServer2D.map_get_iteration_id(map) == 0:
+		return false
+	var away := (global_position - player.global_position).angle()
+	for i in 16:
+		var side := 1.0 if randf() < 0.5 else -1.0
+		var angle := away + side * deg_to_rad(randf_range(flank_angle_min, flank_angle_max))
+		var point := player.global_position + Vector2.RIGHT.rotated(angle) * preferred_distance * randf_range(0.85, 1.15)
+		var snapped := NavigationServer2D.map_get_closest_point(map, point)
+		if snapped.distance_to(point) > 40.0 or snapped.distance_to(global_position) < 250.0:
+			continue
+		if _near_wall(snapped) or not _clear_line(snapped + Vector2(0, -30) * global_scale, player.global_position):
+			continue
+		_dash_target = snapped
+		_dash_time = 0.0
+		_has_path_target = false
+		fx.flash(Color(1.6, 1.3, 2.2), 0.25)
+		return true
+	return false
+
+func _update_dash(delta: float) -> void:
+	_dash_time += delta
+	move_velocity = _nav_velocity(_dash_target, dash_speed)
+	_dash_fx_timer -= delta
+	if _dash_fx_timer <= 0.0:
+		_dash_fx_timer = 0.05
+		SkillFX.burst(fx_parent(), global_position + Vector2(0, -20) * global_scale, Color(0.6, 0.4, 1.0, 0.8), 6, 90.0)
+	var arrived := global_position.distance_to(_dash_target) < 50.0
+	var stuck := _dash_time > 0.25 and move_velocity == Vector2.ZERO
+	if arrived or stuck or _dash_time > 1.5:
+		_dash_target = Vector2.INF
+		move_velocity = Vector2.ZERO
+		_has_path_target = false
 
 func _update_animation() -> void:
 	var moving := move_velocity.length() > 5.0
@@ -162,7 +258,7 @@ func _rest_time() -> float:
 func _start_attack() -> void:
 	var attack := _pick_attack()
 	if attack == null:
-		_rest_timer = _rest_time() # nenhum liberado agora: reposiciona mais um pouco
+		_begin_rest(_rest_time()) # nenhum liberado agora: descansa mais um pouco
 		return
 	_run_attack(attack)
 
@@ -194,7 +290,7 @@ func _run_attack(attack: BossAttack) -> void:
 	if state == State.ATTACK:
 		state = State.CHASE
 		_has_path_target = false
-		_rest_timer = _rest_time()
+		_begin_rest(_rest_time())
 
 # sorteio por peso entre os liberados; evita repetir o último se houver outro
 func _pick_attack() -> BossAttack:
@@ -229,7 +325,7 @@ func _cancel_attack() -> void:
 	if state == State.ATTACK:
 		state = State.CHASE
 		_has_path_target = false
-		_rest_timer = _rest_time()
+		_begin_rest(_rest_time())
 
 # ==============================================================================
 # APOIO AOS ATAQUES (BossAttack)
@@ -264,9 +360,17 @@ func _pick_target() -> Node2D:
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	return player if player else super()
 
-## Quem estiver mais perto, jogador ou lobo (a Investida usa: o lobo serve de isca)
-func nearest_target() -> Node2D:
-	return super._pick_target()
+## Alvo da Investida: o jogador, ou o lobo quando ele foi deixado de isca (Ficar parado ou
+## Mover pelo menu) e está mais perto. O Atrair também vale
+func charge_target() -> Node2D:
+	if is_instance_valid(taunt_target):
+		return taunt_target
+	var player := _player()
+	var wolf := get_tree().get_first_node_in_group("companion") as Companion
+	if wolf and (wolf.state == Companion.State.HOLD or wolf.state == Companion.State.COMMANDED) \
+			and (player == null or global_position.distance_to(wolf.global_position) < global_position.distance_to(player.global_position)):
+		return wolf
+	return player
 
 ## Pose de preparação (o Rei se ergue): sem animação de ataque na arte, o sprite sobe um pouco
 func windup_pose(time: float) -> void:
@@ -296,6 +400,7 @@ func _on_health_changed(current: int, maximum: int) -> void:
 func _enter_phase(new_phase: int) -> void:
 	phase = new_phase
 	_cancel_attack()
+	_dash_target = Vector2.INF
 	if state == State.STUN:
 		state = State.CHASE
 	_transitioning = true
@@ -326,7 +431,7 @@ func _end_phase_transition() -> void:
 	if state == State.DEAD:
 		return
 	hurtbox.set_detectable(true)
-	_rest_timer = 0.5
+	_begin_rest(0.5)
 	if phase == crystal_phase:
 		_spawn_crystals()
 

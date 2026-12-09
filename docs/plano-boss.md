@@ -248,6 +248,23 @@ Cada ataque tem um script em `scripts/characters/enemies/boss/attacks/` e um nó
   - **Dano no boss:** ×1,5 atordoado pela Investida, ×0,2 com cristal de pé, Pulso temporal limitado a 120.
 - O `README.md` marca G8 e G9 como feitos.
 
+## Ajustes depois do primeiro teste
+- **Movimento:**
+  - O Rei não anda mais atrás do alvo. Entre ataques fica parado, virado para o jogador.
+  - Ele se reposiciona com um avanço rápido, que não causa dano, para um ponto de flanco em volta do jogador (50–120° de giro, ~650 px).
+  - Ele avança quando a posição está ruim (perto ou longe demais, sem linha de visão, colado na parede) e às vezes sem motivo (`dash_chance`).
+  - O corpo não colide mais com o lobo (máscara 35).
+- **Alvos:**
+  - Os ataques focam o jogador.
+  - A Investida só mira o lobo se ele foi deixado de isca (Ficar parado ou Mover) e está mais perto, ou se usou o Atrair.
+- **Ritmo:**
+  - Projéteis mais lentos: leque 380, decreto 220, balas devolvidas 380.
+  - O Relógio varre em 7 s (5,5 s na fase 3).
+- **Visibilidade:**
+  - As balas ganharam contorno escuro e brilho.
+  - Círculos de escombros e faixa da Investida em amarelo, com borda escura.
+- **Cristais:** nascem nos SpawnPoints Norte, Sudeste e Sudoeste da Room, perto do centro.
+
 ## Pendências
 - **Música:** `Events.boss_started` e `boss_phase_changed` já existem; falta o sistema de áudio (uma faixa por fase) e os rugidos.
 - **Arte:**
