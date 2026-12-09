@@ -7,5 +7,5 @@
 script = ExtResource("1_data")
 speaker = "Lobo"
 images = Array[Texture2D]([ExtResource("img_0")])
-lines = Array[String](["...Passos. Faz tempo que ninguém desce até aqui.", "Me trancaram nesta cela. Sozinho, você não atravessa estas ruínas... e eu não saio daqui sem ajuda.", "Abra a cela e eu luto ao seu lado. O que me diz?"])
+lines = Array[String](["...Passos. Faz tempo que ninguém desce até aqui.", "Me trancaram nesta cela. Você não consegue sair daqui sozinho... Um mecanismo te impede.", "Se você abrir minha cela, eu lhe emprestarei meu poder e te ajudarei a recuperar o artefato. O que me diz?"])
 question = "Aliar-se ao Lobo?"

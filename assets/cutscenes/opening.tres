@@ -8,12 +8,12 @@
 [sub_resource type="Resource" id="page_1"]
 script = ExtResource("2_page")
 image = ExtResource("img_1")
-text = "(texto da cena 1 - a definir)"
+text = "O Rei lhe deu uma ordem: entrar na torre e trazer o artefato capaz de controlar o tempo, a vida e a morte. Quando o aventureiro chegou lá, encontrou uma versão já corrompida do Rei, no futuro. Ele havia perdido a sanidade e usado poder demais do artefato, o que trouxe destruição para o reino. O aventureiro foi deixado num calabouço para morrer."
 
 [sub_resource type="Resource" id="page_2"]
 script = ExtResource("2_page")
 image = ExtResource("img_2")
-text = "(texto da cena 2 - a definir)"
+text = "Dentro da torre, porém, ninguém morre de verdade: as almas ficam presas e os corpos despertam de novo. Ele abriu os olhos na escuridão, sem carne, ainda com a armadura da expedição."
 
 [resource]
 script = ExtResource("1_data")
