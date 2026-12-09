@@ -520,6 +520,11 @@ func recall() -> void:
 	if brain and in_combat():
 		brain.force_recall() # em combate: volta e fica um tempo com o jogador antes de agir
 	if not can_reach_player():
+		var zone := NoTeleportZone.blocking(get_tree(), self, player)
+		if zone != null: # trecho que o lobo tem que passar andando
+			if zone.blocked_notice != "":
+				Events.progress_notice.emit(zone.blocked_notice)
+			return
 		summon_to_player(true)
 
 ## Teleporta pra perto do jogador, num ponto da malha alcançável a pé a partir dele
@@ -578,7 +583,7 @@ func _on_room_started(_room_id: StringName) -> void:
 			return
 		if NavigationServer2D.map_get_iteration_id(map) != iteration:
 			break
-	if not can_reach_player():
+	if not can_reach_player() and NoTeleportZone.blocking(get_tree(), self, player) == null:
 		summon_to_player()
 
 # ==============================================================================
@@ -742,7 +747,8 @@ func _update_hold_marker(delta: float) -> void:
 	if not holding:
 		_hold_time = 0.0
 		# seguindo sem caminho até o jogador: "Chamar [C]" (o C teleporta)
-		var stranded := state == State.FOLLOW and _unreachable_time >= unreachable_hint_delay
+		var stranded := state == State.FOLLOW and _unreachable_time >= unreachable_hint_delay \
+				and NoTeleportZone.blocking(get_tree(), self, player) == null # ali o C não teleporta
 		if stranded != _recall_hint.visible:
 			_recall_hint.position = hold_marker_offset - Vector2(0, 14.0 * hold_marker_size)
 			_recall_hint.set_shown(stranded)

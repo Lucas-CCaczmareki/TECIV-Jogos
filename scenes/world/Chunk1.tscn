@@ -67,6 +67,29 @@
 [ext_resource type="Script" uid="uid://cvtv4ijyeakux" path="res://scripts/characters/companion/sleeping_wolf.gd" id="e9_sleeping"]
 [ext_resource type="Script" uid="uid://dhh1htvosatv2" path="res://scripts/puzzles/hint_zone.gd" id="e11_hint"]
 [ext_resource type="PackedScene" uid="uid://rkwplteb0sku" path="res://scenes/combat/weapons/Shotgun.tscn" id="reward_shotgun"]
+[ext_resource type="Script" path="res://scripts/world/no_teleport_zone.gd" id="ntz_script"]
+[ext_resource type="Resource" path="res://resources/spawns/inimigos_chunk1.tres" id="spawn_table_c1"]
+
+[sub_resource type="RectangleShape2D" id="room_coliseum_0"]
+size = Vector2(318.251, 232.903)
+
+[sub_resource type="RectangleShape2D" id="room_coliseum2_0"]
+size = Vector2(688.191, 232.379)
+
+[sub_resource type="RectangleShape2D" id="room_coliseum3_0"]
+size = Vector2(315.885, 231.071)
+
+[sub_resource type="RectangleShape2D" id="room_coliseum4_0"]
+size = Vector2(392.197, 229.293)
+
+[sub_resource type="RectangleShape2D" id="room_coliseum4_1"]
+size = Vector2(228.781, 83.379)
+
+[sub_resource type="RectangleShape2D" id="room_coliseum5_0"]
+size = Vector2(308.265, 232.498)
+
+[sub_resource type="RectangleShape2D" id="ntz_shape"]
+size = Vector2(167, 152)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_63kva"]
 size = Vector2(39.666687, 3.4717407)
@@ -4760,9 +4783,10 @@ position = Vector2(210.59995, -8.200052)
 
 [node name="Espinhos" type="Node2D" parent="Puzzle_2" unique_id=1951968438]
 
-[node name="SpikeBarrier" parent="Puzzle_2/Espinhos" unique_id=2134173350 node_paths=PackedStringArray("pressure_plate") instance=ExtResource("14_spike")]
+[node name="SpikeBarrier" parent="Puzzle_2/Espinhos" unique_id=2134173350 node_paths=PackedStringArray("pressure_plate", "pressure_plates") instance=ExtResource("14_spike")]
 position = Vector2(134.79999, 50.39998)
 pressure_plate = NodePath("../../PressurePlate")
+pressure_plates = [NodePath("../../PressurePlate2")]
 disable_collision_for_test = false
 
 [node name="CompanionSpawnPoint" type="Marker2D" parent="Puzzle_2" unique_id=638802815]
@@ -4794,7 +4818,7 @@ scale = Vector2(0.35, 0.35)
 [node name="Puzzle_2_controler" type="Node" parent="Puzzle_2" unique_id=603630751 node_paths=PackedStringArray("elements", "doors", "checkpoint_point")]
 script = ExtResource("12_yc7dj")
 elements = [NodePath("../Lever")]
-doors = [NodePath("../Door2"), NodePath("../Door3")]
+doors = [NodePath("../Door2"), NodePath("../Door3"), NodePath("../../PortaCerca")]
 checkpoint_point = NodePath("../puzzle_2_restart")
 
 [node name="puzzle_2_restart" type="Marker2D" parent="Puzzle_2" unique_id=1006654884]
@@ -4827,9 +4851,17 @@ hints = Array[String](["Os espinhos baixam enquanto alguém fica em cima da plac
 visible = false
 shape = SubResource("e11_DicasCela_shape")
 
+[node name="SemTeleporteEspinhos" type="Area2D" parent="."]
+position = Vector2(366.5, -330)
+script = ExtResource("ntz_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SemTeleporteEspinhos"]
+shape = SubResource("ntz_shape")
+
 [node name="PortaCerca" parent="." unique_id=164162555 instance=ExtResource("4_door_scene")]
 position = Vector2(-38, -347.2)
 sprite_frames = ExtResource("13_cvk0h")
+player_can_open = false
 
 [node name="coliseum" type="Node2D" parent="." unique_id=1252303230]
 position = Vector2(599.60004, 32.39993)
@@ -4849,28 +4881,32 @@ entry_blockers = [NodePath("entryColiseum/CollisionShape2D")]
 exit_blockers = [NodePath("StaticBody2D2/CollisionShape2D")]
 
 [node name="RoomSpawn" type="Marker2D" parent="coliseum/Room" unique_id=558652575]
-position = Vector2(72.6535, -10.007459)
+position = Vector2(134.629, -4.003)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("2_tbnbh")
 delay = 6.0
+random_table = ExtResource("spawn_table_c1")
 
 [node name="RoomSpawn2" type="Marker2D" parent="coliseum/Room" unique_id=578207834]
-position = Vector2(-62.603394, -3.639038)
+position = Vector2(-99.872, 97.892)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("2_tbnbh")
+random_table = ExtResource("spawn_table_c1")
 
 [node name="RoomSpawn3" type="Marker2D" parent="coliseum/Room" unique_id=1193298821]
-position = Vector2(76.4222, -97.89189)
+position = Vector2(-32.872, -47.672)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("2_tbnbh")
 wave = 1
+random_table = ExtResource("spawn_table_c1")
 
 [node name="RoomSpawn4" type="Marker2D" parent="coliseum/Room" unique_id=77878331]
-position = Vector2(0, 65)
+position = Vector2(17.378, 54.223)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("2_tbnbh")
 wave = 1
 delay = 1.5
+random_table = ExtResource("spawn_table_c1")
 
 [node name="entryColiseum" type="StaticBody2D" parent="coliseum/Room" unique_id=399015080]
 position = Vector2(-174.82892, -76.60312)
@@ -4905,15 +4941,17 @@ entry_blockers = [NodePath("entryColiseum/CollisionShape2D")]
 exit_blockers = [NodePath("StaticBody2D2/CollisionShape2D")]
 
 [node name="RoomSpawn" type="Marker2D" parent="coliseum2/Room" unique_id=1624343499]
-position = Vector2(-415.88104, -66.58544)
+position = Vector2(-236.121, 1.788)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("2_tbnbh")
 delay = 6.0
+random_table = ExtResource("spawn_table_c1")
 
 [node name="RoomSpawn2" type="Marker2D" parent="coliseum2/Room" unique_id=1641592093]
-position = Vector2(-414.3979, 67.92611)
+position = Vector2(119.840, -87.589)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("2_tbnbh")
+random_table = ExtResource("spawn_table_c1")
 
 [node name="entryColiseum" type="StaticBody2D" parent="coliseum2/Room" unique_id=673900795]
 position = Vector2(15.424956, -138.08658)
@@ -4949,28 +4987,32 @@ entry_blockers = [NodePath("entryColiseum/CollisionShape2D")]
 exit_blockers = [NodePath("StaticBody2D2/CollisionShape2D")]
 
 [node name="RoomSpawn" type="Marker2D" parent="coliseum3/Room" unique_id=1480329263]
-position = Vector2(108.114105, 58.601414)
+position = Vector2(-0.783, 81.420)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("2_tbnbh")
 delay = 6.0
+random_table = ExtResource("spawn_table_c1")
 
 [node name="RoomSpawn2" type="Marker2D" parent="coliseum3/Room" unique_id=1037211813]
-position = Vector2(-45.87966, 82.86388)
+position = Vector2(-100.536, -80.330)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("23_oq1sa")
+random_table = ExtResource("spawn_table_c1")
 
 [node name="RoomSpawn3" type="Marker2D" parent="coliseum3/Room" unique_id=1071194909]
-position = Vector2(14.179966, -97.94922)
+position = Vector2(132.221, 81.420)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("2_tbnbh")
 wave = 1
+random_table = ExtResource("spawn_table_c1")
 
 [node name="RoomSpawn4" type="Marker2D" parent="coliseum3/Room" unique_id=65428600]
-position = Vector2(120.5832, -89.57288)
+position = Vector2(-100.536, 81.420)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("24_083sh")
 wave = 1
 delay = 1.5
+random_table = ExtResource("spawn_table_c1")
 
 [node name="entryColiseum" type="StaticBody2D" parent="coliseum3/Room" unique_id=43517251]
 position = Vector2(-183.87132, -10.142198)
@@ -5010,28 +5052,32 @@ entry_blockers = [NodePath("entryColiseum/CollisionShape2D")]
 exit_blockers = [NodePath("StaticBody2D2/CollisionShape2D")]
 
 [node name="RoomSpawn" type="Marker2D" parent="coliseum4/Room" unique_id=1530447063]
-position = Vector2(-103.26759, -17.179295)
+position = Vector2(210.285, 165.734)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("2_tbnbh")
 delay = 6.0
+random_table = ExtResource("spawn_table_c1")
 
 [node name="RoomSpawn2" type="Marker2D" parent="coliseum4/Room" unique_id=2136118551]
-position = Vector2(79.34898, 54.735416)
+position = Vector2(-132.887, -84.404)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("25_n765f")
+random_table = ExtResource("spawn_table_c1")
 
 [node name="RoomSpawn3" type="Marker2D" parent="coliseum4/Room" unique_id=856159683]
-position = Vector2(101.410065, -60.9535)
+position = Vector2(63.212, -21.869)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("2_tbnbh")
 wave = 1
+random_table = ExtResource("spawn_table_c1")
 
 [node name="RoomSpawn4" type="Marker2D" parent="coliseum4/Room" unique_id=195836168]
-position = Vector2(-36.063076, -87.27005)
+position = Vector2(210.285, -84.404)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("23_oq1sa")
 wave = 1
 delay = 1.5
+random_table = ExtResource("spawn_table_c1")
 
 [node name="entryColiseum" type="StaticBody2D" parent="coliseum4/Room" unique_id=942626636]
 position = Vector2(-169.0423, -6.4963064)
@@ -5070,28 +5116,32 @@ exit_doors = [NodePath("../Door")]
 entry_blockers = [NodePath("entryColiseum/CollisionShape2D")]
 
 [node name="RoomSpawn" type="Marker2D" parent="coliseum5/Room" unique_id=479383896]
-position = Vector2(77.836945, -28.335659)
+position = Vector2(-119.260, -3.996)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("2_tbnbh")
 delay = 6.0
+random_table = ExtResource("spawn_table_c1")
 
 [node name="RoomSpawn2" type="Marker2D" parent="coliseum5/Room" unique_id=2052177375]
-position = Vector2(-81.11218, -32.150078)
+position = Vector2(111.939, 68.659)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("25_n765f")
+random_table = ExtResource("spawn_table_c1")
 
 [node name="RoomSpawn3" type="Marker2D" parent="coliseum5/Room" unique_id=302669088]
-position = Vector2(-1.9266586, -86.09679)
+position = Vector2(50.286, -62.120)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("24_083sh")
 wave = 1
+random_table = ExtResource("spawn_table_c1")
 
 [node name="RoomSpawn4" type="Marker2D" parent="coliseum5/Room" unique_id=969285021]
-position = Vector2(93.25015, 65.026695)
+position = Vector2(-11.367, 54.128)
 script = ExtResource("12_7kpyh")
 scene = ExtResource("2_tbnbh")
 wave = 1
 delay = 1.5
+random_table = ExtResource("spawn_table_c1")
 
 [node name="entryColiseum" type="StaticBody2D" parent="coliseum5/Room" unique_id=108470826]
 position = Vector2(-2.889968, 128.60025)
@@ -5761,5 +5811,149 @@ position = Vector2(183.8, -308.2)
 [node name="Clock" parent="." unique_id=1666641637 instance=ExtResource("67_r6yvp")]
 position = Vector2(209.4, -491.2)
 scale = Vector2(0.5, 0.5)
+
+[node name="CollisionShape2D" parent="coliseum/Room"]
+position = Vector2(0.628, 3.275)
+shape = SubResource("room_coliseum_0")
+
+[node name="Norte" parent="coliseum/Room/SpawnPoints"]
+position = Vector2(134.629, -4.003)
+
+[node name="Nordeste" parent="coliseum/Room/SpawnPoints"]
+position = Vector2(-99.872, 97.892)
+
+[node name="Leste" parent="coliseum/Room/SpawnPoints"]
+position = Vector2(-32.872, -47.672)
+
+[node name="Sudeste" parent="coliseum/Room/SpawnPoints"]
+position = Vector2(17.378, 54.223)
+
+[node name="Sul" parent="coliseum/Room/SpawnPoints"]
+position = Vector2(134.629, 97.892)
+
+[node name="Sudoeste" parent="coliseum/Room/SpawnPoints"]
+position = Vector2(117.879, -91.342)
+
+[node name="Oeste" parent="coliseum/Room/SpawnPoints"]
+position = Vector2(34.128, -18.559)
+
+[node name="Noroeste" parent="coliseum/Room/SpawnPoints"]
+position = Vector2(-83.122, -4.003)
+
+[node name="CollisionShape2D" parent="coliseum2/Room"]
+position = Vector2(-164.929, 1.788)
+shape = SubResource("room_coliseum2_0")
+
+[node name="Norte" parent="coliseum2/Room/SpawnPoints"]
+position = Vector2(-236.121, 1.788)
+
+[node name="Nordeste" parent="coliseum2/Room/SpawnPoints"]
+position = Vector2(119.840, -87.589)
+
+[node name="Leste" parent="coliseum2/Room/SpawnPoints"]
+position = Vector2(119.840, 91.164)
+
+[node name="Sudeste" parent="coliseum2/Room/SpawnPoints"]
+position = Vector2(-46.275, -16.088)
+
+[node name="Sul" parent="coliseum2/Room/SpawnPoints"]
+position = Vector2(-402.236, 1.788)
+
+[node name="Sudoeste" parent="coliseum2/Room/SpawnPoints"]
+position = Vector2(-307.313, -87.589)
+
+[node name="Oeste" parent="coliseum2/Room/SpawnPoints"]
+position = Vector2(-307.313, 91.164)
+
+[node name="Noroeste" parent="coliseum2/Room/SpawnPoints"]
+position = Vector2(72.379, 1.788)
+
+[node name="CollisionShape2D" parent="coliseum3/Room"]
+position = Vector2(-0.783, 0.545)
+shape = SubResource("room_coliseum3_0")
+
+[node name="Norte" parent="coliseum3/Room/SpawnPoints"]
+position = Vector2(-0.783, 81.420)
+
+[node name="Nordeste" parent="coliseum3/Room/SpawnPoints"]
+position = Vector2(-100.536, -80.330)
+
+[node name="Leste" parent="coliseum3/Room/SpawnPoints"]
+position = Vector2(132.221, 81.420)
+
+[node name="Sudeste" parent="coliseum3/Room/SpawnPoints"]
+position = Vector2(-100.536, 81.420)
+
+[node name="Sul" parent="coliseum3/Room/SpawnPoints"]
+position = Vector2(65.719, 58.313)
+
+[node name="Sudoeste" parent="coliseum3/Room/SpawnPoints"]
+position = Vector2(-50.659, 58.313)
+
+[node name="Oeste" parent="coliseum3/Room/SpawnPoints"]
+position = Vector2(32.468, 58.313)
+
+[node name="Noroeste" parent="coliseum3/Room/SpawnPoints"]
+position = Vector2(98.970, 58.313)
+
+[node name="CollisionShape2D" parent="coliseum4/Room"]
+position = Vector2(38.699, -1.025)
+shape = SubResource("room_coliseum4_0")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="coliseum4/Room"]
+position = Vector2(120.407, 155.312)
+shape = SubResource("room_coliseum4_1")
+
+[node name="Norte" parent="coliseum4/Room/SpawnPoints"]
+position = Vector2(210.285, 165.734)
+
+[node name="Nordeste" parent="coliseum4/Room/SpawnPoints"]
+position = Vector2(-132.887, -84.404)
+
+[node name="Leste" parent="coliseum4/Room/SpawnPoints"]
+position = Vector2(63.212, -21.869)
+
+[node name="Sudeste" parent="coliseum4/Room/SpawnPoints"]
+position = Vector2(210.285, -84.404)
+
+[node name="Sul" parent="coliseum4/Room/SpawnPoints"]
+position = Vector2(30.529, 165.734)
+
+[node name="Sudoeste" parent="coliseum4/Room/SpawnPoints"]
+position = Vector2(-100.204, 82.355)
+
+[node name="Oeste" parent="coliseum4/Room/SpawnPoints"]
+position = Vector2(161.261, 40.665)
+
+[node name="Noroeste" parent="coliseum4/Room/SpawnPoints"]
+position = Vector2(-34.837, -84.404)
+
+[node name="CollisionShape2D" parent="coliseum5/Room"]
+position = Vector2(-3.661, 3.270)
+shape = SubResource("room_coliseum5_0")
+
+[node name="Norte" parent="coliseum5/Room/SpawnPoints"]
+position = Vector2(-119.260, -3.996)
+
+[node name="Nordeste" parent="coliseum5/Room/SpawnPoints"]
+position = Vector2(111.939, 68.659)
+
+[node name="Leste" parent="coliseum5/Room/SpawnPoints"]
+position = Vector2(50.286, -62.120)
+
+[node name="Sudeste" parent="coliseum5/Room/SpawnPoints"]
+position = Vector2(-11.367, 54.128)
+
+[node name="Sul" parent="coliseum5/Room/SpawnPoints"]
+position = Vector2(-103.847, 83.191)
+
+[node name="Sudoeste" parent="coliseum5/Room/SpawnPoints"]
+position = Vector2(-42.194, -62.120)
+
+[node name="Oeste" parent="coliseum5/Room/SpawnPoints"]
+position = Vector2(50.286, 10.535)
+
+[node name="Noroeste" parent="coliseum5/Room/SpawnPoints"]
+position = Vector2(111.939, -33.058)
 
 [connection signal="player_fell" from="Puzzle_1/SewerHazard" to="Puzzle_1/Puzzle_1_controler" method="_on_player_fell"]

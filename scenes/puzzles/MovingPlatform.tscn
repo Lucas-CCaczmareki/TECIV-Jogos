@@ -26,7 +26,7 @@ shape = SubResource("RectangleShape2D_body")
 
 [node name="RideZone" type="Area2D" parent="PathFollow2D/Body" unique_id=1413845242]
 collision_layer = 0
-collision_mask = 10
+collision_mask = 42
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PathFollow2D/Body/RideZone" unique_id=1296109031]
 shape = SubResource("RectangleShape2D_ride")

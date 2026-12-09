@@ -116,6 +116,16 @@ func _update_movement(delta: float) -> void:
 func _update_position(delta: float) -> void:
 	if not is_instance_valid(target):
 		return
+	if is_riding_platform(): # vai junto com a plataforma: não anda (cairia), só mira de onde está
+		move_velocity = Vector2.ZERO
+		_clear_spot()
+		var dir := _pick_shot_dir()
+		if dir != Vector2.ZERO:
+			_aim_dir = dir
+			_aim_weapon(dir)
+			if _cooldown <= 0.0:
+				_start_aim()
+		return
 	var too_close := global_position.distance_to(target.global_position) < flee_distance
 	if _has_spot():
 		_move_to_spot(delta)

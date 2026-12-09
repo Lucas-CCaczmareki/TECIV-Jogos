@@ -505,6 +505,13 @@ func _cancel_attack() -> void:
 ## Começa o aviso. duration < 0 = usa telegraph_time. Com tempo 0 golpeia na hora.
 ## hit_delay: quanto o dano demora depois do golpe sair (ex: frame de impacto da animação);
 ## só entra no tempo avisado pelo Events, o "!" dura duration
+## Em cima de uma plataforma móvel (esgoto): quem anda pela malha sairia dela e cairia
+func is_riding_platform() -> bool:
+	for node in get_tree().get_nodes_in_group(&"sewer_platforms"):
+		if node.has_method("carries") and node.carries(self):
+			return true
+	return false
+
 func _start_telegraph(from: Vector2, to: Vector2, radius: float, duration := -1.0, hit_delay := 0.0) -> void:
 	var time := telegraph_time if duration < 0.0 else duration
 	_threat_active = true

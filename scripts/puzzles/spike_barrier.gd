@@ -2,6 +2,8 @@ extends Node2D
 class_name SpikeBarrier
 
 @export var pressure_plate: PressurePlate
+## Placas extras: os espinhos baixam com qualquer uma pressionada (junto com a de cima)
+@export var pressure_plates: Array[PressurePlate] = []
 @export var collision_shape: CollisionShape2D
 @export var animated_sprite: AnimatedSprite2D
 @export var lower_when_plate_pressed := true
@@ -17,14 +19,30 @@ func _ready() -> void:
 	if animated_sprite == null:
 		push_error("SpikeBarrier '%s' precisa de animated_sprite." % name)
 
-	if pressure_plate == null: # sem placa: começa levantado e quem controla chama set_raised()
+	var plates := _plates()
+	if plates.is_empty(): # sem placa: começa levantado e quem controla chama set_raised()
 		set_raised(true)
 		return
 
-	pressure_plate.toggled.connect(_on_pressure_plate_toggled)
-	_on_pressure_plate_toggled(pressure_plate.is_active())
+	for plate in plates:
+		plate.toggled.connect(_on_pressure_plate_toggled.unbind(1))
+	_on_pressure_plate_toggled()
 
-func _on_pressure_plate_toggled(is_pressed: bool) -> void:
+func _plates() -> Array[PressurePlate]:
+	var plates: Array[PressurePlate] = []
+	if pressure_plate != null:
+		plates.append(pressure_plate)
+	for plate in pressure_plates:
+		if plate != null and not plates.has(plate):
+			plates.append(plate)
+	return plates
+
+# qualquer placa pressionada conta
+func _on_pressure_plate_toggled() -> void:
+	var is_pressed := false
+	for plate in _plates():
+		if plate.is_active():
+			is_pressed = true
 	set_raised(not is_pressed if lower_when_plate_pressed else is_pressed)
 
 func set_raised(value: bool) -> void:

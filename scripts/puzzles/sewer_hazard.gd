@@ -10,7 +10,8 @@ class_name SewerHazard
 #
 # A checagem é por frame (não por body_entered) porque o jogador pode entrar no
 # canal no ar e aterrissar na água quando a janela do airborne acaba.
-# Sem colisão física: é só uma Area2D (mask = layers do player e do lobo).
+# Sem colisão física: é só uma Area2D (mask = layers do player, do lobo e dos inimigos).
+# Inimigo (ex.: sniper numa plataforma) que cai na água morre na hora, sem drop.
 
 signal player_fell(body: Node2D)
 signal companion_fell(body: Node2D)
@@ -33,10 +34,12 @@ func _physics_process(_delta: float) -> void:
 	if not hazard_enabled or respawn_point == null:
 		return
 	for body in get_overlapping_bodies():
-		if not (body.is_in_group("player") or body.is_in_group("companion")):
+		if not (body.is_in_group("player") or body.is_in_group("companion") or body.is_in_group("enemy")):
 			continue
 		if _area_has_point(self, _feet_position(body)) and not _is_safe(body):
-			if body.is_in_group("companion"):
+			if body.is_in_group("enemy"):
+				_drown_enemy(body)
+			elif body.is_in_group("companion"):
 				_send_companion_back(body)
 			else:
 				_send_back(body)
@@ -79,6 +82,14 @@ func _send_back(body: Node2D) -> void:
 	if "move_velocity" in body:
 		body.move_velocity = Vector2.ZERO
 	player_fell.emit(body)
+
+func _drown_enemy(enemy: Node2D) -> void:
+	var health = enemy.get("health")
+	if health == null or health.health <= 0:
+		return
+	Audio.play_2d(splash_sfx, _feet_position(enemy))
+	enemy.set("drop_table", null) # caiu sozinho: não dropa
+	health.take_damage(health.health + 100000) # passa por cima de escudo
 
 # o lobo volta pro começo do desafio, num ponto seguro perto do respawn_point
 func _send_companion_back(wolf: Node2D) -> void:

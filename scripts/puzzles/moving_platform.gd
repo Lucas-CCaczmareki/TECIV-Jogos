@@ -10,7 +10,7 @@ class_name MovingPlatform
 #       └ RideZone (Area2D) detecta quem está em cima
 #
 # Como o jogo é top-down e o CharacterBody2D do jogador não é carregado sozinho,
-# a plataforma soma o próprio deslocamento a quem está na RideZone.
+# a plataforma soma o próprio deslocamento a quem está na RideZone (jogador, lobo e inimigos).
 # O SewerHazard pergunta `carries(body)` pra saber se o jogador está seguro.
 #
 # Desenhe o trajeto editando a curva do Path2D no editor (pontos A e B).

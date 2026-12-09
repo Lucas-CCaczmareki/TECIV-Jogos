@@ -195,12 +195,13 @@ func _spawn_enemy(spawn: RoomSpawn) -> void:
 		return
 
 	_pending -= 1
-	if spawn.scene == null:
+	var scene := spawn.pick_scene()
+	if scene == null:
 		push_warning("RoomSpawn '%s' sem cena." % spawn.name)
 		_check_wave_done()
 		return
 
-	var enemy: Node2D = spawn.scene.instantiate()
+	var enemy: Node2D = scene.instantiate()
 	# usa a escala da chunk (owner), ignorando a do grupo da arena, que deforma o inimigo
 	enemy_container.global_scale = (owner as Node2D).global_scale
 	enemy_container.add_child(enemy)
