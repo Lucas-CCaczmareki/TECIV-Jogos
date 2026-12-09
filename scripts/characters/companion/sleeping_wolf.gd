@@ -1,7 +1,7 @@
 extends Area2D
 class_name SleepingWolf
 
-# O lobo antes de se aliar (Chunk1): dorme preso na cela (WolfCell). Não é o Companion: só o
+# O lobo antes de se aliar (Chunk1): dorme preso na cela (sala de cima, porta Puzzle_2/CellGate). Não é o Companion: só o
 # sprite de dormir e a conversa. Fora de combate, perto dele aparece "Conversar [F]".
 # Conversa (DialogueData, via Events): falas + "Aliar-se ao Lobo?" SIM/NÃO.
 #   SIM com a chave da cela (Game.has_cell_key): cutscene do lobo e joined (a chunk abre a cela

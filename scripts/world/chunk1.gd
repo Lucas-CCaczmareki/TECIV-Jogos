@@ -4,9 +4,9 @@ extends Chunk
 
 var _companion_spawn_pending := false
 
-# o lobo começa dormindo na cela (Puzzle_2/WolfCell + SleepingWolf). A chave do esgoto
+# o lobo começa dormindo na cela (sala de cima: Puzzle_2/CellGate + SleepingWolf). A chave do esgoto
 # (Puzzle_1/PuzzleKey) é a chave da cela; a porta do esgoto não é mais trancada
-@onready var _cell := get_node_or_null("Puzzle_2/WolfCell") as WolfCell
+@onready var _cell_gate := get_node_or_null("Puzzle_2/CellGate") as Door
 @onready var _sleeping_wolf := get_node_or_null("Puzzle_2/SleepingWolf") as SleepingWolf
 
 func _ready() -> void:
@@ -18,12 +18,14 @@ func _ready() -> void:
 		add_child(slime)
 		slime.global_position = slime_spawn.global_position
 
+	if _cell_gate:
+		_cell_gate.monitoring = false # só abre por código: sem "Abrir"/"trancada" brigando com o "Conversar" do lobo
+
 	if Game.companion_met:
 		# já se aliou: cela aberta e sem o lobo dormindo (o Companion volta pela Chunk)
 		if _sleeping_wolf:
 			_sleeping_wolf.queue_free()
-		if _cell:
-			_cell.open_cell(false)
+		_open_cell(false)
 	elif _sleeping_wolf:
 		_sleeping_wolf.joined.connect(_on_wolf_joined)
 
@@ -38,6 +40,17 @@ func _ready() -> void:
 		puzzle_controller.solved.connect(_on_puzzle_2_solved)
 
 	super()
+
+## Abre a porta da cela (o lobo se aliou ou já tinha se aliado)
+func _open_cell(animate := true) -> void:
+	if _cell_gate == null:
+		return
+	_cell_gate.unlock()
+	if animate:
+		_cell_gate.open()
+	else:
+		_cell_gate.start_open = true
+		_cell_gate._apply_state(true, false)
 
 func _on_cell_key_collected(_actor: Node) -> void:
 	if Game.has_cell_key:
@@ -64,8 +77,7 @@ func _on_wolf_joined(at: Vector2) -> void:
 		return
 
 	_companion_spawn_pending = true
-	if _cell:
-		_cell.open_cell()
+	_open_cell()
 	if is_instance_valid(_sleeping_wolf):
 		_sleeping_wolf.queue_free()
 	_spawn_companion.call_deferred(scene_root, at if at != Vector2.INF else companion_spawn.global_position)
