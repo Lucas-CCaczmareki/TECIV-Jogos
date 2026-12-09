@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/props/ruins/runes_glow.png" id="1_tex"]
+[ext_resource type="Material" path="res://resources/materials/unshaded.tres" id="2_unshaded"]
+[ext_resource type="PackedScene" path="res://scenes/lights/PointLight.tscn" id="3_light"]
+
+[node name="RunasBrilho1" type="Node2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 32)
+offset = Vector2(1.5, -13.0)
+material = ExtResource("2_unshaded")
+
+[node name="Luz" parent="." instance=ExtResource("3_light")]
+position = Vector2(0, -13.0)
+light_color = Color(0.45, 0.85, 1, 1)
+intensity = 0.6
+radius = 90.0
+softness = 1.0
