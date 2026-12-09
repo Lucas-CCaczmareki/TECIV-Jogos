@@ -17,6 +17,9 @@ signal attack_finished
 @export var combo_stun_mult: Array[float] = [1.0]
 @export var combo_hitbox_mult: Array[float] = [1.0] # TODO: conferir se funciona direitinho pra todas armas
 
+## Som do golpe (E13). As armas de fogo usam os nós FireSound/ReloadSound
+@export var swing_sfx: SoundFx
+
 @export_group("Cena do Ataque")
 @export var attack_animation_prefix: String = "slash_" # prefixo das animações: slash_1, thrust_1 etc.
 @export var attack_rotation_offset: float = 0.0
@@ -155,6 +158,7 @@ func atk() -> void:
 		push_warning("MeleeWeapon: AtkScene ou Tip não configurado.")
 		return
 
+	Audio.play_2d(swing_sfx, global_position, Audio.BUS_WEAPONS)
 	# Direção vem de aim_at(), chamado pelo WeaponManager.
 	var attack_direction := global_position.direction_to(aim_point)
 
@@ -199,6 +203,7 @@ func atk() -> void:
 	slash.set_stun_duration(stun_duration * _get_combo_mult(combo_stun_mult))
 	slash.set_target_mask(target_mask)
 	slash.set_aim_point(aim_point)
+	slash.source_group = _source_group()
 	slash.set_hitbox_size_multiplier(
 	_get_combo_mult(combo_hitbox_mult)
 	)

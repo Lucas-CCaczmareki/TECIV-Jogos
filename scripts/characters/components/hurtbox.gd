@@ -10,6 +10,9 @@ signal stun_requested(duration: float)
 signal hit_blocked(hit_dir: Vector2)
 ## A proteção total (esfera do Sacerdote) ligou ou desligou
 signal guard_changed(active: bool)
+## Quem atacou (grupo: "player" / "companion"), mesmo se o golpe foi bloqueado. Só dado, sem nó
+## (aggro do inimigo)
+signal hit_by(source: StringName)
 
 var _guard_timer := 0.0 # tempo restante da proteção total (tempo de jogo)
 
@@ -24,7 +27,10 @@ func take_damage(amount: float) -> void:
 ## Golpe com direção (para onde o golpe vai). Ataques (AtkScene, Hitbox) usam esse.
 ## Devolve false se foi bloqueado: aí quem atacou não aplica empurrão nem stun.
 ## Quem chama Character.take_damage direto (Pulso temporal) passa por cima de tudo isso
-func receive_hit(amount: float, hit_dir := Vector2.ZERO) -> bool:
+## source: grupo de quem atacou ("" = desconhecido), repassado no hit_by
+func receive_hit(amount: float, hit_dir := Vector2.ZERO, source := &"") -> bool:
+	if source != &"":
+		hit_by.emit(source)
 	if blocks_hit(hit_dir):
 		hit_blocked.emit(hit_dir)
 		return false

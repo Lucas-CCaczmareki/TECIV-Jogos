@@ -6,8 +6,11 @@ class_name WolfCommandController
 # Q abre: o tempo desacelera, o jogador fica travado e passa a controlar o lobo com WASD.
 # Clique esquerdo: o lobo vai até o inimigo/alavanca sob o cursor e golpeia (gasta Vínculo).
 # Cliques durante um ataque entram numa fila (cada um já paga o seu Vínculo): o lobo ataca na
-# ordem dos cliques. Botão direito (fora da mira), fechar o menu ou um stun limpam a fila e
-# devolvem o Vínculo dos que não aconteceram; alvo que morre antes da vez é pulado e devolve.
+# ordem dos cliques. Botão direito (fora da mira), C ou um stun limpam a fila e devolvem o
+# Vínculo dos que não aconteceram; alvo que morre antes da vez é pulado e devolve.
+# Fechar o menu NÃO limpa a fila: o lobo termina as ordens (em tempo normal) e só depois volta
+# ao que fazia (seguir/IA). Skills de destino (Atrair) entram na mesma fila, mas só rodam com o
+# menu fechado: enquanto ele está aberto, a ordem espera na frente e tudo depois dela também.
 # 1/2/3: skills equipadas (WolfSkill). Skills com alvo entram em mira: clique esquerdo ou a mesma
 # tecla confirma, botão direito (wolf_cancel) cancela sem custo. O Vínculo só sai na confirmação.
 # O "relógio" é o Vínculo: ficar no menu gasta, andar gasta mais e correr mais ainda.
@@ -57,8 +60,11 @@ var _aim_valid := false
 var _hover_indicator: WolfAimIndicator # destaque do alvo sob o cursor fora da mira
 var _context := {}
 var _context_timer := 0.0
-# fila de ataques: {"has_target", "target", "point"}. O Vínculo de cada um já foi cobrado
+# fila de ordens: {"has_target", "target", "point", "cost", "skill"} (skill != null: skill de
+# destino, ex: Atrair). O Vínculo de cada uma já foi cobrado
 var _attack_queue: Array[Dictionary] = []
+## Menu fechado e o lobo ainda cumprindo a fila
+var executing := false
 var _current_attack := {} # ordem em andamento (só pros números sobre os alvos)
 var _queue_markers: WolfAttackQueueMarkers
 const CONTEXT_INTERVAL := 0.08 # s reais entre atualizações do contexto
@@ -72,11 +78,16 @@ var _camera_smoothing_speed := 0.0
 
 func _ready() -> void:
 	# o _ready do filho roda antes do pai: os @onready do lobo (health) ainda não existem
-	wolf.ready.connect(func(): wolf.health.died.connect(close), CONNECT_ONE_SHOT)
+	wolf.ready.connect(func(): wolf.health.died.connect(_on_wolf_died), CONNECT_ONE_SHOT)
 	wolf.attack_finished.connect(_on_attack_finished)
 
 func _exit_tree() -> void:
 	close() # nunca deixa o jogo em câmera lenta
+	_stop_executing(false)
+
+func _on_wolf_died() -> void:
+	close()
+	_stop_executing(false)
 
 # _unhandled_input: pause e inventário pausam a árvore e já recebem o input antes.
 # Os botões da HUD do menu consomem o clique antes de chegar aqui
@@ -149,6 +160,9 @@ func open() -> void:
 		open_failed.emit()
 		return
 	is_open = true
+	Audio.play_ui(Audio.wolf_menu_open)
+	var resuming := executing # reabriu com a fila rodando: a fila continua dentro do menu
+	_set_executing(false)
 
 	Engine.time_scale = slow_time_scale
 	_player.call("set_can_move", false)
@@ -161,9 +175,11 @@ func open() -> void:
 	_hover_indicator = WolfAimIndicator.new()
 	_hover_indicator.show_line = false
 	wolf.get_parent().add_child(_hover_indicator)
-	_queue_markers = WolfAttackQueueMarkers.new()
-	wolf.get_parent().add_child(_queue_markers)
-	_queue_markers.set_orders([])
+	if not resuming or not is_instance_valid(_queue_markers):
+		_free_markers()
+		_queue_markers = WolfAttackQueueMarkers.new()
+		wolf.get_parent().add_child(_queue_markers)
+	_update_queue_markers()
 	_context = {}
 	_context_timer = 0.0
 	opened.emit()
@@ -173,12 +189,8 @@ func close() -> void:
 	if not is_open:
 		return
 	is_open = false
+	Audio.play_ui(Audio.wolf_menu_close)
 	cancel_aim()
-	clear_attack_queue() # antes do cálculo da recarga: o Vínculo devolvido conta
-	_current_attack = {}
-	if is_instance_valid(_queue_markers):
-		_queue_markers.queue_free()
-	_queue_markers = null
 	if is_instance_valid(_hover_indicator):
 		_hover_indicator.queue_free()
 	_hover_indicator = null
@@ -187,8 +199,15 @@ func close() -> void:
 	if is_instance_valid(_player):
 		_player.call("set_can_move", true)
 	wolf.stamina.regen_paused = false
-	wolf.end_command()
 	_restore_camera()
+	# sobrou fila (ou um ataque em andamento): o lobo cumpre fora do menu; senão volta ao normal
+	var busy := wolf.state == Companion.State.ATTACK or not _attack_queue.is_empty()
+	if busy and wolf.state != Companion.State.DEAD:
+		_set_executing(true)
+		if wolf.state == Companion.State.COMMANDED:
+			_next_order() # a frente da fila esperava o menu fechar (Atrair)
+	else:
+		_finish_orders()
 
 	# recarga do menu: até ter Vínculo pra abrir de novo
 	wolf.command_cooldown_started.emit(wolf.stamina.time_until(min_bond_to_open))
@@ -200,6 +219,7 @@ func close() -> void:
 func recall() -> void:
 	if is_open:
 		close()
+	_stop_executing(true)
 	wolf.recall()
 
 # Espaço no menu: o lobo esquiva na direção do WASD (parado: pra onde olha). Gasta Vínculo
@@ -225,43 +245,88 @@ func attack_at(point: Vector2) -> void:
 		action_failed.emit("Vínculo insuficiente")
 		return
 	var target := target_at(point)
-	var order := {"has_target": target != null, "target": target, "point": point}
-	if attacking:
+	var order := {"has_target": target != null, "target": target, "point": point, "cost": wolf.attack_cost, "skill": null}
+	# atacando, ou com uma ordem esperando o menu fechar (Atrair): vai pro fim da fila
+	if attacking or not _attack_queue.is_empty():
 		_attack_queue.append(order)
 	else:
-		_start_attack(order)
+		_start_order(order)
 	_update_queue_markers()
 
-## Limpa os ataques enfileirados e devolve o Vínculo deles (o ataque em andamento continua)
+## Limpa as ordens enfileiradas e devolve o Vínculo delas (a ordem em andamento continua)
 func clear_attack_queue() -> void:
-	if not _attack_queue.is_empty():
-		wolf.stamina.refund(wolf.attack_cost * _attack_queue.size())
-		_attack_queue.clear()
+	for order in _attack_queue:
+		wolf.stamina.refund(order["cost"])
+	_attack_queue.clear()
 	_update_queue_markers()
 
 func attack_queue_size() -> int:
 	return _attack_queue.size()
 
-func _start_attack(order: Dictionary) -> void:
+func _start_order(order: Dictionary) -> void:
 	_current_attack = order
-	if not wolf.order_attack(order["target"], order["point"]):
+	var started := false
+	var skill: WolfSkill = order["skill"]
+	if skill:
+		# skill de destino (Atrair): efeito onde o lobo está agora (uivo) e corre até o ponto
+		started = wolf.order_move(order["point"]) and skill.use(wolf, null)
+	else:
+		started = wolf.order_attack(order["target"], order["point"])
+	if not started:
 		_current_attack = {}
-		wolf.stamina.refund(wolf.attack_cost)
+		wolf.stamina.refund(order["cost"])
 
-# o lobo terminou um ataque: segue pra o próximo da fila (interrompido por stun: a fila cai)
+# o lobo terminou uma ordem: segue pra próxima da fila (interrompido por stun: a fila cai)
 func _on_attack_finished(interrupted: bool) -> void:
 	_current_attack = {}
-	if interrupted or not is_open:
+	if interrupted:
 		clear_attack_queue()
-		return
-	while not _attack_queue.is_empty():
-		var order: Dictionary = _attack_queue.pop_front()
-		if order["has_target"] and not _alive(order["target"]):
-			wolf.stamina.refund(wolf.attack_cost) # alvo morreu antes da vez: pula e devolve
-			continue
-		_start_attack(order)
-		break
+	else:
+		_next_order()
+	if executing and _current_attack.is_empty():
+		_finish_orders() # fila acabou (ou caiu) fora do menu: o lobo volta ao normal
 	_update_queue_markers()
+
+# começa a próxima ordem que puder (com o menu aberto, skill de destino espera na frente)
+func _next_order() -> void:
+	while not _attack_queue.is_empty():
+		var order: Dictionary = _attack_queue.front()
+		if order["skill"] != null and is_open:
+			break # Atrair só depois de fechar o menu (e o que vem depois espera junto)
+		_attack_queue.pop_front()
+		if order["has_target"] and not _alive(order["target"]):
+			wolf.stamina.refund(order["cost"]) # alvo morreu antes da vez: pula e devolve
+			continue
+		_start_order(order)
+		if not _current_attack.is_empty():
+			break
+	_update_queue_markers()
+
+func _set_executing(value: bool) -> void:
+	executing = value
+	wolf.executing_orders = value
+
+# a fila acabou com o menu fechado (ou nunca teve): o lobo volta a seguir/parar e a IA volta
+func _finish_orders() -> void:
+	_set_executing(false)
+	_current_attack = {}
+	_free_markers()
+	wolf.end_command()
+
+## Cancela a fila que roda fora do menu (C, morte). refund: devolve o Vínculo do que não rodou
+func _stop_executing(refund: bool) -> void:
+	if not executing:
+		return
+	if refund:
+		clear_attack_queue()
+	else:
+		_attack_queue.clear()
+	_finish_orders()
+
+func _free_markers() -> void:
+	if is_instance_valid(_queue_markers):
+		_queue_markers.queue_free()
+	_queue_markers = null
 
 func _alive(target: Variant) -> bool:
 	if not is_instance_valid(target):
@@ -310,10 +375,14 @@ func target_at(point: Vector2) -> Node2D:
 # ==============================================================================
 ## Tecla 1/2/3 ou botão da HUD. Na skill que já está em mira, confirma no cursor
 func use_skill(index: int) -> void:
-	if not is_open or wolf.state != Companion.State.COMMANDED:
+	if not is_open:
 		return
 	var skill := wolf.get_skill(index)
 	if skill == null:
+		return
+	# skills de destino entram na fila: dá pra mirar com o lobo atacando
+	var free := wolf.state == Companion.State.COMMANDED
+	if not free and not (skill.aims_point and wolf.state == Companion.State.ATTACK):
 		return
 	if aiming_index == index:
 		confirm_aim(wolf.get_global_mouse_position())
@@ -322,10 +391,12 @@ func use_skill(index: int) -> void:
 	if wolf.stamina.stamina < skill.cost:
 		action_failed.emit("Vínculo insuficiente")
 		return
-	if skill.needs_target:
+	if skill.needs_target or skill.aims_point:
 		aiming_index = index
 		_aim_indicator = WolfAimIndicator.new()
 		_aim_indicator.max_range = skill.max_range
+		_aim_indicator.point_mode = skill.aims_point
+		_aim_indicator.area_radius = skill.area_radius()
 		wolf.get_parent().add_child(_aim_indicator)
 		_aim_valid = false
 		_update_aim()
@@ -337,6 +408,9 @@ func confirm_aim(point: Vector2) -> void:
 	if aiming_index < 0:
 		return
 	var skill := wolf.get_skill(aiming_index)
+	if skill.aims_point:
+		_confirm_point(point)
+		return
 	var target := skill.pick_target(wolf, target_at(point))
 	var reason := skill.check_use(wolf, target)
 	if reason != "":
@@ -345,6 +419,22 @@ func confirm_aim(point: Vector2) -> void:
 	var index := aiming_index
 	cancel_aim()
 	_execute(index, target)
+
+# skill de destino: valida o ponto, cobra e põe na fila (roda depois de fechar o menu)
+func _confirm_point(point: Vector2) -> void:
+	var skill := wolf.get_skill(aiming_index)
+	var dest = skill.pick_point(wolf, point)
+	if dest == null:
+		action_failed.emit(skill.check_point(wolf, point)) # continua mirando
+		return
+	if not wolf.stamina.spend(skill.cost):
+		action_failed.emit("Vínculo insuficiente")
+		return
+	var index := aiming_index
+	cancel_aim()
+	_attack_queue.append({"has_target": false, "target": null, "point": dest, "cost": skill.cost, "skill": skill})
+	_update_queue_markers()
+	skill_used.emit(index)
 
 func cancel_aim() -> void:
 	if aiming_index < 0:
@@ -368,6 +458,18 @@ func aim_target_at(point: Vector2) -> Node2D:
 
 func _update_aim() -> void:
 	var mouse := wolf.get_global_mouse_position()
+	var skill := wolf.get_skill(aiming_index)
+	if skill.aims_point:
+		# destino: anel do efeito em volta do lobo, quem ele pega agora e o ponto escolhido
+		var dest = skill.pick_point(wolf, mouse)
+		if is_instance_valid(_aim_indicator):
+			_aim_indicator.affected = skill.affected_nodes(wolf)
+			_aim_indicator.update_aim(wolf.global_position, dest if dest != null else mouse, null)
+			_aim_indicator.point_valid = dest != null
+		if (dest != null) != _aim_valid:
+			_aim_valid = dest != null
+			aim_target_changed.emit(_aim_valid)
+		return
 	var target := aim_target_at(mouse)
 	if is_instance_valid(_aim_indicator):
 		_aim_indicator.update_aim(wolf.global_position, mouse, target)
@@ -392,6 +494,8 @@ func _update_context() -> void:
 	var hover: Node2D = null
 	if aiming_index >= 0:
 		hover_cost = wolf.get_skill(aiming_index).cost
+		if wolf.get_skill(aiming_index).aims_point:
+			hints.append({"action": &"fire", "label": "Escolher destino", "enabled": _aim_valid})
 	elif wolf.state == Companion.State.COMMANDED or wolf.state == Companion.State.ATTACK:
 		var attacking := wolf.state == Companion.State.ATTACK
 		hover = target_at(mouse)

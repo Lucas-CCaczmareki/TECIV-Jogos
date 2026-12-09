@@ -15,6 +15,7 @@ func atk() -> void:
 		bullet.set_damage(damage)
 		bullet.set_knockback_force(knockback_force)
 		bullet.set_target_mask(target_mask)
+		bullet.source_group = _source_group()
 		
 		# Faz o sprite da bala nascer na ponta da arma
 		bullet.global_position = tip.global_position

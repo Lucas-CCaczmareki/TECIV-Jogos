@@ -13,6 +13,8 @@ class_name Explosion
 ## Por quanto tempo (s) a área causa dano depois de nascer
 @export var active_time: float = 0.12
 @export var color: Color = Color(1.0, 0.55, 0.2)
+## Som da explosão (E13; na cena Explosion.tscn, vale pra todas)
+@export var sfx: SoundFx
 
 const SCENE_PATH := "res://scenes/combat/attacks/Explosion.tscn"
 
@@ -40,6 +42,7 @@ static func spawn(context: Node, pos: Vector2, explosion_radius: float, explosio
 func _ready() -> void:
 	lifetime = active_time + 0.3 # o visual (partículas) é solto no pai e some sozinho
 	super()
+	_play_sound.call_deferred() # a posição é definida depois do add_child
 	var shape := CircleShape2D.new()
 	shape.radius = radius
 	col_shape.shape = shape
@@ -72,3 +75,6 @@ func _play_visual() -> void:
 	SkillFX.ring(parent, global_position, radius, color, 0.35)
 	SkillFX.burst(parent, global_position, color, 40, radius * 2.2)
 	SkillFX.burst(parent, global_position, Color(1.0, 0.9, 0.5), 18, radius * 1.2)
+
+func _play_sound() -> void:
+	Audio.play_2d(sfx, global_position)

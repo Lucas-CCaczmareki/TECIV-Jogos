@@ -15,6 +15,12 @@ signal closed
 @export var player_can_open := true
 ## Começa aberta (ex.: porta de entrada de uma Room, que fecha quando a sala começa)
 @export var start_open := false
+# Sons (E13): vazios até ter os arquivos (Audio.play_2d não toca SoundFx sem stream)
+@export_group("Sons")
+@export var open_sfx: SoundFx
+@export var close_sfx: SoundFx
+@export var locked_sfx: SoundFx
+@export_group("")
 
 var is_open := false
 var is_unlocked := false
@@ -58,17 +64,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			interact(_player)
 		elif not is_open:
 			_interaction_prompt.flash_message("Esta porta está trancada")
+			Audio.play_2d(locked_sfx, global_position)
 
 func open() -> void:
 	if is_open:
 		return
 	_apply_state(true, true)
+	Audio.play_2d(open_sfx, global_position)
 	opened.emit()
 
 func close() -> void:
 	if not is_open:
 		return
 	_apply_state(false, true)
+	Audio.play_2d(close_sfx, global_position)
 	closed.emit()
 
 func unlock() -> void:

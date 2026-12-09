@@ -88,3 +88,9 @@ func _notification(what: int) -> void:
 
 func _reset_border() -> void:
 	_style.border_color = SKILL_BORDER if slot_index >= 0 and skill != null else NORMAL_BORDER
+
+# popup no estilo do jogo (ItemTooltip) no lugar do tooltip padrão
+func _make_custom_tooltip(_for_text: String) -> Object:
+	if skill == null:
+		return null
+	return ItemTooltip.make(skill.display_name, "Custo: %d de Vínculo" % roundi(skill.cost))

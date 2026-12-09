@@ -54,6 +54,11 @@ signal enemy_calmed(enemy_id: int)
 @warning_ignore("unused_signal")
 signal enemy_attack_telegraphed(enemy_id: int, from: Vector2, to: Vector2, radius: float, delay: float)
 
+# mesmo aviso, mas a zona é um caminho com vários trechos (tiro que ricocheteia): cada trecho
+# points[i] → points[i + 1] é uma cápsula de raio radius
+@warning_ignore("unused_signal")
+signal enemy_attack_telegraphed_path(enemy_id: int, points: PackedVector2Array, radius: float, delay: float)
+
 # o golpe avisado acabou ou foi cancelado (stun, freeze, morte): a zona de perigo some
 @warning_ignore("unused_signal")
 signal enemy_attack_ended(enemy_id: int)
@@ -90,3 +95,13 @@ signal boss_line(text: String)
 
 @warning_ignore("unused_signal")
 signal boss_defeated
+
+# ==============================================================================
+# DIÁLOGO (TDD 13)
+# ==============================================================================
+# alguém do mundo quer uma conversa (DialogueData) na tela. tag identifica a resposta
+@warning_ignore("unused_signal")
+signal dialogue_requested(data: Resource, tag: StringName)
+# a conversa acabou. choice: índice da opção escolhida (-1 = sem pergunta)
+@warning_ignore("unused_signal")
+signal dialogue_finished(tag: StringName, choice: int)

@@ -25,6 +25,10 @@ offset = Vector2(2, 0)
 [node name="Tip" type="Marker2D" parent="." unique_id=1990994416]
 position = Vector2(31, -2)
 
-[node name="FireSound" type="AudioStreamPlayer" parent="." unique_id=1544014950]
+[node name="FireSound" type="AudioStreamPlayer2D" parent="." unique_id=1544014950]
+max_distance = 2400.0
+bus = &"Weapons"
 
-[node name="ReloadSound" type="AudioStreamPlayer" parent="." unique_id=1879899701]
+[node name="ReloadSound" type="AudioStreamPlayer2D" parent="." unique_id=1879899701]
+max_distance = 2400.0
+bus = &"Weapons"

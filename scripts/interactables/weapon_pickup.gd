@@ -2,6 +2,8 @@ extends Area2D
 class_name WeaponPickup
 
 @export var weapon_scene: PackedScene
+## Som de pegar (E13)
+@export var pickup_sfx: SoundFx
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -19,4 +21,5 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 
 	if weapon_manager.grant_weapon(weapon_scene):
+		Audio.play_2d(pickup_sfx, global_position)
 		queue_free()

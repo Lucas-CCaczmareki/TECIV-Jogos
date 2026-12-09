@@ -39,6 +39,8 @@ signal failed   # SEQUENCE errada ou janela de tempo estourada
 ## false: resolver não conclui nem salva; outro componente chama complete() (ex.: o baú cercado de espinhos).
 ## Até lá reset_puzzle() continua valendo
 @export var complete_on_solve := true
+## Som de resolvido (E13), na interface: o jogador ouve mesmo longe
+@export var solved_sfx: SoundFx
 
 var is_solved := false
 var is_completed := false # definitivo e salvo no checkpoint
@@ -189,6 +191,7 @@ func _solve() -> void:
 	is_solved = true
 	_timer.stop()
 	_set_doors(true)
+	Audio.play_ui(solved_sfx)
 	solved.emit()
 	# porta manual: falta o jogador abrir
 	if complete_on_solve and (open_doors_on_solve or doors.is_empty()):

@@ -20,10 +20,15 @@ var _flank_from: Vector2 = Vector2.ZERO # direção alvo -> soldado no início d
 var _was_idle: bool = true
 
 @export_group("Combate")
+## Passa pelos golpes do combo da arma (slash_1/2/3, thrust_1/2/3...) a cada ataque. Sem isso o
+## intervalo entre golpes (aviso + recarga) passa do combo_window e ele sempre usava o 1º
+@export var cycle_combo: bool = true
+@export_group("")
 @onready var weapon_manager: WeaponManager = $WeaponManager
 @onready var sprite: DirectionalSprite = $AnimatedSprite2D
 
 var _melee_weapon: MeleeWeapon
+var _combo_step := 1 # próximo golpe do combo (cycle_combo)
 
 func _ready() -> void:
 	super()
@@ -149,13 +154,21 @@ func _has_target_in_attack_range() -> bool:
 	if not is_instance_valid(target):
 		return false
 
-	# Confere a distância até o alvo
-	if not _melee_weapon.is_target_in_range(target):
+	# Confere a distância até o alvo (da ponta da arma). Encostado no alvo também vale: a ponta
+	# pode ficar do lado do corpo e passar do alcance (lança contra um alvo parado), e ele travava
+	if not _melee_weapon.is_target_in_range(target) and not _touching(target):
 		return false
 
 	# Evita atacar um alvo que está atrás de uma parede
 	return _can_see(target)
 	
+# bateu no alvo no último movimento (move_and_slide)
+func _touching(node: Node) -> bool:
+	for i in get_slide_collision_count():
+		if get_slide_collision(i).get_collider() == node:
+			return true
+	return false
+
 # zona de perigo do golpe: a área de dano da arma (AtkScene) nasce na ponta e vai na direção
 # do alvo (mais o avanço). Como a área pode girar com o golpe, a cápsula usa o maior lado como
 # raio (cobre o arco inteiro). O dano só liga no frame de impacto: entra no tempo avisado
@@ -173,9 +186,13 @@ func _on_telegraph_finished() -> void:
 	if state != State.CHASE or not is_instance_valid(_melee_weapon):
 		_end_threat()
 		return
+	if cycle_combo:
+		_melee_weapon.combo_count = _combo_step
 	_melee_weapon.try_attack()
 	if not _melee_weapon.is_attacking:
 		_end_threat() # a arma recusou (cooldown): não houve golpe
+	elif cycle_combo:
+		_combo_step = _combo_step % maxi(1, _melee_weapon.max_combo) + 1
 
 func _on_attack_started() -> void:
 	_stop_flank()

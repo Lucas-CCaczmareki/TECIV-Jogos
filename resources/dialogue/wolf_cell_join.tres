@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" uid="uid://bjgbyki61574y" path="res://scripts/dialogue/dialogue_data.gd" id="1_data"]
+[ext_resource type="Texture2D" uid="uid://c6owrmumwyvnb" path="res://assets/cutscenes/companion/scene4_frame2.jpg" id="img_0"]
+[ext_resource type="Texture2D" uid="uid://cabaxexschead" path="res://assets/cutscenes/companion/scene4_frame3.jpg" id="img_1"]
+
+[resource]
+script = ExtResource("1_data")
+speaker = "Lobo"
+images = Array[Texture2D]([ExtResource("img_0"), ExtResource("img_1")])
+lines = Array[String](["A chave... Então é verdade. Abra.", "Daqui pra frente, o que ferir você fere a mim também. Vamos."])

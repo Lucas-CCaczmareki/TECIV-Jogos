@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 id = &"cura_c"
-display_name = "Frasco do vínculo"
+display_name = "Poção do vínculo"
 description = "Recupera 15% da vida do protagonista e do lobo."
 color = Color(0.9, 0.7, 0.29, 1)
 heal_player = 0.15

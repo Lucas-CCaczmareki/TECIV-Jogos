@@ -83,3 +83,12 @@ func _notification(what: int) -> void:
 
 func _reset_border() -> void:
 	_style.border_color = ACTIVE_BORDER if active else NORMAL_BORDER
+
+# popup no estilo do jogo (ItemTooltip) no lugar do tooltip padrão
+func _make_custom_tooltip(_for_text: String) -> Object:
+	if weapon == null:
+		return null
+	var body := "Dano: %d" % weapon.damage
+	if weapon is RangedWeapon:
+		body += "  ·  Pente: %d" % (weapon as RangedWeapon).get_capacity()
+	return ItemTooltip.make(weapon.name, body + "\nArraste pra um slot equipado.")

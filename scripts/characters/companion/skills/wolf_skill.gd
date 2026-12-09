@@ -14,8 +14,11 @@ class_name WolfSkill
 @export var cost: float = 100.0
 ## Precisa de um alvo escolhido na mira
 @export var needs_target := false
-## Alcance da mira, a partir do lobo (0 = sem limite). Só vale com needs_target
+## Alcance da mira, a partir do lobo (0 = sem limite). Vale com needs_target e aims_point
 @export var max_range: float = 0.0
+## A mira escolhe um destino (ponto no chão), não um alvo. A skill entra na fila de ordens e só
+## roda depois que o menu fecha (o lobo aplica o efeito onde está e corre até o destino)
+@export var aims_point := false
 
 ## Motivo pra não poder usar agora ("" = pode). target é null nas skills sem alvo.
 ## As filhas sobrescrevem pra checar o que é delas e chamam super() no fim
@@ -43,6 +46,26 @@ func check_available(wolf: Companion) -> String:
 ## Padrão: o próprio nó; quem só aceita um tipo (ex: Restringir, inimigos) filtra aqui
 func pick_target(_wolf: Companion, candidate: Node2D) -> Node2D:
 	return candidate
+
+## Skills de destino: o ponto de chegada válido perto de point (null = inválido)
+func pick_point(wolf: Companion, point: Vector2) -> Variant:
+	if check_point(wolf, point) != "":
+		return null
+	return point
+
+## Skills de destino: motivo pra point não servir ("" = serve)
+func check_point(wolf: Companion, point: Vector2) -> String:
+	if max_range > 0.0 and wolf.global_position.distance_to(point) > max_range:
+		return "Fora do alcance"
+	return ""
+
+## Raio do efeito em volta do lobo (a mira desenha; 0 = sem área)
+func area_radius() -> float:
+	return 0.0
+
+## Quem o efeito pega agora (a mira destaca)
+func affected_nodes(_wolf: Companion) -> Array[Node2D]:
+	return []
 
 ## Aplica o efeito. Retorna false se não deu (o controller devolve o Vínculo)
 func use(_wolf: Companion, _target: Node2D) -> bool:

@@ -12,6 +12,8 @@ signal activated
 @export var active_color := Color(1.0, 0.8, 0.25)
 ## Aceso é salvo na hora e sobrevive ao respawn, mesmo antes de o puzzle ser concluído
 @export var keep_lit := false
+## Som de acender (E13)
+@export var activate_sfx: SoundFx
 
 var _active := false
 var _id: StringName
@@ -35,6 +37,7 @@ func activate() -> void:
 		return
 	_active = true
 	queue_redraw()
+	Audio.play_2d(activate_sfx, global_position)
 	if keep_lit:
 		Events.object_consumed.emit(_id)
 	activated.emit()

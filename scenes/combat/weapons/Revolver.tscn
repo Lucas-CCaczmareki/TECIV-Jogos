@@ -26,10 +26,14 @@ texture = ExtResource("1_30t0j")
 [node name="Tip" type="Marker2D" parent="." unique_id=1015637742]
 position = Vector2(15, -6)
 
-[node name="FireSound" type="AudioStreamPlayer" parent="." unique_id=1564805101]
+[node name="FireSound" type="AudioStreamPlayer2D" parent="." unique_id=1564805101]
 stream = ExtResource("4_di8uw")
 volume_db = -20.0
+max_distance = 2400.0
+bus = &"Weapons"
 
-[node name="ReloadSound" type="AudioStreamPlayer" parent="." unique_id=740085473]
+[node name="ReloadSound" type="AudioStreamPlayer2D" parent="." unique_id=740085473]
 stream = ExtResource("5_di8uw")
 volume_db = -6.0
+max_distance = 2400.0
+bus = &"Weapons"

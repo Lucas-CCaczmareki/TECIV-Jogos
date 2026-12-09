@@ -68,3 +68,9 @@ func _notification(what: int) -> void:
 		_style.border_color = DROP_BORDER
 	elif what == NOTIFICATION_DRAG_END:
 		_style.border_color = NORMAL_BORDER
+
+# popup no estilo do jogo (ItemTooltip) no lugar do tooltip padrão
+func _make_custom_tooltip(_for_text: String) -> Object:
+	if item == null:
+		return null
+	return ItemTooltip.make(item.display_name, item.description, item.color)

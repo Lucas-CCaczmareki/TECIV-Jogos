@@ -7,3 +7,6 @@ script = ExtResource("1_skill")
 id = &"taunt"
 display_name = "Atrair inimigos"
 cost = 150.0
+aims_point = true
+max_range = 1400.0
+taunt_radius = 1000.0

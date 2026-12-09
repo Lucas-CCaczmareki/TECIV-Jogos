@@ -29,6 +29,25 @@ var state: State = State.IDLE:
 @export var ai_priority: float = 1.0
 @export_group("")
 
+# Alvo ponderado (Tank, Investida, Soldados A/B, Sniper): em vez do mais perto, escolhe pela
+# distância e por quem está lutando com ele; e o aggro troca de alvo depois de x acertos de quem
+# não era o alvo, se o alvo atual não está lutando com ele. Desligado = sempre o mais perto
+@export_group("Alvo ponderado")
+@export var weighted_targeting := false
+## Quanto (px) um candidato "em luta" comigo conta como se estivesse mais perto
+@export var engaged_bonus: float = 450.0
+## Mais perto que isso (px) já conta como em luta
+@export var engaged_distance: float = 260.0
+## Bônus (px) do alvo atual: o outro precisa ser melhor por essa margem pra trocar
+@export var switch_margin: float = 150.0
+## Acertos de quem não é o alvo (dentro de aggro_window) que fazem o aggro virar pra ele
+@export var aggro_hits: int = 3
+## Janela (s) em que os acertos contam; também é quanto tempo um acerto deixa o atacante "em luta"
+@export var aggro_window: float = 5.0
+## Depois de virar o aggro, fica nesse alvo por esse tempo (s), a não ser pelo Atrair
+@export var aggro_lock_time: float = 4.0
+@export_group("")
+
 # Avanço (lunge) do ataque. Todo inimigo tem, mas o padrão é 0 = sem avanço.
 # Ranged (ou quem não quer lunge) simplesmente não mexe nesses valores.
 @export_group("Avanço do ataque")
@@ -46,6 +65,10 @@ var state: State = State.IDLE:
 @export var show_telegraph_marker: bool = true
 ## Cor do "!"
 @export var telegraph_marker_color: Color = Color(1.0, 0.35, 0.25)
+## Som do aviso do ataque (E13)
+@export var telegraph_sfx: SoundFx
+## Som de quando nota o jogador/lobo (entra em alerta)
+@export var alert_sfx: SoundFx
 
 # Convivência entre inimigos. Raios em unidades locais (multiplicados pela escala do nó)
 @export_group("Desvio de outros inimigos")
@@ -76,6 +99,10 @@ var _taunt_timer: float = 0.0 # tempo restante do Atrair (tempo de jogo)
 var _taunt_marker: Node2D # losango sobre a cabeça enquanto está atraído
 var target: Node2D = null
 var vision_ray: RayCast2D
+var _hit_times := {} # grupo de quem me acertou -> Array[float] (tempo de jogo dos acertos)
+var _aggro_target: Node2D = null
+var _aggro_timer := 0.0
+var _aggro_clock := 0.0 # tempo de jogo (pros acertos do aggro)
 
 var is_telegraphing := false # entre o aviso e o golpe
 var _telegraph_timer: float = 0.0
@@ -95,6 +122,8 @@ func _ready() -> void:
 		health_bar.setup(health)
 	
 	add_to_group("enemy") # cria um group chamado enemies
+	if hurtbox and not hurtbox.hit_by.is_connected(_on_hit_by):
+		hurtbox.hit_by.connect(_on_hit_by)
 	
 	# raio de visão criado por código (evita configurar o nó em toda cena de inimigo)
 	vision_ray = RayCast2D.new() # usado pra desviar de obstáculos
@@ -120,6 +149,8 @@ func _update_movement(delta: float) -> void:
 	if _stun_visual and state != State.STUN:
 		_set_stun_visual(false) # saiu do stun (acabou o tempo, freeze por cima...)
 	_update_taunt(delta)
+	_aggro_clock += delta
+	_aggro_timer = maxf(_aggro_timer - delta, 0.0)
 	target = _pick_target()
 	
 	# máquina de estados
@@ -162,6 +193,8 @@ func _is_alert() -> bool:
 func _announce_alert(alerted: bool) -> void:
 	if alerted:
 		Events.enemy_alerted.emit(get_instance_id())
+		if state != State.DEAD and is_inside_tree():
+			Audio.play_2d(alert_sfx, global_position, Audio.BUS_CHARACTERS)
 	else:
 		Events.enemy_calmed.emit(get_instance_id())
 
@@ -220,6 +253,9 @@ func _pick_target() -> Node2D:
 	if is_instance_valid(taunt_target):
 		return taunt_target
 	
+	if weighted_targeting:
+		return _pick_weighted_target()
+
 	var best_target: Node2D = null
 	var best_dist: float = INF
 		
@@ -235,6 +271,67 @@ func _pick_target() -> Node2D:
 			best_target = t
 			
 	return best_target
+
+# ==============================================================================
+# ALVO PONDERADO E AGGRO
+# ==============================================================================
+# nota = distância - bônus de quem está lutando comigo - margem do alvo atual (menor = melhor)
+func _pick_weighted_target() -> Node2D:
+	if is_instance_valid(_aggro_target) and _aggro_timer > 0.0 and _is_valid_target(_aggro_target):
+		return _aggro_target
+	var best: Node2D = null
+	var best_score := INF
+	for t in _target_candidates():
+		var score := global_position.distance_to(t.global_position)
+		if _is_engaged_with(t):
+			score -= engaged_bonus
+		if t == target:
+			score -= switch_margin
+		if score < best_score:
+			best_score = score
+			best = t
+	return best
+
+func _target_candidates() -> Array[Node2D]:
+	var result: Array[Node2D] = []
+	for t in get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("companion"):
+		if _is_valid_target(t):
+			result.append(t)
+	return result
+
+func _is_valid_target(t: Node) -> bool:
+	var c := t as Character
+	return c != null and c.health and c.health.health > 0 and c.is_inside_tree()
+
+## O candidato está lutando comigo? Lobo: mordendo/focando em mim. Player: me acertou há pouco.
+## Os dois: perto (engaged_distance)
+func _is_engaged_with(t: Node2D) -> bool:
+	if global_position.distance_to(t.global_position) <= engaged_distance:
+		return true
+	if t.is_in_group("companion") and t.has_method("is_fighting") and t.is_fighting(self):
+		return true
+	var group := &"player" if t.is_in_group("player") else &"companion"
+	var times: Array = _hit_times.get(group, [])
+	return not times.is_empty() and _aggro_clock - float(times.back()) <= aggro_window
+
+func _on_hit_by(source: StringName) -> void:
+	var times: Array = _hit_times.get(source, [])
+	times.append(_aggro_clock)
+	while not times.is_empty() and _aggro_clock - float(times[0]) > aggro_window:
+		times.pop_front()
+	_hit_times[source] = times
+	if not weighted_targeting or is_instance_valid(taunt_target):
+		return
+	# acertado por quem não é o alvo, x vezes, e o alvo não está lutando comigo: o aggro vira
+	if not is_instance_valid(target) or target.is_in_group(source):
+		return
+	if times.size() < aggro_hits or _is_engaged_with(target):
+		return
+	var attacker := get_tree().get_first_node_in_group(source) as Node2D
+	if attacker and _is_valid_target(attacker):
+		_aggro_target = attacker
+		_aggro_timer = aggro_lock_time
+		target = attacker
 
 # percepção: dentro do alcance E sem parede no meio
 func _can_see(t: Node2D) -> bool:
@@ -412,11 +509,22 @@ func _start_telegraph(from: Vector2, to: Vector2, radius: float, duration := -1.
 	var time := telegraph_time if duration < 0.0 else duration
 	_threat_active = true
 	Events.enemy_attack_telegraphed.emit(get_instance_id(), from, to, radius, time + hit_delay)
+	_begin_telegraph(time)
+
+## Igual ao _start_telegraph, com a zona num caminho de vários trechos (tiro com ricochete)
+func _start_telegraph_path(points: PackedVector2Array, radius: float, duration := -1.0, hit_delay := 0.0) -> void:
+	var time := telegraph_time if duration < 0.0 else duration
+	_threat_active = true
+	Events.enemy_attack_telegraphed_path.emit(get_instance_id(), points, radius, time + hit_delay)
+	_begin_telegraph(time)
+
+func _begin_telegraph(time: float) -> void:
 	if time <= 0.0:
 		_on_telegraph_finished()
 		return
 	is_telegraphing = true
 	_telegraph_timer = time
+	Audio.play_2d(telegraph_sfx, global_position, Audio.BUS_CHARACTERS)
 	_show_telegraph_marker(true)
 
 ## Avança o aviso; quando acaba, chama _on_telegraph_finished()

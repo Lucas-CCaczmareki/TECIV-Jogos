@@ -9,6 +9,8 @@ enum RewardType {WEAPON, POWER_UP}
 @export var reward_id: StringName
 @export var amount: float = 1.0
 @export var open_animation: StringName = &"open"
+## Som de abrir (E13)
+@export var open_sfx: SoundFx
 
 @export_group("Recompensa")
 @export var weapon_scene: PackedScene
@@ -52,6 +54,7 @@ func _collect() -> void:
 
 	is_collected = true
 	_prompt.set_shown(false)
+	Audio.play_2d(open_sfx, global_position)
 
 	_grant(actor) # antes do signal: quem salva checkpoint ao abrir já leva a recompensa
 	collected.emit(actor, reward_type, reward_id, amount)

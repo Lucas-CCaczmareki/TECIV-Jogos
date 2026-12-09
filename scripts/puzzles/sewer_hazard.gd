@@ -19,6 +19,8 @@ signal companion_fell(body: Node2D)
 @export var respawn_point: Marker2D
 @export var hazard_enabled := true
 @export var fill_color := Color(0.25, 0.55, 0.2, 0.45) # placeholder do visual
+## Som de cair na água (E13)
+@export var splash_sfx: SoundFx
 
 func _ready() -> void:
 	if respawn_point == null:
@@ -70,6 +72,7 @@ func _send_back(body: Node2D) -> void:
 	# encerra uma esquiva em andamento, senão ela empurra o jogador de volta pra água
 	if body.get("is_dodging") == true and body.has_method("_end_dodge"):
 		body.call("_end_dodge")
+	Audio.play_2d(splash_sfx, _feet_position(body))
 	body.global_position = respawn_point.global_position
 	if "velocity" in body:
 		body.velocity = Vector2.ZERO
@@ -79,6 +82,7 @@ func _send_back(body: Node2D) -> void:
 
 # o lobo volta pro começo do desafio, num ponto seguro perto do respawn_point
 func _send_companion_back(wolf: Node2D) -> void:
+	Audio.play_2d(splash_sfx, _feet_position(wolf))
 	if wolf.has_method("fall_to"):
 		wolf.call("fall_to", respawn_point.global_position)
 	else:

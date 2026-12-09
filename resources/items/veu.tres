@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 id = &"veu"
-display_name = "Véu espectral"
+display_name = "Véu protetor"
 description = "Escudo de 30% da vida no protagonista e no lobo por 20 s."
 type = 1
 color = Color(0.75, 0.9, 1, 1)

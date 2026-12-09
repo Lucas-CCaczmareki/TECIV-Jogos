@@ -87,8 +87,8 @@ theme_override_constants/separation = 14
 
 
 [node name="Weapons" type="PanelContainer" parent="Center/Panel/VBox/Columns"]
+custom_minimum_size = Vector2(196, 0)
 layout_mode = 2
-size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("inner")
 
 
@@ -103,10 +103,11 @@ theme_override_colors/font_color = Color(0.85, 0.7, 0.42, 1)
 text = "ARMAS EQUIPADAS"
 
 
-[node name="Equipped" type="HBoxContainer" parent="Center/Panel/VBox/Columns/Weapons/VBox"]
-custom_minimum_size = Vector2(0, 84)
+[node name="Equipped" type="GridContainer" parent="Center/Panel/VBox/Columns/Weapons/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
 
 
 [node name="OwnedLabel" type="Label" parent="Center/Panel/VBox/Columns/Weapons/VBox"]
@@ -119,11 +120,53 @@ text = "ARSENAL"
 layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
+columns = 2
+
+
+[node name="Consumables" type="PanelContainer" parent="Center/Panel/VBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("inner")
+
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel/VBox/Columns/Consumables"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+
+[node name="EquippedLabel" type="Label" parent="Center/Panel/VBox/Columns/Consumables/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.7, 0.42, 1)
+text = "ITEM NO BOTÃO E"
+
+
+[node name="Equipped" type="HBoxContainer" parent="Center/Panel/VBox/Columns/Consumables/VBox"]
+layout_mode = 2
+
+
+[node name="OwnedLabel" type="Label" parent="Center/Panel/VBox/Columns/Consumables/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.7, 0.42, 1)
+text = "ITENS"
+
+
+[node name="Owned" type="GridContainer" parent="Center/Panel/VBox/Columns/Consumables/VBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
 columns = 3
 
 
+[node name="Hint" type="Label" parent="Center/Panel/VBox/Columns/Consumables/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.5, 0.45, 1)
+theme_override_font_sizes/font_size = 10
+text = "Clique: equipar no E  ·  Botão direito: usar"
+autowrap_mode = 3
+
+
 [node name="Powerups" type="PanelContainer" parent="Center/Panel/VBox/Columns"]
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("inner")
 
@@ -152,32 +195,6 @@ text = "OBTIDOS"
 [node name="Owned" type="VBoxContainer" parent="Center/Panel/VBox/Columns/Powerups/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 6
-
-[node name="Consumables" type="PanelContainer" parent="Center/Panel/VBox/Columns"]
-custom_minimum_size = Vector2(260, 0)
-layout_mode = 2
-theme_override_styles/panel = SubResource("inner")
-
-
-[node name="VBox" type="VBoxContainer" parent="Center/Panel/VBox/Columns/Consumables"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-
-[node name="EquippedLabel" type="Label" parent="Center/Panel/VBox/Columns/Consumables/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.85, 0.7, 0.42, 1)
-text = "CONSUMÍVEL EQUIPADO"
-
-
-[node name="EquippedItem" type="Label" parent="Center/Panel/VBox/Columns/Consumables/VBox"]
-custom_minimum_size = Vector2(0, 56)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.5, 0.45, 1)
-text = "Nenhum"
-vertical_alignment = 1
-autowrap_mode = 3
-
 
 [node name="WolfSkills" type="PanelContainer" parent="Center/Panel/VBox"]
 layout_mode = 2

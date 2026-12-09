@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/wolf_cell.gd" id="1_cell"]
+[ext_resource type="PackedScene" uid="uid://dwh7o3l2ka04t" path="res://scenes/interactables/Door.tscn" id="2_door"]
+[ext_resource type="SpriteFrames" uid="uid://ce7w4viy7jy10" path="res://assets/sprites/tiles/door_grade_sprite_frames.tres" id="3_grade"]
+
+[node name="WolfCell" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_cell")
+
+[node name="Gate" parent="." instance=ExtResource("2_door")]
+position = Vector2(36, 124)
+sprite_frames = ExtResource("3_grade")
+player_can_open = false

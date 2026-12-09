@@ -13,6 +13,8 @@ enum Type { HEAL, CONSUMABLE, PERMANENT }
 @export_multiline var description: String
 @export var type: Type = Type.HEAL
 @export var color: Color = Color.WHITE # ícone provisório, até ter arte
+## Quantos cabem na bolsa (curas e temporários; permanentes não usam). 0 = sem limite
+@export var stack_max := 0
 
 @export_group("Cura (fração da vida máxima)")
 @export_range(0.0, 1.0, 0.01) var heal_player := 0.0
@@ -33,6 +35,8 @@ enum Type { HEAL, CONSUMABLE, PERMANENT }
 @export var bond_mult := 1.0 # barra de Vínculo do lobo
 @export var extra_weapon_slot := false # 3ª arma equipada
 @export var extra_skill_slot := false # 3ª skill do lobo
+## Som de usar (E13)
+@export var use_sfx: SoundFx
 
 ## Serve pra alguém agora? (cura com a vida cheia fica no chão)
 func can_apply(player: Character, companion: Character) -> bool:

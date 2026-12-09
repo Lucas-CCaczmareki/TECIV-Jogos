@@ -14,8 +14,8 @@ class_name Weapon
 @onready var wielder: CharacterBody2D
 @onready var sprite: Sprite2D
 
-var atk_sfx: AudioStreamPlayer
-var reload_sfx: AudioStreamPlayer
+var atk_sfx: AudioStreamPlayer2D # nós FireSound/ReloadSound (2D: atenua com a distância, bus Weapons)
+var reload_sfx: AudioStreamPlayer2D
 var atkInstance: Node2D
 var atk_cooldownTimer: float = 0.0
 #var blocked_by_action: bool = false # se tornou desnecessário. Dono gerencia bloqueios simplesmente NÃO chamando try atk
@@ -32,6 +32,20 @@ func setup(new_wielder: CharacterBody2D, new_target_mask: int) -> void:
 
 func set_visibility(visibility: bool) -> void:
 	visible = visibility
+
+# para os sons da arma. Chamada ao guardar a arma: fora da árvore o AudioStreamPlayer só pausa,
+# e voltava a tocar o resto do tiro/recarga quando a arma era equipada de novo
+func stop_sounds() -> void:
+	for player in [atk_sfx, reload_sfx]:
+		if player:
+			player.stop()
+
+# grupo de quem empunha ("player" / "companion"; inimigo: ""), vai no golpe pro aggro
+func _source_group() -> StringName:
+	for group: StringName in [&"player", &"companion"]:
+		if wielder and wielder.is_in_group(group):
+			return group
+	return &""
 
 # isso instancia o atk dentro do Projectiles do World (evita q a bala suma se o dono morrer)
 func _spawn_atk(attack: Node2D) -> void:

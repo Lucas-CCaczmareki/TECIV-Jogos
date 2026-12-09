@@ -125,6 +125,10 @@ var _recall_hint: InteractionPrompt
 var _hold_time := 0.0
 var _alerted_enemies := {} # ids dos inimigos em alerta (Events.enemy_alerted/calmed)
 var _attack_target: Node2D # alvo da ordem de ataque (null = golpeia na direção _attack_direction)
+var _move_order := false # a ordem é só ir até _move_point (Atrair), sem golpe
+var _move_point := Vector2.ZERO
+## Menu fechado e cumprindo a fila de ordens (WolfCommandController): sem WASD nem IA
+var executing_orders := false
 var _attack_direction := Vector2.DOWN
 var _attack_timer := 0.0 # tempo (real) restante pra alcançar o alvo
 var _attack_by_ai := false # a mordida atual é da IA (não é ordem do menu)
@@ -174,6 +178,7 @@ func _ready() -> void:
 	_create_hold_marker()
 	Events.enemy_alerted.connect(_on_enemy_alerted)
 	Events.enemy_calmed.connect(_on_enemy_calmed)
+	hitbox.source_group = &"companion" # mordida conta pro aggro do inimigo
 	sprite.action_finished.connect(_on_action_finished)
 	_load_skills()
 	Events.wolf_skills_changed.connect(_load_skills)
@@ -272,6 +277,10 @@ func _follow_player() -> void:
 
 # menu aberto: WASD move o lobo (correr com o sprint). Sem malha: o jogador desvia das paredes
 func _move_by_input() -> void:
+	if executing_orders:
+		move_velocity = Vector2.ZERO # menu fechado: o WASD é do jogador
+		is_running = false
+		return
 	if sprite.is_acting():
 		move_velocity = Vector2.ZERO # uivo/animação de skill: termina antes de andar
 		is_running = false
@@ -299,6 +308,8 @@ func _move_speed(distance_to_target: float) -> float:
 func start_command() -> void:
 	if state == State.DEAD:
 		return
+	if state == State.ATTACK and not _attack_by_ai:
+		return # menu reaberto com a fila do menu anterior rodando: a ordem continua
 	_state_before_command = State.HOLD if state == State.HOLD else State.FOLLOW
 	if is_ai_attacking():
 		ai_cancel_attack() # o jogador assumiu: a mordida da IA para
@@ -373,6 +384,9 @@ func _update_attack() -> void:
 	if _swinging:
 		move_velocity = Vector2.ZERO
 		return
+	if _move_order:
+		_update_move_order()
+		return
 	if _attack_target == null:
 		_start_swing(_attack_direction)
 		return
@@ -397,6 +411,40 @@ func _update_attack() -> void:
 	is_running = move_velocity != Vector2.ZERO
 	if _attack_timer <= 0.0:
 		_finish_attack() # não alcançou (sem caminho): desiste sem golpear
+
+## Ordem de ir até point (Atrair: depois do uivo). Usa o estado ATTACK, sem golpe: ao chegar
+## avisa attack_finished como um ataque, e a fila segue
+func order_move(point: Vector2) -> bool:
+	if state != State.COMMANDED:
+		return false
+	_attack_target = null
+	_move_order = true
+	_move_point = point
+	# vai custe o que custar (stun e empurrão não param, ver stun/apply_knockback): o tempo
+	# limite é só a rede de segurança se a rota travar, proporcional à distância
+	var run_speed := get_speed() * run_speed_mult
+	_attack_timer = attack_give_up_time * 2.0 + 3.0 * _nav_anchor.global_position.distance_to(point) / maxf(run_speed, 1.0)
+	_has_path_target = false
+	_moved_in_command = true
+	_attack_by_ai = false
+	state = State.ATTACK
+	return true
+
+func _update_move_order() -> void:
+	if sprite.is_acting():
+		move_velocity = Vector2.ZERO # uivando
+		is_running = false
+		return
+	var to_point := _move_point - _nav_anchor.global_position
+	_attack_timer -= get_physics_process_delta_time() / Engine.time_scale
+	if to_point.length() <= 16.0 or _attack_timer <= 0.0:
+		_finish_attack()
+		return
+	var speed := get_speed() * run_speed_mult / Engine.time_scale
+	move_velocity = _nav_velocity(_move_point, speed)
+	if move_velocity == Vector2.ZERO and nav_agent.is_navigation_finished():
+		move_velocity = to_point.normalized() * speed
+	is_running = true
 
 # ponto do alvo que conta pro alcance: os pés (FeetShape) se tiver, senão a origem
 func _target_point(target: Node2D) -> Vector2:
@@ -457,6 +505,7 @@ func _cancel_attack() -> void:
 	sprite.rotation = 0.0 # volta a orientação normal fora do golpe
 	_swinging = false
 	_attack_target = null
+	_move_order = false
 	hitbox.disable()
 	move_velocity = Vector2.ZERO
 
@@ -642,6 +691,14 @@ func _unstick(closest: Vector2) -> void:
 func in_combat() -> bool:
 	return not _alerted_enemies.is_empty()
 
+## O lobo está lutando com esse inimigo (indo morder por ordem, ou foco da IA)? Usado pelo alvo
+## ponderado do inimigo
+func is_fighting(enemy: Node) -> bool:
+	if state == State.ATTACK and is_instance_valid(_attack_target):
+		if _attack_target == enemy or _attack_target.get_parent() == enemy or _attack_target.owner == enemy:
+			return true
+	return brain != null and brain.focus_target == enemy
+
 func _on_chunk_changed(_chunk_id: int) -> void:
 	_stuck_check_timer = NAV_SETTLE_TIME
 
@@ -718,7 +775,7 @@ func _load_skills() -> void:
 func equipped_skill_info() -> Array:
 	var info := []
 	for skill in equipped_skills:
-		info.append({"name": skill.display_name, "cost": skill.cost, "icon": skill.icon, "needs_target": skill.needs_target})
+		info.append({"name": skill.display_name, "cost": skill.cost, "icon": skill.icon, "needs_target": skill.needs_target, "aims_point": skill.aims_point})
 	return info
 
 func get_skill(index: int) -> WolfSkill:
@@ -900,10 +957,18 @@ func _dodge_time_factor() -> float:
 func _stun_delta(delta: float) -> float:
 	return delta / Engine.time_scale if _in_command() else delta
 
+# correndo pro ponto do Atrair o empurrão não pega (vai até o ponto custe o que custar)
+func apply_knockback(impulse: Vector2) -> void:
+	if _move_order and state == State.ATTACK:
+		return
+	super(impulse)
+
 # atordoado no meio de um golpe ou skill: a ação é interrompida. Sem isso o sprite ficava
 # pausado numa ação travada (play_move não sobrescreve) e o action_finished nunca chegava:
 # o lobo travava no uivo/golpe pra sempre
 func stun(duration: float) -> void:
+	if _move_order and state == State.ATTACK:
+		return # correndo pro ponto do Atrair: não para nem atordoado
 	super(duration)
 	if not is_stunned():
 		return

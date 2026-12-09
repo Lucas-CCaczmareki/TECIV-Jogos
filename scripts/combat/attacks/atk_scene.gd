@@ -17,6 +17,7 @@ var stun_duration: float = 0.0
 var _hit_targets: Array[Node2D] = []
 var target_mask: int = 0
 var aim_point: Vector2 = Vector2.ZERO
+var source_group: StringName = &"" # grupo de quem atacou ("player" / "companion"), pro aggro
 
 #signal hit()
 
@@ -57,7 +58,7 @@ func _process_collision(target: Node2D) -> void:
 func _apply_effects(target: Node2D) -> void:
 	# Hurtbox recebe a direção do golpe (escudo do Tank); bloqueado = sem empurrão nem stun
 	if target is Hurtbox:
-		if not (target as Hurtbox).receive_hit(damage, _hit_direction(target)):
+		if not (target as Hurtbox).receive_hit(damage, _hit_direction(target), source_group):
 			return
 	elif target.has_method("take_damage"):
 		target.take_damage(damage)
