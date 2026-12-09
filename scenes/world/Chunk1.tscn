@@ -4783,7 +4783,7 @@ shape = SubResource("e9_talk_shape")
 z_index = 1
 position = Vector2(10, -22)
 scale = Vector2(0.35, 0.35)
-frame = 28
+frame = 5
 
 [node name="Puzzle_2_controler" type="Node" parent="Puzzle_2" unique_id=603630751 node_paths=PackedStringArray("elements", "doors", "checkpoint_point")]
 script = ExtResource("12_yc7dj")
@@ -5189,7 +5189,7 @@ weapon_name = "Escopeta"
 position = Vector2(794.60004, -404.80002)
 
 [node name="PlayerSpawnPoint" type="Marker2D" parent="." unique_id=144060010]
-position = Vector2(603.39996, 302.40002)
+position = Vector2(452.4, -635)
 
 [node name="RevolverPickup" parent="." unique_id=2143415303 instance=ExtResource("16_pickup")]
 position = Vector2(-240.20001, 71.40001)
@@ -5205,10 +5205,10 @@ position = Vector2(635.8, -12)
 flank_chance = 1.0
 
 [node name="SoldierA" parent="." unique_id=865425551 instance=ExtResource("25_n765f")]
-position = Vector2(230.20001, -72)
+position = Vector2(242.20001, -75.6)
 
 [node name="SoldierA2" parent="." unique_id=253319398 instance=ExtResource("24_083sh")]
-position = Vector2(257.80002, -71.6)
+position = Vector2(322.19998, -24.800003)
 
 [node name="SoldierA5" parent="." unique_id=2081672047 instance=ExtResource("25_n765f")]
 position = Vector2(56.799988, 61.6)
@@ -5227,6 +5227,9 @@ position = Vector2(482.2, 510)
 
 [node name="SniperEnemy" parent="." unique_id=653008819 instance=ExtResource("34_pes6n")]
 position = Vector2(595.39996, -455)
+
+[node name="SniperEnemy2" parent="." unique_id=717974310 instance=ExtResource("34_pes6n")]
+position = Vector2(320.60004, -1001.00006)
 
 [node name="Decoracao" type="Node2D" parent="." unique_id=1793276679]
 z_index = -2
@@ -5271,115 +5274,115 @@ texture = ExtResource("dc_chains_2")
 
 [node name="WallTorch28" parent="Decoracao/Paredes" unique_id=601370296 instance=ExtResource("dc_WallTorch")]
 position = Vector2(-263.80002, 26.6)
-frame = 6
+frame = 10
 
 [node name="WallTorch3" parent="Decoracao/Paredes" unique_id=2088161470 instance=ExtResource("dc_WallTorch")]
 position = Vector2(95.399994, 12.2)
-frame = 7
+frame = 11
 
 [node name="WallTorch20" parent="Decoracao/Paredes" unique_id=167036130 instance=ExtResource("dc_WallTorch")]
 position = Vector2(-57.399994, 10.8)
-frame = 7
+frame = 11
 
 [node name="WallTorch4" parent="Decoracao/Paredes" unique_id=1695978697 instance=ExtResource("dc_WallTorch")]
 position = Vector2(34, -613)
-frame = 7
+frame = 11
 
 [node name="WallTorch5" parent="Decoracao/Paredes" unique_id=1518510050 instance=ExtResource("dc_WallTorch")]
 position = Vector2(114, -487.2)
-frame = 7
+frame = 11
 
 [node name="WallTorch7" parent="Decoracao/Paredes" unique_id=622138514 instance=ExtResource("dc_WallTorch")]
 position = Vector2(211.2, 40.600002)
-frame = 7
+frame = 11
 
 [node name="WallTorch8" parent="Decoracao/Paredes" unique_id=1870802548 instance=ExtResource("dc_WallTorch")]
 position = Vector2(194, -631.2)
-frame = 7
+frame = 11
 
 [node name="WallTorch9" parent="Decoracao/Paredes" unique_id=2146657965 instance=ExtResource("dc_WallTorch")]
 position = Vector2(290.6, -1163.2)
-frame = 7
+frame = 11
 
 [node name="WallTorch10" parent="Decoracao/Paredes" unique_id=1273783595 instance=ExtResource("dc_WallTorch")]
 position = Vector2(274, -487.2)
-frame = 7
+frame = 11
 
 [node name="WallTorch11" parent="Decoracao/Paredes" unique_id=1109385455 instance=ExtResource("dc_WallTorch")]
 position = Vector2(354.4, -71.6)
-frame = 7
+frame = 11
 
 [node name="WallTorch31" parent="Decoracao/Paredes" unique_id=996889261 instance=ExtResource("dc_WallTorch")]
 position = Vector2(354.4, -71.6)
-frame = 7
+frame = 10
 
 [node name="WallTorch12" parent="Decoracao/Paredes" unique_id=1320300678 instance=ExtResource("dc_WallTorch")]
 position = Vector2(375.8, -443)
-frame = 7
+frame = 11
 
 [node name="WallTorch13" parent="Decoracao/Paredes" unique_id=1213791203 instance=ExtResource("dc_WallTorch")]
 position = Vector2(366.8, 38.800003)
-frame = 7
+frame = 11
 
 [node name="WallTorch14" parent="Decoracao/Paredes" unique_id=950422378 instance=ExtResource("dc_WallTorch")]
 position = Vector2(477.2, -1164.6)
-frame = 7
+frame = 11
 
 [node name="WallTorch15" parent="Decoracao/Paredes" unique_id=1834374935 instance=ExtResource("dc_WallTorch")]
 position = Vector2(499.8, -102.799995)
-frame = 7
+frame = 11
 
 [node name="WallTorch16" parent="Decoracao/Paredes" unique_id=1019405158 instance=ExtResource("dc_WallTorch")]
 position = Vector2(498, -631.2)
-frame = 7
+frame = 11
 
 [node name="WallTorch17" parent="Decoracao/Paredes" unique_id=885723860 instance=ExtResource("dc_WallTorch")]
 position = Vector2(528.4, 360.8)
-frame = 7
+frame = 11
 
 [node name="WallTorch18" parent="Decoracao/Paredes" unique_id=1138820476 instance=ExtResource("dc_WallTorch")]
 position = Vector2(660.60004, 365)
-frame = 6
+frame = 10
 
 [node name="WallTorch19" parent="Decoracao/Paredes" unique_id=1960800188 instance=ExtResource("dc_WallTorch")]
 position = Vector2(696.4, 633.2)
-frame = 7
+frame = 11
 
 [node name="WallTorch29" parent="Decoracao/Paredes" unique_id=842828694 instance=ExtResource("dc_WallTorch")]
 position = Vector2(689.4, -103.799995)
-frame = 6
+frame = 10
 
 [node name="WallTorch21" parent="Decoracao/Paredes" unique_id=84456468 instance=ExtResource("dc_WallTorch")]
 position = Vector2(829.6, 567.2)
-frame = 7
+frame = 11
 
 [node name="WallTorch22" parent="Decoracao/Paredes" unique_id=995956691 instance=ExtResource("dc_WallTorch")]
 position = Vector2(1026.7999, 568.8)
-frame = 7
+frame = 11
 
 [node name="WallTorch30" parent="Decoracao/Paredes" unique_id=777077139 instance=ExtResource("dc_WallTorch")]
 position = Vector2(931.4, 667.39996)
-frame = 6
+frame = 10
 
 [node name="WallTorch23" parent="Decoracao/Paredes" unique_id=205543611 instance=ExtResource("dc_WallTorch")]
 position = Vector2(1121, 616.2)
-frame = 7
+frame = 11
 
 [node name="WallTorch24" parent="Decoracao/Paredes" unique_id=1270478421 instance=ExtResource("dc_WallTorch")]
 position = Vector2(1204.6, 537.2)
-frame = 7
+frame = 11
 
 [node name="WallTorch25" parent="Decoracao/Paredes" unique_id=1440783107 instance=ExtResource("dc_WallTorch")]
 position = Vector2(1282, 296.8)
-frame = 7
+frame = 11
 
 [node name="WallTorch26" parent="Decoracao/Paredes" unique_id=2054678361 instance=ExtResource("dc_WallTorch")]
 position = Vector2(1358.2, 537.2)
-frame = 7
+frame = 11
 
 [node name="WallTorch27" parent="Decoracao/Paredes" unique_id=1692468179 instance=ExtResource("dc_WallTorch")]
 position = Vector2(1522, 264.8)
-frame = 7
+frame = 11
 
 [node name="Cobweb1" type="Sprite2D" parent="Decoracao/Paredes" unique_id=1125694579]
 position = Vector2(-498, 72.8)
@@ -5479,55 +5482,54 @@ flip_h = true
 
 [node name="CandleFlame1" parent="Decoracao/Paredes" unique_id=1551178763 instance=ExtResource("dc_CandleFlame")]
 position = Vector2(-106.8, -607)
-frame = 15
+frame = 7
 
 [node name="CandleFlame2" parent="Decoracao/Paredes" unique_id=737779327 instance=ExtResource("dc_CandleFlame")]
 position = Vector2(-47.8, -605.8)
-frame = 15
+frame = 7
 
 [node name="CandleFlame8" parent="Decoracao/Paredes" unique_id=306861769 instance=ExtResource("dc_CandleFlame")]
 position = Vector2(794.2, -448.59998)
-frame = 15
+frame = 7
 
 [node name="CandleFlame3" parent="Decoracao/Paredes" unique_id=1263178885 instance=ExtResource("dc_CandleFlame")]
 position = Vector2(665.39996, 14.4)
-frame = 14
+frame = 6
 
 [node name="CandleFlame5" parent="Decoracao/Paredes" unique_id=1180945986 instance=ExtResource("dc_CandleFlame")]
 position = Vector2(665.39996, 122)
-frame = 14
+frame = 6
 
 [node name="CandleFlame6" parent="Decoracao/Paredes" unique_id=214235723 instance=ExtResource("dc_CandleFlame")]
 position = Vector2(521.6, 120.799995)
-frame = 13
+frame = 5
 
 [node name="CandleFlame7" parent="Decoracao/Paredes" unique_id=365202014 instance=ExtResource("dc_CandleFlame")]
 position = Vector2(-441.39996, 51.200005)
-frame = 12
+frame = 4
 
 [node name="CandleFlame4" parent="Decoracao/Paredes" unique_id=121098703 instance=ExtResource("dc_CandleFlame")]
 position = Vector2(521.4, 14.2)
-frame = 14
+frame = 6
 
 [node name="Lantern1" parent="Decoracao/Paredes" unique_id=318663633 instance=ExtResource("dc_Lantern")]
 position = Vector2(-106, -485.2)
-frame = 4
+frame = 23
 
 [node name="Ghostwisp" parent="Decoracao/Paredes" unique_id=2009181813 instance=ExtResource("50_mt7bp")]
 position = Vector2(1.9999924, -308)
-frame = 9
+frame = 1
 
 [node name="Voidrift" parent="Decoracao/Paredes" unique_id=455528717 instance=ExtResource("51_8w6q1")]
 position = Vector2(312.2, 490.80002)
-frame = 15
+frame = 11
 
 [node name="Campfire" parent="Decoracao/Paredes" unique_id=1672872521 instance=ExtResource("52_bvbto")]
 position = Vector2(378.8, -172.80002)
-frame = 9
+frame = 1
 
 [node name="Campfire2" parent="Decoracao/Paredes" unique_id=954179905 instance=ExtResource("52_bvbto")]
 position = Vector2(1441.2001, 770.2)
-frame = 8
 
 [node name="Chao" type="Node2D" parent="Decoracao" unique_id=1955550227]
 
@@ -5681,22 +5683,22 @@ texture = ExtResource("dc_bones")
 
 [node name="Crystalpurple" parent="." unique_id=1591956059 instance=ExtResource("57_bvbto")]
 position = Vector2(333, 458.19998)
-frame = 2
+frame = 21
 
 [node name="Crystalpurple2" parent="." unique_id=1095525315 instance=ExtResource("57_bvbto")]
 position = Vector2(426.4, 382)
-frame = 1
+frame = 21
 
 [node name="Crystalpurple4" parent="." unique_id=832377266 instance=ExtResource("57_bvbto")]
 position = Vector2(435.19998, 568.2)
-frame = 1
+frame = 20
 
 [node name="Crystalpurple3" parent="." unique_id=965487454 instance=ExtResource("57_bvbto")]
 position = Vector2(248, 382)
-frame = 1
+frame = 21
 
 [node name="Charger" parent="." unique_id=2019544875 instance=ExtResource("58_tryak")]
-position = Vector2(1489.7999, 427.59998)
+position = Vector2(1434.4, 447.2)
 
 [node name="Crestwall" parent="." unique_id=1668662339 instance=ExtResource("59_qoacl")]
 position = Vector2(522, 105)
@@ -5714,5 +5716,11 @@ position = Vector2(521.2, -6)
 [node name="Altar" parent="." unique_id=2045390189 instance=ExtResource("60_xjt1c")]
 z_index = -1
 position = Vector2(596.80005, 54.200005)
+
+[node name="Priest2" parent="." unique_id=1635777378 instance=ExtResource("32_40ccr")]
+position = Vector2(291, -1030.6)
+
+[node name="SoldierA6" parent="." unique_id=1402564299 instance=ExtResource("24_083sh")]
+position = Vector2(375, -1111.7999)
 
 [connection signal="player_fell" from="Puzzle_1/SewerHazard" to="Puzzle_1/Puzzle_1_controler" method="_on_player_fell"]

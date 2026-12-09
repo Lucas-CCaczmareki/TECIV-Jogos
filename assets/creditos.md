@@ -42,7 +42,20 @@ https://coffee-beans-studio.itch.io/pixel-art-powerup-icons-gems-coins-more
 https://coffee-beans-studio.itch.io/pixel-art-potions-pack-all-genres-320-items
 https://bdragon1727.itch.io/basic-pixel-health-bar-and-scroll-bar
 https://glionox.itch.io/items16
+https://bitglow.itch.io/pixelinterior-livingroomkitchen
+https://xenophero.itch.io/gothic-rpg-furniture
+https://pixelcreations.itch.io/24x24-furniture
+https://shubibubi.itch.io/cozy-interior
+
+# Map
+https://cainos.itch.io/pixel-art-top-down-basic?download
+https://pixel-poem.itch.io/dungeon-assetpuck?download
+https://o-lobster.itch.io/simple-dungeon-crawler-16x16-pixel-pack
+https://sethbb.itch.io/32rogues
+https://trislin.itch.io/pixel-lands-village
+https://varible-37.itch.io/top-down-town-house-and-cabin
 
 ## others:
 https://sethbb.itch.io/32rogues
 https://gradients.app/pt/palette
+https://nerijs.itch.io/pvfx-foundry?download

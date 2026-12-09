@@ -5,6 +5,7 @@
 
 [node name="Laser" type="Node2D" unique_id=1520165187]
 script = ExtResource("1_w3lok")
+max_range = 2500.0
 
 [node name="Area2D" type="Area2D" parent="." unique_id=1723125469]
 
