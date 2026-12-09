@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/supplies_objects.png" id="1_b6sui"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nmbud"]
+size = Vector2(25.6, 14)
+
+[node name="Estante2" type="StaticBody2D" unique_id=718146410]
+collision_mask = 0
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=676104062]
+position = Vector2(-8, -56)
+texture = ExtResource("1_b6sui")
+region_enabled = true
+region_rect = Rect2(160, 64, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=1671932832]
+position = Vector2(8, -56)
+texture = ExtResource("1_b6sui")
+region_enabled = true
+region_rect = Rect2(176, 64, 16, 16)
+
+[node name="Sprite2" type="Sprite2D" parent="." unique_id=210201863]
+position = Vector2(-8, -40)
+texture = ExtResource("1_b6sui")
+region_enabled = true
+region_rect = Rect2(160, 80, 16, 16)
+
+[node name="Sprite3" type="Sprite2D" parent="." unique_id=1159767993]
+position = Vector2(8, -40)
+texture = ExtResource("1_b6sui")
+region_enabled = true
+region_rect = Rect2(176, 80, 16, 16)
+
+[node name="Sprite4" type="Sprite2D" parent="." unique_id=974543282]
+position = Vector2(-8, -24)
+texture = ExtResource("1_b6sui")
+region_enabled = true
+region_rect = Rect2(160, 96, 16, 16)
+
+[node name="Sprite5" type="Sprite2D" parent="." unique_id=734593964]
+position = Vector2(8, -24)
+texture = ExtResource("1_b6sui")
+region_enabled = true
+region_rect = Rect2(176, 96, 16, 16)
+
+[node name="Sprite6" type="Sprite2D" parent="." unique_id=1925271892]
+position = Vector2(-8, -8)
+texture = ExtResource("1_b6sui")
+region_enabled = true
+region_rect = Rect2(160, 112, 16, 16)
+
+[node name="Sprite7" type="Sprite2D" parent="." unique_id=1117978109]
+position = Vector2(8, -8)
+texture = ExtResource("1_b6sui")
+region_enabled = true
+region_rect = Rect2(176, 112, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1101793606]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_nmbud")

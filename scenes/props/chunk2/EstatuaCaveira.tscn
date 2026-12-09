@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/Other_objects.png" id="1_mf5k2"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eugfp"]
+size = Vector2(25.6, 14)
+
+[node name="EstatuaCaveira" type="StaticBody2D" unique_id=701270644]
+collision_mask = 0
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=1879335628]
+position = Vector2(-8, -40)
+texture = ExtResource("1_mf5k2")
+region_enabled = true
+region_rect = Rect2(144, 64, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=61924988]
+position = Vector2(8, -40)
+texture = ExtResource("1_mf5k2")
+region_enabled = true
+region_rect = Rect2(160, 64, 16, 16)
+
+[node name="Sprite2" type="Sprite2D" parent="." unique_id=687348988]
+position = Vector2(-8, -24)
+texture = ExtResource("1_mf5k2")
+region_enabled = true
+region_rect = Rect2(144, 80, 16, 16)
+
+[node name="Sprite3" type="Sprite2D" parent="." unique_id=270893074]
+position = Vector2(8, -24)
+texture = ExtResource("1_mf5k2")
+region_enabled = true
+region_rect = Rect2(160, 80, 16, 16)
+
+[node name="Sprite4" type="Sprite2D" parent="." unique_id=82377605]
+position = Vector2(-8, -8)
+texture = ExtResource("1_mf5k2")
+region_enabled = true
+region_rect = Rect2(144, 96, 16, 16)
+
+[node name="Sprite5" type="Sprite2D" parent="." unique_id=1583585069]
+position = Vector2(8, -8)
+texture = ExtResource("1_mf5k2")
+region_enabled = true
+region_rect = Rect2(160, 96, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1158111510]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_eugfp")

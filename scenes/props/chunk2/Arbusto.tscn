@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/supplies_objects.png" id="1_yg2m1"]
+
+[node name="Arbusto" type="Node2D" unique_id=908161579]
+z_index = -1
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=793860506]
+position = Vector2(0, -8)
+texture = ExtResource("1_yg2m1")
+region_enabled = true
+region_rect = Rect2(96, 128, 16, 16)

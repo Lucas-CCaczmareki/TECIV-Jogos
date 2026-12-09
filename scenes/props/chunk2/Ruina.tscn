@@ -1,0 +1,193 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/Objects 2.png" id="1_6qmhi"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qpnhc"]
+size = Vector2(64, 14)
+
+[node name="Ruina" type="StaticBody2D" unique_id=1855034130]
+collision_mask = 0
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=1626857269]
+position = Vector2(-32, -88)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(0, 128, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=1033215830]
+position = Vector2(-16, -88)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(16, 128, 16, 16)
+
+[node name="Sprite2" type="Sprite2D" parent="." unique_id=811173494]
+position = Vector2(0, -88)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(32, 128, 16, 16)
+
+[node name="Sprite3" type="Sprite2D" parent="." unique_id=1217453851]
+position = Vector2(16, -88)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(48, 128, 16, 16)
+
+[node name="Sprite4" type="Sprite2D" parent="." unique_id=1177980370]
+position = Vector2(32, -88)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(64, 128, 16, 16)
+
+[node name="Sprite5" type="Sprite2D" parent="." unique_id=1373081585]
+position = Vector2(-32, -72)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(0, 144, 16, 16)
+
+[node name="Sprite6" type="Sprite2D" parent="." unique_id=2131067836]
+position = Vector2(-16, -72)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(16, 144, 16, 16)
+
+[node name="Sprite7" type="Sprite2D" parent="." unique_id=1713769803]
+position = Vector2(0, -72)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(32, 144, 16, 16)
+
+[node name="Sprite8" type="Sprite2D" parent="." unique_id=1973907271]
+position = Vector2(16, -72)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(48, 144, 16, 16)
+
+[node name="Sprite9" type="Sprite2D" parent="." unique_id=2143655508]
+position = Vector2(32, -72)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(64, 144, 16, 16)
+
+[node name="Sprite10" type="Sprite2D" parent="." unique_id=1791042084]
+position = Vector2(-32, -56)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(0, 160, 16, 16)
+
+[node name="Sprite11" type="Sprite2D" parent="." unique_id=1088575456]
+position = Vector2(-16, -56)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(16, 160, 16, 16)
+
+[node name="Sprite12" type="Sprite2D" parent="." unique_id=1036878987]
+position = Vector2(0, -56)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(32, 160, 16, 16)
+
+[node name="Sprite13" type="Sprite2D" parent="." unique_id=980243566]
+position = Vector2(16, -56)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(48, 160, 16, 16)
+
+[node name="Sprite14" type="Sprite2D" parent="." unique_id=315612337]
+position = Vector2(32, -56)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(64, 160, 16, 16)
+
+[node name="Sprite15" type="Sprite2D" parent="." unique_id=204659609]
+position = Vector2(-32, -40)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(0, 176, 16, 16)
+
+[node name="Sprite16" type="Sprite2D" parent="." unique_id=1859041651]
+position = Vector2(-16, -40)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(16, 176, 16, 16)
+
+[node name="Sprite17" type="Sprite2D" parent="." unique_id=1229630622]
+position = Vector2(0, -40)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(32, 176, 16, 16)
+
+[node name="Sprite18" type="Sprite2D" parent="." unique_id=1728781681]
+position = Vector2(16, -40)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(48, 176, 16, 16)
+
+[node name="Sprite19" type="Sprite2D" parent="." unique_id=1343174049]
+position = Vector2(32, -40)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(64, 176, 16, 16)
+
+[node name="Sprite20" type="Sprite2D" parent="." unique_id=2123041927]
+position = Vector2(-32, -24)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(0, 192, 16, 16)
+
+[node name="Sprite21" type="Sprite2D" parent="." unique_id=768631629]
+position = Vector2(-16, -24)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(16, 192, 16, 16)
+
+[node name="Sprite22" type="Sprite2D" parent="." unique_id=1142749635]
+position = Vector2(0, -24)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(32, 192, 16, 16)
+
+[node name="Sprite23" type="Sprite2D" parent="." unique_id=1194788233]
+position = Vector2(16, -24)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(48, 192, 16, 16)
+
+[node name="Sprite24" type="Sprite2D" parent="." unique_id=1921347059]
+position = Vector2(32, -24)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(64, 192, 16, 16)
+
+[node name="Sprite25" type="Sprite2D" parent="." unique_id=1553767850]
+position = Vector2(-32, -8)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(0, 208, 16, 16)
+
+[node name="Sprite26" type="Sprite2D" parent="." unique_id=1690717543]
+position = Vector2(-16, -8)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(16, 208, 16, 16)
+
+[node name="Sprite27" type="Sprite2D" parent="." unique_id=536443954]
+position = Vector2(0, -8)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(32, 208, 16, 16)
+
+[node name="Sprite28" type="Sprite2D" parent="." unique_id=1894616675]
+position = Vector2(16, -8)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(48, 208, 16, 16)
+
+[node name="Sprite29" type="Sprite2D" parent="." unique_id=1613544841]
+position = Vector2(32, -8)
+texture = ExtResource("1_6qmhi")
+region_enabled = true
+region_rect = Rect2(64, 208, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=738313083]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_qpnhc")

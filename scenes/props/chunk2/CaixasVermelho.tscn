@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/supplies_objects.png" id="1_jl6sn"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_u4dha"]
+size = Vector2(25.6, 14)
+
+[node name="CaixasVermelho" type="StaticBody2D" unique_id=1069627810]
+collision_mask = 0
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=1052601902]
+position = Vector2(8, -40)
+texture = ExtResource("1_jl6sn")
+region_enabled = true
+region_rect = Rect2(208, 128, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=1408994330]
+position = Vector2(-8, -24)
+texture = ExtResource("1_jl6sn")
+region_enabled = true
+region_rect = Rect2(192, 144, 16, 16)
+
+[node name="Sprite2" type="Sprite2D" parent="." unique_id=1861666341]
+position = Vector2(8, -24)
+texture = ExtResource("1_jl6sn")
+region_enabled = true
+region_rect = Rect2(208, 144, 16, 16)
+
+[node name="Sprite3" type="Sprite2D" parent="." unique_id=1033553733]
+position = Vector2(-8, -8)
+texture = ExtResource("1_jl6sn")
+region_enabled = true
+region_rect = Rect2(192, 160, 16, 16)
+
+[node name="Sprite4" type="Sprite2D" parent="." unique_id=1019198843]
+position = Vector2(8, -8)
+texture = ExtResource("1_jl6sn")
+region_enabled = true
+region_rect = Rect2(208, 160, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1642787610]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_u4dha")

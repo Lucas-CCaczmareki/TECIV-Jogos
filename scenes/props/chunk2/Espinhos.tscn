@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/Objects 2.png" id="1_1ua6l"]
+
+[node name="Espinhos" type="Node2D" unique_id=910568884]
+z_index = -1
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=1354646645]
+position = Vector2(-8, -40)
+texture = ExtResource("1_1ua6l")
+region_enabled = true
+region_rect = Rect2(496, 64, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=1013875647]
+position = Vector2(8, -40)
+texture = ExtResource("1_1ua6l")
+region_enabled = true
+region_rect = Rect2(512, 64, 16, 16)
+
+[node name="Sprite2" type="Sprite2D" parent="." unique_id=651380799]
+position = Vector2(-24, -24)
+texture = ExtResource("1_1ua6l")
+region_enabled = true
+region_rect = Rect2(480, 80, 16, 16)
+
+[node name="Sprite3" type="Sprite2D" parent="." unique_id=1879600327]
+position = Vector2(-8, -24)
+texture = ExtResource("1_1ua6l")
+region_enabled = true
+region_rect = Rect2(496, 80, 16, 16)
+
+[node name="Sprite4" type="Sprite2D" parent="." unique_id=1110750724]
+position = Vector2(8, -24)
+texture = ExtResource("1_1ua6l")
+region_enabled = true
+region_rect = Rect2(512, 80, 16, 16)
+
+[node name="Sprite5" type="Sprite2D" parent="." unique_id=1168421783]
+position = Vector2(24, -24)
+texture = ExtResource("1_1ua6l")
+region_enabled = true
+region_rect = Rect2(528, 80, 16, 16)
+
+[node name="Sprite6" type="Sprite2D" parent="." unique_id=1398660924]
+position = Vector2(-24, -8)
+texture = ExtResource("1_1ua6l")
+region_enabled = true
+region_rect = Rect2(480, 96, 16, 16)
+
+[node name="Sprite7" type="Sprite2D" parent="." unique_id=2000324526]
+position = Vector2(-8, -8)
+texture = ExtResource("1_1ua6l")
+region_enabled = true
+region_rect = Rect2(496, 96, 16, 16)
+
+[node name="Sprite8" type="Sprite2D" parent="." unique_id=707038132]
+position = Vector2(8, -8)
+texture = ExtResource("1_1ua6l")
+region_enabled = true
+region_rect = Rect2(512, 96, 16, 16)
+
+[node name="Sprite9" type="Sprite2D" parent="." unique_id=759749603]
+position = Vector2(24, -8)
+texture = ExtResource("1_1ua6l")
+region_enabled = true
+region_rect = Rect2(528, 96, 16, 16)

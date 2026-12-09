@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/supplies_objects.png" id="1_dv5rg"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_s61i5"]
+size = Vector2(38.4, 14)
+
+[node name="SuporteArmas" type="StaticBody2D" unique_id=1885401137]
+collision_mask = 0
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=497688663]
+position = Vector2(-16, -40)
+texture = ExtResource("1_dv5rg")
+region_enabled = true
+region_rect = Rect2(64, 368, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=308472778]
+position = Vector2(0, -40)
+texture = ExtResource("1_dv5rg")
+region_enabled = true
+region_rect = Rect2(80, 368, 16, 16)
+
+[node name="Sprite2" type="Sprite2D" parent="." unique_id=367959698]
+position = Vector2(-16, -24)
+texture = ExtResource("1_dv5rg")
+region_enabled = true
+region_rect = Rect2(64, 384, 16, 16)
+
+[node name="Sprite3" type="Sprite2D" parent="." unique_id=1338693595]
+position = Vector2(0, -24)
+texture = ExtResource("1_dv5rg")
+region_enabled = true
+region_rect = Rect2(80, 384, 16, 16)
+
+[node name="Sprite4" type="Sprite2D" parent="." unique_id=2040023711]
+position = Vector2(16, -24)
+texture = ExtResource("1_dv5rg")
+region_enabled = true
+region_rect = Rect2(96, 384, 16, 16)
+
+[node name="Sprite5" type="Sprite2D" parent="." unique_id=592515370]
+position = Vector2(-16, -8)
+texture = ExtResource("1_dv5rg")
+region_enabled = true
+region_rect = Rect2(64, 400, 16, 16)
+
+[node name="Sprite6" type="Sprite2D" parent="." unique_id=569644138]
+position = Vector2(0, -8)
+texture = ExtResource("1_dv5rg")
+region_enabled = true
+region_rect = Rect2(80, 400, 16, 16)
+
+[node name="Sprite7" type="Sprite2D" parent="." unique_id=1346663518]
+position = Vector2(16, -8)
+texture = ExtResource("1_dv5rg")
+region_enabled = true
+region_rect = Rect2(96, 400, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1317168024]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_s61i5")

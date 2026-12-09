@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/objects.png" id="1_votm4"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7xrqm"]
+size = Vector2(12.8, 9.6)
+
+[node name="Vaso" type="StaticBody2D" unique_id=428192979]
+collision_mask = 0
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=75486907]
+position = Vector2(0, -24)
+texture = ExtResource("1_votm4")
+region_enabled = true
+region_rect = Rect2(256, 80, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=1241397003]
+position = Vector2(0, -8)
+texture = ExtResource("1_votm4")
+region_enabled = true
+region_rect = Rect2(256, 96, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1927114512]
+position = Vector2(0, -4.8)
+shape = SubResource("RectangleShape2D_7xrqm")

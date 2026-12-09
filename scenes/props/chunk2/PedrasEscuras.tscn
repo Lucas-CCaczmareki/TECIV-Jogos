@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/Objects 2.png" id="1_kjr1s"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_oc7kj"]
+size = Vector2(25.6, 9.6)
+
+[node name="PedrasEscuras" type="StaticBody2D" unique_id=1281276338]
+collision_mask = 0
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=1550202403]
+position = Vector2(-8, -24)
+texture = ExtResource("1_kjr1s")
+region_enabled = true
+region_rect = Rect2(432, 592, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=1562588716]
+position = Vector2(8, -24)
+texture = ExtResource("1_kjr1s")
+region_enabled = true
+region_rect = Rect2(448, 592, 16, 16)
+
+[node name="Sprite2" type="Sprite2D" parent="." unique_id=2082376295]
+position = Vector2(-8, -8)
+texture = ExtResource("1_kjr1s")
+region_enabled = true
+region_rect = Rect2(432, 608, 16, 16)
+
+[node name="Sprite3" type="Sprite2D" parent="." unique_id=971945526]
+position = Vector2(8, -8)
+texture = ExtResource("1_kjr1s")
+region_enabled = true
+region_rect = Rect2(448, 608, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1015482026]
+position = Vector2(0, -4.8)
+shape = SubResource("RectangleShape2D_oc7kj")

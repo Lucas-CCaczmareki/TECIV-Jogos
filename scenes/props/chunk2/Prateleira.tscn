@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/supplies_objects.png" id="1_gp75h"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5dr5a"]
+size = Vector2(51.2, 14)
+
+[node name="Prateleira" type="StaticBody2D" unique_id=280524370]
+collision_mask = 0
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=565845317]
+position = Vector2(-24, -40)
+texture = ExtResource("1_gp75h")
+region_enabled = true
+region_rect = Rect2(80, 464, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=415973194]
+position = Vector2(-8, -40)
+texture = ExtResource("1_gp75h")
+region_enabled = true
+region_rect = Rect2(96, 464, 16, 16)
+
+[node name="Sprite2" type="Sprite2D" parent="." unique_id=1930098486]
+position = Vector2(8, -40)
+texture = ExtResource("1_gp75h")
+region_enabled = true
+region_rect = Rect2(112, 464, 16, 16)
+
+[node name="Sprite3" type="Sprite2D" parent="." unique_id=1382985688]
+position = Vector2(24, -40)
+texture = ExtResource("1_gp75h")
+region_enabled = true
+region_rect = Rect2(128, 464, 16, 16)
+
+[node name="Sprite4" type="Sprite2D" parent="." unique_id=688043416]
+position = Vector2(-24, -24)
+texture = ExtResource("1_gp75h")
+region_enabled = true
+region_rect = Rect2(80, 480, 16, 16)
+
+[node name="Sprite5" type="Sprite2D" parent="." unique_id=119263352]
+position = Vector2(-8, -24)
+texture = ExtResource("1_gp75h")
+region_enabled = true
+region_rect = Rect2(96, 480, 16, 16)
+
+[node name="Sprite6" type="Sprite2D" parent="." unique_id=233704485]
+position = Vector2(8, -24)
+texture = ExtResource("1_gp75h")
+region_enabled = true
+region_rect = Rect2(112, 480, 16, 16)
+
+[node name="Sprite7" type="Sprite2D" parent="." unique_id=1035541212]
+position = Vector2(24, -24)
+texture = ExtResource("1_gp75h")
+region_enabled = true
+region_rect = Rect2(128, 480, 16, 16)
+
+[node name="Sprite8" type="Sprite2D" parent="." unique_id=1399178368]
+position = Vector2(-24, -8)
+texture = ExtResource("1_gp75h")
+region_enabled = true
+region_rect = Rect2(80, 496, 16, 16)
+
+[node name="Sprite9" type="Sprite2D" parent="." unique_id=539090899]
+position = Vector2(-8, -8)
+texture = ExtResource("1_gp75h")
+region_enabled = true
+region_rect = Rect2(96, 496, 16, 16)
+
+[node name="Sprite10" type="Sprite2D" parent="." unique_id=101166834]
+position = Vector2(8, -8)
+texture = ExtResource("1_gp75h")
+region_enabled = true
+region_rect = Rect2(112, 496, 16, 16)
+
+[node name="Sprite11" type="Sprite2D" parent="." unique_id=1343409456]
+position = Vector2(24, -8)
+texture = ExtResource("1_gp75h")
+region_enabled = true
+region_rect = Rect2(128, 496, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1159667885]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_5dr5a")

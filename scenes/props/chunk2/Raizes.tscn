@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/Objects 2.png" id="1_g1b33"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_v7gcd"]
+size = Vector2(38.4, 14)
+
+[node name="Raizes" type="StaticBody2D" unique_id=1700483770]
+collision_mask = 0
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=761870189]
+position = Vector2(-16, -40)
+texture = ExtResource("1_g1b33")
+region_enabled = true
+region_rect = Rect2(432, 496, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=113213071]
+position = Vector2(0, -40)
+texture = ExtResource("1_g1b33")
+region_enabled = true
+region_rect = Rect2(448, 496, 16, 16)
+
+[node name="Sprite2" type="Sprite2D" parent="." unique_id=1782967688]
+position = Vector2(16, -40)
+texture = ExtResource("1_g1b33")
+region_enabled = true
+region_rect = Rect2(464, 496, 16, 16)
+
+[node name="Sprite3" type="Sprite2D" parent="." unique_id=783076578]
+position = Vector2(-16, -24)
+texture = ExtResource("1_g1b33")
+region_enabled = true
+region_rect = Rect2(432, 512, 16, 16)
+
+[node name="Sprite4" type="Sprite2D" parent="." unique_id=777671918]
+position = Vector2(0, -24)
+texture = ExtResource("1_g1b33")
+region_enabled = true
+region_rect = Rect2(448, 512, 16, 16)
+
+[node name="Sprite5" type="Sprite2D" parent="." unique_id=844001680]
+position = Vector2(16, -24)
+texture = ExtResource("1_g1b33")
+region_enabled = true
+region_rect = Rect2(464, 512, 16, 16)
+
+[node name="Sprite6" type="Sprite2D" parent="." unique_id=868880351]
+position = Vector2(-16, -8)
+texture = ExtResource("1_g1b33")
+region_enabled = true
+region_rect = Rect2(432, 528, 16, 16)
+
+[node name="Sprite7" type="Sprite2D" parent="." unique_id=273150239]
+position = Vector2(0, -8)
+texture = ExtResource("1_g1b33")
+region_enabled = true
+region_rect = Rect2(448, 528, 16, 16)
+
+[node name="Sprite8" type="Sprite2D" parent="." unique_id=116913056]
+position = Vector2(16, -8)
+texture = ExtResource("1_g1b33")
+region_enabled = true
+region_rect = Rect2(464, 528, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=400498155]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_v7gcd")

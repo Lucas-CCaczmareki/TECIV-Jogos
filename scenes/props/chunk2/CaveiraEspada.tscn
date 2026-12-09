@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/Other_objects.png" id="1_dn82v"]
+
+[node name="CaveiraEspada" type="Node2D" unique_id=121693269]
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=1895993063]
+position = Vector2(-8, -40)
+texture = ExtResource("1_dn82v")
+region_enabled = true
+region_rect = Rect2(176, 16, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=673456081]
+position = Vector2(8, -40)
+texture = ExtResource("1_dn82v")
+region_enabled = true
+region_rect = Rect2(192, 16, 16, 16)
+
+[node name="Sprite2" type="Sprite2D" parent="." unique_id=798254115]
+position = Vector2(-8, -24)
+texture = ExtResource("1_dn82v")
+region_enabled = true
+region_rect = Rect2(176, 32, 16, 16)
+
+[node name="Sprite3" type="Sprite2D" parent="." unique_id=218678187]
+position = Vector2(8, -24)
+texture = ExtResource("1_dn82v")
+region_enabled = true
+region_rect = Rect2(192, 32, 16, 16)
+
+[node name="Sprite4" type="Sprite2D" parent="." unique_id=214464660]
+position = Vector2(-8, -8)
+texture = ExtResource("1_dn82v")
+region_enabled = true
+region_rect = Rect2(176, 48, 16, 16)
+
+[node name="Sprite5" type="Sprite2D" parent="." unique_id=1397337990]
+position = Vector2(8, -8)
+texture = ExtResource("1_dn82v")
+region_enabled = true
+region_rect = Rect2(192, 48, 16, 16)

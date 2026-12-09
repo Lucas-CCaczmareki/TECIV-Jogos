@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/supplies_objects.png" id="1_lixmx"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ld8i6"]
+size = Vector2(38.4, 14)
+
+[node name="SuporteArmas2" type="StaticBody2D" unique_id=202555901]
+collision_mask = 0
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=2120792224]
+position = Vector2(0, -40)
+texture = ExtResource("1_lixmx")
+region_enabled = true
+region_rect = Rect2(128, 368, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=616706847]
+position = Vector2(-16, -24)
+texture = ExtResource("1_lixmx")
+region_enabled = true
+region_rect = Rect2(112, 384, 16, 16)
+
+[node name="Sprite2" type="Sprite2D" parent="." unique_id=1905982759]
+position = Vector2(0, -24)
+texture = ExtResource("1_lixmx")
+region_enabled = true
+region_rect = Rect2(128, 384, 16, 16)
+
+[node name="Sprite3" type="Sprite2D" parent="." unique_id=2001158228]
+position = Vector2(16, -24)
+texture = ExtResource("1_lixmx")
+region_enabled = true
+region_rect = Rect2(144, 384, 16, 16)
+
+[node name="Sprite4" type="Sprite2D" parent="." unique_id=499171176]
+position = Vector2(-16, -8)
+texture = ExtResource("1_lixmx")
+region_enabled = true
+region_rect = Rect2(112, 400, 16, 16)
+
+[node name="Sprite5" type="Sprite2D" parent="." unique_id=1751944812]
+position = Vector2(0, -8)
+texture = ExtResource("1_lixmx")
+region_enabled = true
+region_rect = Rect2(128, 400, 16, 16)
+
+[node name="Sprite6" type="Sprite2D" parent="." unique_id=62461484]
+position = Vector2(16, -8)
+texture = ExtResource("1_lixmx")
+region_enabled = true
+region_rect = Rect2(144, 400, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=995396375]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_ld8i6")

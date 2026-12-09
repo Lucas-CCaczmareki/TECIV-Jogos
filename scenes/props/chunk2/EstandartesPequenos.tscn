@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/Other_objects.png" id="1_c6482"]
+
+[node name="EstandartesPequenos" type="Node2D" unique_id=1712216392]
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=1275699958]
+position = Vector2(-24, -24)
+texture = ExtResource("1_c6482")
+region_enabled = true
+region_rect = Rect2(176, 80, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=1167480487]
+position = Vector2(-8, -24)
+texture = ExtResource("1_c6482")
+region_enabled = true
+region_rect = Rect2(192, 80, 16, 16)
+
+[node name="Sprite2" type="Sprite2D" parent="." unique_id=2138168479]
+position = Vector2(8, -24)
+texture = ExtResource("1_c6482")
+region_enabled = true
+region_rect = Rect2(208, 80, 16, 16)
+
+[node name="Sprite3" type="Sprite2D" parent="." unique_id=1974185119]
+position = Vector2(24, -24)
+texture = ExtResource("1_c6482")
+region_enabled = true
+region_rect = Rect2(224, 80, 16, 16)
+
+[node name="Sprite4" type="Sprite2D" parent="." unique_id=1047121939]
+position = Vector2(-24, -8)
+texture = ExtResource("1_c6482")
+region_enabled = true
+region_rect = Rect2(176, 96, 16, 16)
+
+[node name="Sprite5" type="Sprite2D" parent="." unique_id=2117760681]
+position = Vector2(-8, -8)
+texture = ExtResource("1_c6482")
+region_enabled = true
+region_rect = Rect2(192, 96, 16, 16)
+
+[node name="Sprite6" type="Sprite2D" parent="." unique_id=1288211079]
+position = Vector2(8, -8)
+texture = ExtResource("1_c6482")
+region_enabled = true
+region_rect = Rect2(208, 96, 16, 16)
+
+[node name="Sprite7" type="Sprite2D" parent="." unique_id=1511125862]
+position = Vector2(24, -8)
+texture = ExtResource("1_c6482")
+region_enabled = true
+region_rect = Rect2(224, 96, 16, 16)

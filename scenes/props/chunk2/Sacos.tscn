@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/supplies_objects.png" id="1_khwt5"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gplfp"]
+size = Vector2(25.6, 9.6)
+
+[node name="Sacos" type="StaticBody2D" unique_id=1519277375]
+collision_mask = 0
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=2062250322]
+position = Vector2(-8, -24)
+texture = ExtResource("1_khwt5")
+region_enabled = true
+region_rect = Rect2(192, 336, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=1208584776]
+position = Vector2(8, -24)
+texture = ExtResource("1_khwt5")
+region_enabled = true
+region_rect = Rect2(208, 336, 16, 16)
+
+[node name="Sprite2" type="Sprite2D" parent="." unique_id=889331256]
+position = Vector2(-8, -8)
+texture = ExtResource("1_khwt5")
+region_enabled = true
+region_rect = Rect2(192, 352, 16, 16)
+
+[node name="Sprite3" type="Sprite2D" parent="." unique_id=891774192]
+position = Vector2(8, -8)
+texture = ExtResource("1_khwt5")
+region_enabled = true
+region_rect = Rect2(208, 352, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=622093714]
+position = Vector2(0, -4.8)
+shape = SubResource("RectangleShape2D_gplfp")

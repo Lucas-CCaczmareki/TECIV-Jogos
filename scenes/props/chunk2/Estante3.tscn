@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/supplies_objects.png" id="1_du8qa"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l57i6"]
+size = Vector2(25.6, 14)
+
+[node name="Estante3" type="StaticBody2D" unique_id=1973250872]
+collision_mask = 0
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=628886901]
+position = Vector2(-8, -56)
+texture = ExtResource("1_du8qa")
+region_enabled = true
+region_rect = Rect2(192, 0, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=1262625056]
+position = Vector2(8, -56)
+texture = ExtResource("1_du8qa")
+region_enabled = true
+region_rect = Rect2(208, 0, 16, 16)
+
+[node name="Sprite2" type="Sprite2D" parent="." unique_id=1179213654]
+position = Vector2(-8, -40)
+texture = ExtResource("1_du8qa")
+region_enabled = true
+region_rect = Rect2(192, 16, 16, 16)
+
+[node name="Sprite3" type="Sprite2D" parent="." unique_id=1191008012]
+position = Vector2(8, -40)
+texture = ExtResource("1_du8qa")
+region_enabled = true
+region_rect = Rect2(208, 16, 16, 16)
+
+[node name="Sprite4" type="Sprite2D" parent="." unique_id=622685022]
+position = Vector2(-8, -24)
+texture = ExtResource("1_du8qa")
+region_enabled = true
+region_rect = Rect2(192, 32, 16, 16)
+
+[node name="Sprite5" type="Sprite2D" parent="." unique_id=1451799057]
+position = Vector2(8, -24)
+texture = ExtResource("1_du8qa")
+region_enabled = true
+region_rect = Rect2(208, 32, 16, 16)
+
+[node name="Sprite6" type="Sprite2D" parent="." unique_id=1100631429]
+position = Vector2(-8, -8)
+texture = ExtResource("1_du8qa")
+region_enabled = true
+region_rect = Rect2(192, 48, 16, 16)
+
+[node name="Sprite7" type="Sprite2D" parent="." unique_id=611076091]
+position = Vector2(8, -8)
+texture = ExtResource("1_du8qa")
+region_enabled = true
+region_rect = Rect2(208, 48, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1310777957]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_l57i6")

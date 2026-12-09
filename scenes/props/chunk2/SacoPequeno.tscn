@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/supplies_objects.png" id="1_w5f0n"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_me5b6"]
+size = Vector2(12.8, 9.6)
+
+[node name="SacoPequeno" type="StaticBody2D" unique_id=1163580827]
+collision_mask = 0
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=44872619]
+position = Vector2(0, -24)
+texture = ExtResource("1_w5f0n")
+region_enabled = true
+region_rect = Rect2(48, 288, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=361910150]
+position = Vector2(0, -8)
+texture = ExtResource("1_w5f0n")
+region_enabled = true
+region_rect = Rect2(48, 304, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1564952246]
+position = Vector2(0, -4.8)
+shape = SubResource("RectangleShape2D_me5b6")

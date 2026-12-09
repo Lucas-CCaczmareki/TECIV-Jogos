@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/Objects 2.png" id="1_ksbix"]
+
+[node name="Galho" type="Node2D" unique_id=1704959766]
+z_index = -1
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=121959872]
+position = Vector2(0, -24)
+texture = ExtResource("1_ksbix")
+region_enabled = true
+region_rect = Rect2(672, 0, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=932810437]
+position = Vector2(0, -8)
+texture = ExtResource("1_ksbix")
+region_enabled = true
+region_rect = Rect2(672, 16, 16, 16)

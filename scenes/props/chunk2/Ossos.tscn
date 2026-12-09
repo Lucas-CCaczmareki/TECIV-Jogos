@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/Objects 2.png" id="1_cv112"]
+
+[node name="Ossos" type="Node2D" unique_id=2023914819]
+z_index = -1
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=932370541]
+position = Vector2(-8, -24)
+texture = ExtResource("1_cv112")
+region_enabled = true
+region_rect = Rect2(336, 464, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=1421389132]
+position = Vector2(8, -24)
+texture = ExtResource("1_cv112")
+region_enabled = true
+region_rect = Rect2(352, 464, 16, 16)
+
+[node name="Sprite2" type="Sprite2D" parent="." unique_id=39403924]
+position = Vector2(-8, -8)
+texture = ExtResource("1_cv112")
+region_enabled = true
+region_rect = Rect2(336, 480, 16, 16)
+
+[node name="Sprite3" type="Sprite2D" parent="." unique_id=195931507]
+position = Vector2(8, -8)
+texture = ExtResource("1_cv112")
+region_enabled = true
+region_rect = Rect2(352, 480, 16, 16)

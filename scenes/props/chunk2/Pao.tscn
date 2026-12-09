@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/supplies_objects.png" id="1_a4seu"]
+
+[node name="Pao" type="Node2D" unique_id=704756743]
+z_index = -1
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=716151237]
+position = Vector2(0, -24)
+texture = ExtResource("1_a4seu")
+region_enabled = true
+region_rect = Rect2(112, 256, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=1286922798]
+position = Vector2(0, -8)
+texture = ExtResource("1_a4seu")
+region_enabled = true
+region_rect = Rect2(112, 272, 16, 16)

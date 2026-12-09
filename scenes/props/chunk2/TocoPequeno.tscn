@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/Objects 2.png" id="1_di5ra"]
+
+[node name="TocoPequeno" type="Node2D" unique_id=545073889]
+z_index = -1
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=1950740620]
+position = Vector2(0, -8)
+texture = ExtResource("1_di5ra")
+region_enabled = true
+region_rect = Rect2(304, 688, 16, 16)

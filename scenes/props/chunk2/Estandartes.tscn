@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/Other_objects.png" id="1_0libb"]
+
+[node name="Estandartes" type="Node2D" unique_id=1100242484]
+
+[node name="Sprite0" type="Sprite2D" parent="." unique_id=1519986187]
+position = Vector2(-8, -24)
+texture = ExtResource("1_0libb")
+region_enabled = true
+region_rect = Rect2(240, 80, 16, 16)
+
+[node name="Sprite1" type="Sprite2D" parent="." unique_id=1647058498]
+position = Vector2(8, -24)
+texture = ExtResource("1_0libb")
+region_enabled = true
+region_rect = Rect2(256, 80, 16, 16)
+
+[node name="Sprite2" type="Sprite2D" parent="." unique_id=553706638]
+position = Vector2(-8, -8)
+texture = ExtResource("1_0libb")
+region_enabled = true
+region_rect = Rect2(240, 96, 16, 16)
+
+[node name="Sprite3" type="Sprite2D" parent="." unique_id=1671866685]
+position = Vector2(8, -8)
+texture = ExtResource("1_0libb")
+region_enabled = true
+region_rect = Rect2(256, 96, 16, 16)
