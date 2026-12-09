@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cewy2bdblg3a1"]
+
+[ext_resource type="Texture2D" uid="uid://s6gfndk766rl" path="res://assets/sprites/props/ruins/altar_circle.png" id="1_s1f2j"]
+
+[node name="Altar" type="Sprite2D" unique_id=2045390189]
+texture = ExtResource("1_s1f2j")
