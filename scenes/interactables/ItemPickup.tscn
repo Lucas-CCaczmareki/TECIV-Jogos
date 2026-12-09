@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/items/item_pickup.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/flask_icon.gd" id="flask_icon"]
 
 [sub_resource type="CircleShape2D" id="shape"]
 radius = 28.0
@@ -13,9 +14,8 @@ script = ExtResource("1")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")
 
-[node name="Contorno" type="Polygon2D" parent="."]
-color = Color(0.06, 0.06, 0.08, 0.9)
-polygon = PackedVector2Array(0, -24, 20, 0, 0, 24, -20, 0)
 
-[node name="Icone" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(0, -17, 14, 0, 0, 17, -14, 0)
+[node name="Icone" type="Node2D" parent="."]
+scale = Vector2(4, 4)
+script = ExtResource("flask_icon")
+outline_color = Color(0.06, 0.06, 0.08, 0.9)

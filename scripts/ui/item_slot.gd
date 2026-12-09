@@ -53,7 +53,7 @@ func setup(new_item: ItemData, new_amount: int, key_slot := false, equipped := f
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
 
-	var icon := Control.new() # losango com a cor do item (mesmo ícone do chão e da HUD)
+	var icon := Control.new() # frasco com a cor do item (mesmo ícone do chão e da HUD)
 	icon.custom_minimum_size = Vector2(0, 30)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(icon)
@@ -69,11 +69,11 @@ func setup(new_item: ItemData, new_amount: int, key_slot := false, equipped := f
 		label.text = "Vazio" if not key_slot else "Slot %d\nvazio" % (index + 1)
 		label.modulate = Color(0.5, 0.5, 0.5)
 		return
-	var diamond := Polygon2D.new()
-	diamond.polygon = PackedVector2Array([Vector2(0, -13), Vector2(11, 0), Vector2(0, 13), Vector2(-11, 0)])
-	diamond.color = item.color
-	icon.add_child(diamond)
-	icon.resized.connect(func(): diamond.position = icon.size / 2.0)
+	var flask := FlaskIcon.new()
+	flask.color = item.color
+	flask.scale = Vector2(2.4, 2.4)
+	icon.add_child(flask)
+	icon.resized.connect(func(): flask.position = icon.size / 2.0)
 	label.text = "%s\nx%d" % [item.display_name, amount]
 	if key_slot and active:
 		label.text += "\nATIVO"

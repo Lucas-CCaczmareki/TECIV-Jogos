@@ -6,6 +6,7 @@ class_name ConsumableHUD
 # com os Inventory.SLOT_COUNT itens equipados (o ativo com borda dourada; segurar o E troca).
 
 @onready var _icon: Control = $Frame/Icone
+@onready var _flask: FlaskIcon = $Frame/Icone/Frasco
 @onready var _name: Label = $Nome
 @onready var _key_holder: Control = $Tecla
 @onready var _bar_background: ColorRect = $Barra
@@ -54,7 +55,7 @@ func _refresh() -> void:
 	_icon.visible = item != null
 	_name.text = "%s x%d" % [item.display_name, _inventory.count(item)] if item else ""
 	if item:
-		_icon.modulate = item.color
+		_flask.color = item.color
 	for i in _pips.size():
 		var slot_item: ItemData = _inventory.slots[i] if _inventory and i < _inventory.slots.size() else null
 		var style := _pips[i].get_theme_stylebox("panel") as StyleBoxFlat

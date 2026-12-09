@@ -18,8 +18,7 @@ var _prompt: InteractionPrompt
 
 const PROMPT_SCENE := preload("res://scenes/ui/InteractionPrompt.tscn")
 
-@onready var _icon: Polygon2D = $Icone
-@onready var _outline: Polygon2D = $Contorno
+@onready var _icon: FlaskIcon = $Icone
 
 func _ready() -> void:
 	super()
@@ -37,7 +36,7 @@ func _ready() -> void:
 	effect_id = item.id
 	_icon.color = item.color
 	if item.type == ItemData.Type.CONSUMABLE:
-		_outline.color = Color.WHITE # contorno claro: diferente das curas
+		_icon.outline_color = Color.WHITE # contorno claro: diferente das curas
 	body_exited.connect(_on_body_exited)
 	_prompt = PROMPT_SCENE.instantiate() as InteractionPrompt
 	_prompt.text = "Pegar %s" % item.display_name

@@ -137,6 +137,5 @@ func _draw() -> void:
 		var item: ItemData = _inventory.slots[i]
 		if item:
 			var p := c + _slot_dir(i) * ((outer_radius + inner_radius) / 2.0) + Vector2(0, -16)
-			var diamond := PackedVector2Array([p + Vector2(0, -13), p + Vector2(11, 0), p + Vector2(0, 13), p + Vector2(-11, 0)])
-			draw_colored_polygon(diamond, item.color)
+			FlaskIcon.draw_flask(self, p, 2.4, item.color)
 	draw_circle(c, inner_radius - 4.0, SECTOR_COLOR)

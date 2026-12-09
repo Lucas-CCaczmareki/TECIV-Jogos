@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/consumable_hud.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/flask_icon.gd" id="flask_icon"]
 
 [sub_resource type="StyleBoxFlat" id="frame"]
 bg_color = Color(0.04, 0.035, 0.035, 0.85)
@@ -49,8 +50,9 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 mouse_filter = 2
 
-[node name="Losango" type="Polygon2D" parent="Frame/Icone"]
-polygon = PackedVector2Array(0, -20, 17, 0, 0, 20, -17, 0)
+[node name="Frasco" type="Node2D" parent="Frame/Icone"]
+scale = Vector2(3, 3)
+script = ExtResource("flask_icon")
 
 [node name="Tecla" type="Control" parent="."]
 layout_mode = 1
