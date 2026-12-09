@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/props/furniture/furniture24.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="pe"]
+size = Vector2(12.0, 8.4)
+
+[node name="Furniture24" type="StaticBody2D" unique_id=1351976312]
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=232847736]
+texture = ExtResource("1_tex")
+offset = Vector2(0, -12.0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1339319143]
+position = Vector2(-0.5, -4.2)
+shape = SubResource("pe")

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/props/furniture/aparador.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="pe"]
+size = Vector2(52.8, 14)
+
+[node name="Aparador" type="StaticBody2D" unique_id=795425564]
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=423946139]
+texture = ExtResource("1_tex")
+offset = Vector2(0, -24.0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=947876999]
+position = Vector2(0.0, -7.0)
+shape = SubResource("pe")

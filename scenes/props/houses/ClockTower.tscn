@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/props/houses/clock_tower.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="pe"]
+size = Vector2(63.5, 40.5)
+
+[node name="ClockTower" type="StaticBody2D" unique_id=997911924]
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=454253418]
+texture = ExtResource("1_tex")
+offset = Vector2(0, -41.0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1725947775]
+position = Vector2(-0.5, -20.2)
+shape = SubResource("pe")

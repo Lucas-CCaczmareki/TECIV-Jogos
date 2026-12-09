@@ -2,5 +2,15 @@
 
 [ext_resource type="Texture2D" uid="uid://b8r6wehjrdc0i" path="res://assets/sprites/props/furniture/cadeira_2.png" id="1_trx5c"]
 
+[sub_resource type="RectangleShape2D" id="pe"]
+size = Vector2(9.6, 6.6)
+
 [node name="ChairL" type="Sprite2D" unique_id=997495972]
 texture = ExtResource("1_trx5c")
+
+[node name="Colisao" type="StaticBody2D" parent="." unique_id=1741903439]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Colisao" unique_id=1298458557]
+position = Vector2(-1.0, 12.7)
+shape = SubResource("pe")

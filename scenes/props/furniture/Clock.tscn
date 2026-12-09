@@ -2,5 +2,15 @@
 
 [ext_resource type="Texture2D" uid="uid://dryrq0gxej03m" path="res://assets/sprites/props/furniture/relogio_gotico.png" id="1_rlhgt"]
 
+[sub_resource type="RectangleShape2D" id="pe"]
+size = Vector2(32.0, 14)
+
 [node name="Clock" type="Sprite2D" unique_id=1666641637]
 texture = ExtResource("1_rlhgt")
+
+[node name="Colisao" type="StaticBody2D" parent="." unique_id=773767654]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Colisao" unique_id=830407201]
+position = Vector2(0.0, 56.0)
+shape = SubResource("pe")

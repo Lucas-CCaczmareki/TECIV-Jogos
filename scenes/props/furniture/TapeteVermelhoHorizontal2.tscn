@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/props/furniture/tapete_vermelho_horizontal_2.png" id="1_tex"]
+
+[node name="TapeteVermelhoHorizontal2" type="Sprite2D" unique_id=743744726]
+texture = ExtResource("1_tex")
+offset = Vector2(0, 16.0)

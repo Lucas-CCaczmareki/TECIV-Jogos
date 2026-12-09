@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/props/furniture/relogio_gotico.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="pe"]
+size = Vector2(32.0, 14)
+
+[node name="RelogioGotico" type="StaticBody2D" unique_id=1099872392]
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1357484520]
+texture = ExtResource("1_tex")
+offset = Vector2(0, -63.0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1073206040]
+position = Vector2(0.0, -7.0)
+shape = SubResource("pe")

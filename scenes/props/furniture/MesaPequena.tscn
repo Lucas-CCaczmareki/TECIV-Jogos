@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/props/furniture/mesa_pequena.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="pe"]
+size = Vector2(12.8, 5.2)
+
+[node name="MesaPequena" type="StaticBody2D" unique_id=1166042002]
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1561147818]
+texture = ExtResource("1_tex")
+offset = Vector2(0, -8.0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1241860529]
+position = Vector2(0.0, -2.5999999999999996)
+shape = SubResource("pe")

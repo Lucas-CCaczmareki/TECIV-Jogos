@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/props/furniture/cadeira_lateral_2.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="pe"]
+size = Vector2(20.8, 14)
+
+[node name="CadeiraLateral2" type="StaticBody2D" unique_id=1875651415]
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1314302567]
+texture = ExtResource("1_tex")
+offset = Vector2(0, -24.0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=365862673]
+position = Vector2(-1.0, -7.0)
+shape = SubResource("pe")
