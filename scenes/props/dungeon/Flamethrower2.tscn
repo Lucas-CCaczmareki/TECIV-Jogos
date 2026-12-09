@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/effects/sheet_animation.gd" id="1_anim"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/dungeon/flamethrower_2.png" id="2_tex"]
+
+[node name="Flamethrower2" type="Sprite2D"]
+texture = ExtResource("2_tex")
+hframes = 4
+vframes = 1
+script = ExtResource("1_anim")
+frame_count = 4
+columns = 4
+frame_ms = 150.0

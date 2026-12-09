@@ -1,8 +1,15 @@
 extends Chunk
 
 @export var slime_scene: PackedScene
+## Efeito ao pegar a chave do esgoto
+@export var key_fx: PackedScene
+## Efeito do cadeado abrindo na porta da cela
+@export var unlock_fx: PackedScene
 
 var _companion_spawn_pending := false
+var _key: PuzzleKey
+var _key_controller: PuzzleController
+var _carrying_key := false # pegou a chave e ainda não voltou com ela
 
 # o lobo começa dormindo na cela (sala de cima: Puzzle_2/CellGate + SleepingWolf). A chave do esgoto
 # (Puzzle_1/PuzzleKey) é a chave da cela; a porta do esgoto não é mais trancada
@@ -29,9 +36,18 @@ func _ready() -> void:
 	elif _sleeping_wolf:
 		_sleeping_wolf.joined.connect(_on_wolf_joined)
 
-	var key := get_node_or_null("Puzzle_1/PuzzleKey") as PuzzleKey
-	if key != null:
-		key.collected.connect(_on_cell_key_collected)
+	# a chave só vale quando o jogador volta com ela pro lado de partida (Puzzle_1/ChegadaChave):
+	# cair no esgoto no caminho reseta o puzzle e a chave volta pro lugar
+	_key = get_node_or_null("Puzzle_1/PuzzleKey") as PuzzleKey
+	_key_controller = get_node_or_null("Puzzle_1/Puzzle_1_controler") as PuzzleController
+	if _key != null:
+		_key.collected.connect(_on_cell_key_collected)
+	var arrival := get_node_or_null("Puzzle_1/ChegadaChave") as Area2D
+	if arrival != null:
+		arrival.body_entered.connect(_on_key_arrival)
+	var hazard := get_node_or_null("Puzzle_1/SewerHazard") as SewerHazard
+	if hazard != null:
+		hazard.player_fell.connect(_on_player_fell_sewer)
 
 	var puzzle_controller := get_node_or_null("Puzzle_2/Puzzle_2_controler") as PuzzleController
 	if puzzle_controller == null:
@@ -48,6 +64,8 @@ func _open_cell(animate := true) -> void:
 	_cell_gate.unlock()
 	if animate:
 		_cell_gate.open()
+		if unlock_fx:
+			SheetAnimation.spawn_once(unlock_fx, self, _cell_gate.global_position + Vector2(0, -90))
 	else:
 		_cell_gate.start_open = true
 		_cell_gate._apply_state(true, false)
@@ -55,8 +73,26 @@ func _open_cell(animate := true) -> void:
 func _on_cell_key_collected(_actor: Node) -> void:
 	if Game.has_cell_key:
 		return
+	_carrying_key = true
+	if key_fx and _key:
+		SheetAnimation.spawn_once(key_fx, self, _key.global_position)
+	Events.progress_notice.emit("Chave da cela: volte com ela")
+
+# voltou pro lado de partida com a chave: agora vale (conclui o puzzle e salva)
+func _on_key_arrival(body: Node2D) -> void:
+	if not _carrying_key or not body.is_in_group("player"):
+		return
+	_carrying_key = false
 	Game.has_cell_key = true
+	if _key_controller:
+		_key_controller.complete()
 	Events.progress_notice.emit("Chave da cela")
+
+# o controller reseta o puzzle sozinho (a chave volta pro lugar); aqui só o aviso
+func _on_player_fell_sewer(_body: Node2D) -> void:
+	if _carrying_key:
+		_carrying_key = false
+		Events.progress_notice.emit("A chave caiu no esgoto")
 
 # SIM na conversa, com a chave: abre a cela e o lobo de verdade nasce onde dormia
 func _on_wolf_joined(at: Vector2) -> void:

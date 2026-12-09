@@ -153,6 +153,14 @@ func _advance() -> void:
 	else:
 		_finish_line()
 
+## Encerra a fala atual na hora (botão Pular da cutscene)
+func skip_line() -> void:
+	if not _waiting:
+		return
+	if _typing:
+		_typing.kill()
+	_finish_line()
+
 func _finish_line() -> void:
 	_waiting = false
 	_auto_timer = null
