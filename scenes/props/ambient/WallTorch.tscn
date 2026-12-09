@@ -16,3 +16,5 @@ unshaded = true
 
 [node name="Luz" parent="." instance=ExtResource("3_light")]
 position = Vector2(0, -4)
+intensity = 1.5
+radius = 580.0
