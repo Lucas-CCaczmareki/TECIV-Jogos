@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/props/nature/plantas.png" id="1_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/nature/plantas_sombra.png" id="2_sombra"]
+
+[sub_resource type="RectangleShape2D" id="pe"]
+size = Vector2(15, 6)
+
+[node name="Arvore1" type="StaticBody2D"]
+collision_mask = 0
+
+[node name="Sombra" type="Sprite2D" parent="."]
+z_index = -1
+self_modulate = Color(1, 1, 1, 0.45)
+texture = ExtResource("2_sombra")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 100, 86, 52)
+position = Vector2(-31.5, -53)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(24, 14, 113, 139)
+position = Vector2(-55.5, -139)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3.0)
+shape = SubResource("pe")

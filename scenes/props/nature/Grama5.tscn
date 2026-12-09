@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/props/nature/plantas.png" id="1_tex"]
+
+[node name="Grama5" type="Node2D"]
+z_index = -1
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(9, 426, 12, 10)
+position = Vector2(-6.0, -10)

@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/objects_demo.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="pe"]
+size = Vector2(43, 6)
+
+[node name="ArvoreVila" type="StaticBody2D"]
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(227, 4, 59, 76)
+position = Vector2(-26.5, -70)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3.0)
+shape = SubResource("pe")

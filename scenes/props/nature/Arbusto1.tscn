@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/props/nature/plantas.png" id="1_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/nature/plantas_sombra.png" id="2_sombra"]
+
+[node name="Arbusto1" type="Node2D"]
+
+[node name="Sombra" type="Sprite2D" parent="."]
+z_index = -1
+self_modulate = Color(1, 1, 1, 0.45)
+texture = ExtResource("2_sombra")
+centered = false
+region_enabled = true
+region_rect = Rect2(39, 207, 22, 12)
+position = Vector2(-10.0, -10)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(38, 198, 22, 19)
+position = Vector2(-11.0, -19)
