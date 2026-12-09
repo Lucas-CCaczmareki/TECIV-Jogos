@@ -1,8 +1,9 @@
 extends Control
 class_name ConsumableHUD
 
-# Slot do item equipado na tecla de uso, ao lado da munição (GDD 12): ícone, nome com a
-# quantidade na bolsa, a tecla de uso e a barrinha do tempo do efeito ativo.
+# Slot do item ativo na tecla de uso, ao lado da munição (GDD 12): ícone, nome com a
+# quantidade na bolsa, a tecla de uso e a barrinha do tempo do efeito ativo. Ao lado, uma coluna
+# com os Inventory.SLOT_COUNT itens equipados (o ativo com borda dourada; segurar o E troca).
 
 @onready var _icon: Control = $Frame/Icone
 @onready var _name: Label = $Nome
@@ -12,9 +13,25 @@ class_name ConsumableHUD
 @onready var _effect_name: Label = $Efeito
 
 var _inventory: Inventory
+var _pips: Array[Panel] = []
+
+const PIP_SIZE := 14.0
+const PIP_GAP := 3.0
 
 func _ready() -> void:
 	_key_holder.add_child(UIKeys.make_keycap(UIKeys.key_name(&"use_consumable")))
+	# coluna dos slots equipados, colada à esquerda do quadro do item
+	for i in Inventory.SLOT_COUNT:
+		var pip := Panel.new()
+		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pip.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		pip.offset_left = $Frame.offset_left - PIP_SIZE - 6.0
+		pip.offset_right = pip.offset_left + PIP_SIZE
+		pip.offset_top = $Frame.offset_top + i * (PIP_SIZE + PIP_GAP)
+		pip.offset_bottom = pip.offset_top + PIP_SIZE
+		pip.add_theme_stylebox_override("panel", StyleBoxFlat.new())
+		add_child(pip)
+		_pips.append(pip)
 	_refresh()
 
 func bind(inventory: Inventory) -> void:
@@ -38,6 +55,14 @@ func _refresh() -> void:
 	_name.text = "%s x%d" % [item.display_name, _inventory.count(item)] if item else ""
 	if item:
 		_icon.modulate = item.color
+	for i in _pips.size():
+		var slot_item: ItemData = _inventory.slots[i] if _inventory and i < _inventory.slots.size() else null
+		var style := _pips[i].get_theme_stylebox("panel") as StyleBoxFlat
+		style.bg_color = slot_item.color if slot_item else Color(0.05, 0.04, 0.04, 0.7)
+		var active := _inventory != null and i == _inventory.active_slot and slot_item != null
+		style.border_color = Color(0.95, 0.82, 0.45) if active else Color(0.5, 0.47, 0.42)
+		style.set_border_width_all(2 if active else 1)
+		style.set_corner_radius_all(2)
 
 	var effect: ItemData = _inventory.active_effect() if _inventory else null
 	_bar_background.visible = effect != null

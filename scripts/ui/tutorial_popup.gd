@@ -17,7 +17,7 @@ var TUTORIALS := {
 	&"shoot": ["Primeira arma", [[[&"fire"], "atirar (mira com o mouse)"], [[&"reload"], "recarregar"]]],
 	&"switch": ["Arma nova", [[[&"switch_weapon"], "trocar de arma"]]],
 	&"wolf": ["O lobo está com você", [[[&"wolf_menu"], "abre/fecha o menu do lobo (o tempo desacelera)"], [MOVE, "no menu: move o lobo"], [[&"fire"], "no menu: clique num inimigo pra atacar"], [SKILLS, "no menu: skills do lobo (mouse em cima mostra o que fazem)"], [[&"wolf_recall"], "chama o lobo de volta"]]],
-	&"item": ["Itens", [[[&"use_consumable"], "usar o item equipado"], [[&"inventory"], "abre o inventário"]]],
+	&"item": ["Itens", [[[&"use_consumable"], "toque: usa o item ativo"], [[&"use_consumable"], "segure: roda pra escolher o ativo (mouse + solte)"], [[&"inventory"], "inventário: equipe até 4 itens"]]],
 }
 
 var _queue: Array[StringName] = []

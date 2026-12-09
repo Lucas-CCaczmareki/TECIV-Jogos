@@ -137,7 +137,7 @@ theme_override_constants/separation = 10
 [node name="EquippedLabel" type="Label" parent="Center/Panel/VBox/Columns/Consumables/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.85, 0.7, 0.42, 1)
-text = "ITEM NO BOTÃO E"
+text = "ITENS EQUIPADOS"
 
 
 [node name="Equipped" type="HBoxContainer" parent="Center/Panel/VBox/Columns/Consumables/VBox"]
@@ -161,7 +161,7 @@ columns = 3
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.5, 0.45, 1)
 theme_override_font_sizes/font_size = 10
-text = "Clique: equipar no E  ·  Botão direito: usar"
+text = "Arraste pros slots: equipar (até 4)  ·  Clique no slot: deixar ativo  ·  Botão direito: usar"
 autowrap_mode = 3
 
 

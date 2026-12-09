@@ -12,7 +12,7 @@ var checkpoint_chunk := ""
 var checkpoint_position := Vector2.INF # INF = PlayerSpawnPoint da chunk
 var checkpoint_marker := "" # seleção de fase: caminho do nó (na chunk) onde nascer. O World converte em checkpoint_position
 var checkpoint_weapons: Array[PackedScene] = []
-## Bolsa do Inventory (curas e temporários): {"items": [[ItemData, qtd], ...], "equipped": ItemData}.
+## Bolsa do Inventory (curas e temporários): {"items": [[ItemData, qtd], ...], "slots": [ItemData ou null x4], "active": int}.
 ## Salva a cada mudança, como as armas: o game over não devolve nem tira itens
 var inventory_state := {}
 ## Chave da cela do lobo (Chunk1, a chave do esgoto): SIM na conversa solta o lobo
@@ -152,7 +152,10 @@ func setup_phase(phase: int) -> void:
 	var saved := []
 	for id in items:
 		saved.append([load("res://resources/items/%s.tres" % id), items[id]])
-	inventory_state = {"items": saved, "equipped": saved[0][0]}
+	var slots := []
+	for i in Inventory.SLOT_COUNT:
+		slots.append(saved[i][0] if i < saved.size() else null)
+	inventory_state = {"items": saved, "slots": slots, "active": 0}
 
 # ==============================================================================
 # POWER-UPS PERMANENTES

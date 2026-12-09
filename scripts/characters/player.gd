@@ -51,6 +51,7 @@ var can_move: bool = true
 @onready var weapon_manager: WeaponManager = $WeaponManager
 @onready var reload_bar: TextureProgressBar = $ReloadBar
 @onready var weapon_pivot: Node2D = $WeaponPivot
+@onready var inventory: Inventory = get_node_or_null("Inventory") as Inventory
 
 # ==============================================================================
 # SIGNALS
@@ -192,6 +193,8 @@ func _handle_weapon_input() -> void:
 	# o próprio dono da arma gerencia os blocks do atk com as suas ações
 	# ao invés de fazer a arma bloquear via signal igual tava antes.
 	if is_dead or is_dodging or not can_move or is_stunned(): # not can move garante q o player n atira enquanto o menu lobo estiver aberto
+		return
+	if inventory and inventory.blocks_fire(): # o clique escolhe o item na roda, não atira
 		return
 	var weapon := weapon_manager.get_weapon()
 	if weapon == null:

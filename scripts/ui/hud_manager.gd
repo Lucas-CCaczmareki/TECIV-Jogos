@@ -27,6 +27,8 @@ const CONSUMABLE_HUD := preload("res://scenes/ui/ConsumableHUD.tscn")
 
 var ammo_hud: AmmoHUD
 var consumable_hud: ConsumableHUD
+var item_wheel: ItemWheel # roda de itens (segurar o E)
+var _inventory: Inventory
 var player_hud: CharacterHUD
 var companion_hud: CharacterHUD
 var pause_screen: PauseScreen
@@ -74,6 +76,8 @@ func _ready() -> void:
 	_game_hud.add_child(BossBar.new()) # some sozinha até um boss começar (Events.boss_started)
 	# dicas de controle: fora da HUD de jogo pra não escurecer junto no menu do lobo
 	add_child(TutorialPopup.new())
+	item_wheel = ItemWheel.new()
+	add_child(item_wheel)
 
 	# por cima da HUD de jogo (que fica escurecida) e por baixo das telas
 	wolf_menu_hud = wolf_menu_hud_scene.instantiate()
@@ -158,7 +162,9 @@ func _set_aim_cursor(valid: bool) -> void:
 func bind_player(player: Character) -> void:
 	player_hud.bind(player.health, player.stamina)
 	_weapon_manager = player.get_node_or_null("WeaponManager") as WeaponManager
-	consumable_hud.bind(player.get_node_or_null("Inventory") as Inventory)
+	_inventory = player.get_node_or_null("Inventory") as Inventory
+	consumable_hud.bind(_inventory)
+	item_wheel.bind(_inventory)
 
 func bind_companion(companion: Character) -> void:
 	companion_hud.bind(companion.health, companion.stamina)
@@ -272,7 +278,13 @@ func _on_back() -> void:
 	else:
 		_open_pause()
 
+# telas que pausam fecham a roda de itens (e devolvem a velocidade do jogo)
+func _close_item_wheel() -> void:
+	if is_instance_valid(_inventory) and _inventory.wheel_open:
+		_inventory.close_wheel(false)
+
 func _open_pause() -> void:
+	_close_item_wheel()
 	get_tree().paused = true
 	_set_crosshair(false)
 	Audio.play_ui(Audio.ui_open)
@@ -293,6 +305,7 @@ func _open_sound() -> void:
 func _open_inventory() -> void:
 	if _game_over or get_tree().paused or _wolf_menu_open or _dialogue_open:
 		return
+	_close_item_wheel()
 	get_tree().paused = true
 	_set_crosshair(false)
 	_game_hud.hide() # mockup do GDD: vida/stamina e armas somem com o inventário
@@ -320,6 +333,7 @@ func _on_dialogue_requested(data: Resource, tag: StringName) -> void:
 	var pauses := dialogue.pause_game
 	_dialogue_open = pauses
 	if pauses:
+		_close_item_wheel()
 		get_tree().paused = true
 		_set_crosshair(false)
 		_game_hud.hide()

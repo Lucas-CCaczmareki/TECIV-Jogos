@@ -27,7 +27,7 @@ var _entries := [
 	[["move_up", "move_left", "move_down", "move_right"], "Mover", MOVE],
 	[["sprint"], "Correr", MOVE],
 	[["dodge"], "Esquivar", MOVE],
-	[["use_consumable"], "Usar item", COMBAT],
+	[["use_consumable"], "Usar item (segure: trocar)", COMBAT],
 	[["interact"], "Interagir / conversar", SYSTEM],
 	[["inventory"], "Inventário", SYSTEM],
 	[["reload"], "Recarregar", COMBAT],

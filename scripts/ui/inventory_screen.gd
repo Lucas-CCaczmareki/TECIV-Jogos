@@ -3,13 +3,14 @@ class_name InventoryScreen
 
 # Inventário (TDD 12). Armas: arraste do arsenal (ou de outro slot) pra um slot equipado,
 # que chama WeaponManager.equip(). O resto ainda espera outros sistemas:
-# Itens (meio): bolsa de curas e power-ups temporários (até 2 de cada). Clique ou arrasto pro
-# slot do E equipa, botão direito usa na hora. Passar o mouse mostra a descrição (ItemTooltip).
+# Itens (meio): bolsa de curas e power-ups temporários (até 2 de cada). Clique ou arrasto pra
+# um dos 4 slots equipados equipa (clique no slot deixa ativo, o do E), botão direito usa na hora. Passar o mouse mostra a descrição (ItemTooltip).
 # Permanentes: 2 slots; arraste um dos obtidos (ou o do outro slot) pra equipar -> Game.equip_permanent()
 
 const SLOT_SIZE := Vector2(80, 80) # quadrado com o sprite da arma (2 colunas)
 const PERMANENT_SIZE := Vector2(130, 44)
 const ITEM_SIZE := Vector2(96, 84)
+const EQUIPPED_ITEM_SIZE := Vector2(72, 84) # os Inventory.SLOT_COUNT slots equipados numa linha
 
 @onready var equipped_row: GridContainer = $Center/Panel/VBox/Columns/Weapons/VBox/Equipped
 @onready var owned_grid: GridContainer = $Center/Panel/VBox/Columns/Weapons/VBox/Owned
@@ -72,26 +73,48 @@ func _fill_consumable(weapon_manager: WeaponManager) -> void:
 func _fill_items() -> void:
 	for child in item_key_row.get_children() + item_grid.get_children():
 		child.queue_free()
-	item_key_label.text = "ITEM NO BOTÃO %s" % UIKeys.key_name(&"use_consumable")
-	var equipped: ItemData = _inventory.equipped if _inventory else null
-	item_key_row.add_child(_make_item(equipped, _inventory.count(equipped) if equipped else 0, true))
+	item_key_label.text = "ITENS EQUIPADOS (%s usa o ativo · segure pra trocar)" % UIKeys.key_name(&"use_consumable")
+	for i in Inventory.SLOT_COUNT:
+		var slot_item: ItemData = _inventory.slots[i] if _inventory else null
+		var slot := _make_item(slot_item, _inventory.count(slot_item) if slot_item else 0, true, false, i,
+			_inventory != null and i == _inventory.active_slot)
+		slot.custom_minimum_size = EQUIPPED_ITEM_SIZE
+		item_key_row.add_child(slot)
 	if _inventory == null:
 		return
 	for item in _inventory.items():
-		item_grid.add_child(_make_item(item, _inventory.count(item), false, item == equipped))
+		item_grid.add_child(_make_item(item, _inventory.count(item), false, item in _inventory.slots))
 
-func _make_item(item: ItemData, amount: int, key_slot: bool, equipped := false) -> ItemSlot:
+func _make_item(item: ItemData, amount: int, key_slot: bool, equipped := false, index := -1, active := false) -> ItemSlot:
 	var slot := ItemSlot.new()
 	slot.custom_minimum_size = ITEM_SIZE
-	slot.setup(item, amount, key_slot, equipped)
+	slot.setup(item, amount, key_slot, equipped, index, active)
 	slot.equip_requested.connect(_on_item_equip)
 	slot.use_requested.connect(_on_item_use)
+	slot.slot_dropped.connect(_on_item_slot_dropped)
+	slot.activate_requested.connect(_on_item_activate)
+	slot.unequip_requested.connect(_on_item_unequip)
 	return slot
 
 # deferido: estamos dentro do clique/drop de um slot que vai ser recriado
 func _on_item_equip(item: ItemData) -> void:
 	if _inventory:
 		_inventory.equip(item)
+	_fill_items.call_deferred()
+
+func _on_item_slot_dropped(slot_index: int, item: ItemData) -> void:
+	if _inventory:
+		_inventory.equip_slot(slot_index, item)
+	_fill_items.call_deferred()
+
+func _on_item_activate(slot_index: int) -> void:
+	if _inventory:
+		_inventory.set_active(slot_index)
+	_fill_items.call_deferred()
+
+func _on_item_unequip(item: ItemData) -> void:
+	if _inventory:
+		_inventory.unequip(item)
 	_fill_items.call_deferred()
 
 func _on_item_use(item: ItemData) -> void:
