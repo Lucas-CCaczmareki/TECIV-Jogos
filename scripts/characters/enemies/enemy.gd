@@ -648,7 +648,7 @@ func _drop_loot() -> void:
 	if drop_table == null:
 		return
 	
-	var scene := drop_table.roll()
+	var scene := drop_table.roll(drop_table.need_in(get_tree())) # pouca vida: mais cura e buff
 	if scene == null: # se n retornou nenhum item, n droppa nada
 		return
 

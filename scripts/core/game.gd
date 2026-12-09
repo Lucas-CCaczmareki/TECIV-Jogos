@@ -137,14 +137,14 @@ func setup_phase(phase: int) -> void:
 	companion_met = true
 	puzzle_2_completed = true
 	has_cell_key = true
-	# o que a Chunk1 dá: escopeta e SMG nos baús, Atrair no Chest2
-	var weapons: Array[PackedScene] = [load(WEAPON_REVOLVER), load(WEAPON_SHOTGUN), load(WEAPON_SMG)]
+	# o que a Chunk1 dá: escopeta e Sniper nos baús, Atrair no Chest2
+	var weapons: Array[PackedScene] = [load(WEAPON_REVOLVER), load(WEAPON_SHOTGUN), load(WEAPON_SNIPER)]
 	unlock_wolf_skill(&"taunt")
 	var items := {"cura_a": 2, "cura_b": 1, "cura_c": 1}
 	if phase >= 3:
 		checkpoint_marker = PHASE_3_MARKER
 		solved_puzzles[PHASE_3_PUZZLE] = true
-		weapons.append(load(WEAPON_SNIPER))
+		weapons.append(load(WEAPON_SMG)) # baú da ilha da Chunk2
 		items = {"cura_a": 3, "cura_b": 2, "cura_c": 2, "veu": 1, "furia": 1}
 		for id in PERMANENTS:
 			add_permanent(id)

@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://dwh7o3l2ka04t" path="res://scenes/interactables/Door.tscn" id="1_door"]
+[ext_resource type="Script" path="res://scripts/interactables/gate_door.gd" id="2_gate"]
+
+[sub_resource type="RectangleShape2D" id="bloqueio"]
+size = Vector2(32, 48)
+
+[sub_resource type="RectangleShape2D" id="lado_norte"]
+size = Vector2(32, 14)
+
+[node name="PortaoGrade" instance=ExtResource("1_door")]
+script = ExtResource("2_gate")
+
+[node name="AnimatedSprite2D" parent="." index="0"]
+visible = false
+
+[node name="InteractionPrompt" parent="." index="1"]
+position = Vector2(0, -58)
+
+[node name="allways_on_collision" parent="allways_on_collision" index="0"]
+disabled = true
+
+[node name="allways_on_collision2" parent="allways_on_collision" index="1"]
+disabled = true
+
+[node name="InteractionShape2D" parent="." index="3"]
+position = Vector2(0, 7)
+shape = SubResource("lado_norte")
+
+[node name="InteractionShape2D2" parent="." index="4"]
+position = Vector2(0, -55)
+shape = SubResource("lado_norte")
+
+[node name="CollisionShape2D" parent="BlockingBody" index="0"]
+position = Vector2(0, -8)
+shape = SubResource("bloqueio")
+
+[node name="SemParede" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Forma" type="CollisionShape2D" parent="SemParede"]
+position = Vector2(0, -24)
+shape = SubResource("bloqueio")

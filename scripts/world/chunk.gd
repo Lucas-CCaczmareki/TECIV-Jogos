@@ -104,7 +104,10 @@ func _nav_source_geometry() -> NavigationMeshSourceGeometryData2D:
 	var data := NavigationMeshSourceGeometryData2D.new()
 	for outline in _layer_outlines(ground, _nav_region):
 		data.add_traversable_outline(outline)
-	for outline in _layer_outlines(walls, _nav_region):
+	# células de parede sem colisão (ilhas, portões da Chunk2) não bloqueiam a malha: quem
+	# bloqueia ali é a água (nav_obstacle) ou a porta fechada
+	var skip := func(cell: Vector2i) -> bool: return walls.has_method("is_hole") and walls.is_hole(cell)
+	for outline in _layer_outlines(walls, _nav_region, skip):
 		data.add_obstruction_outline(outline)
 	# o resto do cenário que bloqueia (portas fechadas, bloqueios de sala, espinhos, baús...).
 	# Sem isso o inimigo traçava a rota através de uma porta fechada e ficava empurrando ela
@@ -188,10 +191,12 @@ func _door_of(body: Node, doors: Array[Node]) -> Door:
 
 # agrupa as células de uma TileMapLayer em "corridas" horizontais (1 retângulo por corrida)
 # e devolve os contornos no espaço local da region
-func _layer_outlines(layer: TileMapLayer, region: Node2D) -> Array[PackedVector2Array]:
+func _layer_outlines(layer: TileMapLayer, region: Node2D, skip := Callable()) -> Array[PackedVector2Array]:
 	var outlines: Array[PackedVector2Array] = []
 	var rows := {}
 	for cell in layer.get_used_cells():
+		if skip.is_valid() and skip.call(cell):
+			continue
 		if not rows.has(cell.y):
 			rows[cell.y] = []
 		rows[cell.y].append(cell.x)

@@ -18,6 +18,9 @@ signal companion_fell(body: Node2D)
 
 ## Marker2D no começo do desafio (lado de onde o jogador parte)
 @export var respawn_point: Marker2D
+## Outros pontos de volta: quem cai volta pro mais perto, entre estes e o respawn_point
+## (ex.: as ilhas da Chunk2, que dá pra começar a pular de mais de uma beirada)
+@export var extra_respawn_points: Array[Marker2D] = []
 @export var hazard_enabled := true
 @export var fill_color := Color(0.25, 0.55, 0.2, 0.45) # placeholder do visual
 ## Som de cair na água (E13)
@@ -70,12 +73,21 @@ func _is_safe(body: Node2D) -> bool:
 			return true
 	return false
 
+# ponto de volta mais perto de onde o corpo caiu
+func _respawn_for(body: Node2D) -> Vector2:
+	var from := _feet_position(body)
+	var best := respawn_point.global_position
+	for point in extra_respawn_points:
+		if point and from.distance_squared_to(point.global_position) < from.distance_squared_to(best):
+			best = point.global_position
+	return best
+
 func _send_back(body: Node2D) -> void:
 	# encerra uma esquiva em andamento, senão ela empurra o jogador de volta pra água
 	if body.get("is_dodging") == true and body.has_method("_end_dodge"):
 		body.call("_end_dodge")
 	Audio.play_2d(splash_sfx, _feet_position(body))
-	body.global_position = respawn_point.global_position
+	body.global_position = _respawn_for(body)
 	if "velocity" in body:
 		body.velocity = Vector2.ZERO
 	if "move_velocity" in body:
@@ -93,10 +105,11 @@ func _drown_enemy(enemy: Node2D) -> void:
 # o lobo volta pro começo do desafio, num ponto seguro perto do respawn_point
 func _send_companion_back(wolf: Node2D) -> void:
 	Audio.play_2d(splash_sfx, _feet_position(wolf))
+	var point := _respawn_for(wolf)
 	if wolf.has_method("fall_to"):
-		wolf.call("fall_to", respawn_point.global_position)
+		wolf.call("fall_to", point)
 	else:
-		wolf.global_position = respawn_point.global_position
+		wolf.global_position = point
 	companion_fell.emit(wolf)
 
 # PLACEHOLDER visual: pinta o shape retangular até existir o tile do esgoto

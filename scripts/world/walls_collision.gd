@@ -5,6 +5,11 @@ const WORLD_COLLISION_LAYER := 1
 ## Cria oclusores de luz nos mesmos retângulos das paredes: uma luz com "cast_shadows" ligado
 ## não atravessa parede. Nenhuma luz projeta sombra por padrão (custa desempenho)
 @export var build_light_occluders := true
+## Áreas (Area2D com shapes retangulares) onde os tiles de parede ficam sem colisão nem oclusor.
+## Ex.: as ilhas da Chunk2, que o jogador atravessa pulando (esquiva) por cima da água
+@export var no_collision_areas: Array[Area2D] = []
+
+var _hole_cells := {} # células sem colisão (a Chunk também tira da malha de navegação)
 
 
 func _ready() -> void:
@@ -17,8 +22,12 @@ func _ready() -> void:
 	# Junta os tiles em retângulos grandes (guloso: estica na horizontal, depois desce).
 	# Menos shapes = menos emendas internas, que são onde os personagens enroscavam.
 	var remaining: Dictionary = {}
+	var holes := _hole_rects()
 	for cell: Vector2i in get_used_cells():
-		remaining[cell] = true
+		if _in_hole(cell, holes):
+			_hole_cells[cell] = true
+		else:
+			remaining[cell] = true
 
 	var cells := remaining.keys()
 	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
@@ -37,6 +46,32 @@ func _ready() -> void:
 			for x in width:
 				remaining.erase(start + Vector2i(x, y))
 		_add_collision_rect(static_body, start, start + Vector2i(width - 1, height - 1), tile_size)
+
+
+## true: a célula está numa no_collision_areas (sem colisão de parede)
+func is_hole(cell: Vector2i) -> bool:
+	return _hole_cells.has(cell)
+
+
+# retângulos (em coordenadas globais) das no_collision_areas
+func _hole_rects() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for area in no_collision_areas:
+		if area == null:
+			continue
+		for child in area.get_children():
+			var shape_node := child as CollisionShape2D
+			if shape_node and not shape_node.disabled and shape_node.shape is RectangleShape2D:
+				out.append({"xf": shape_node.global_transform.affine_inverse(), "rect": shape_node.shape.get_rect()})
+	return out
+
+
+func _in_hole(cell: Vector2i, holes: Array[Dictionary]) -> bool:
+	var point := to_global(map_to_local(cell))
+	for hole in holes:
+		if (hole.rect as Rect2).has_point(hole.xf * point):
+			return true
+	return false
 
 
 func _row_free(remaining: Dictionary, from: Vector2i, width: int) -> bool:

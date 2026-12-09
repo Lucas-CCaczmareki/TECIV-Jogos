@@ -2,8 +2,25 @@ extends Resource
 class_name DropTable
 
 @export var entries: Array[DropEntry] = []
+## Abaixo dessa fração de vida (do jogador ou do lobo, o que estiver pior) os drops com
+## low_health_bonus ficam mais comuns, crescendo até a vida chegar a 0
+@export_range(0.0, 1.0, 0.05) var low_health_threshold: float = 0.6
 
-func roll() -> PackedScene:
+## Aperto da dupla: 0 com os dois acima do limite, 1 com alguém quase sem vida
+func need_in(tree: SceneTree) -> float:
+	var worst := 1.0
+	for group in [&"player", &"companion"]:
+		var character := tree.get_first_node_in_group(group) as Character
+		if character != null and character.health.health > 0:
+			worst = minf(worst, 1.0 - ItemData.missing(character))
+	if low_health_threshold <= 0.0:
+		return 0.0
+	return clampf((low_health_threshold - worst) / low_health_threshold, 0.0, 1.0)
+
+func _weight(entry: DropEntry, need: float) -> float:
+	return entry.weight * (1.0 + entry.low_health_bonus * need)
+
+func roll(need := 0.0) -> PackedScene:
 	# o total weight vai dar o "range" de pesos.
 	# [0----------100] esse seria o range, por exemplo
 	var total_weight: float = 0.0
@@ -12,7 +29,7 @@ func roll() -> PackedScene:
 	# ex: <itemA, 10> e <itemB, 90>
 	# range [0-A-10------B------100]
 	for entry in entries:
-		total_weight += entry.weight
+		total_weight += _weight(entry, need)
 
 	# se o inimigo n droppa item, retorna nulo (nada)
 	if total_weight <= 0.0:
@@ -28,7 +45,7 @@ func roll() -> PackedScene:
 	# [0---A---10---------(30)---B-------10]
 	# o 30 ta dentro do range do B (depois do A).
 	for entry in entries:
-		random_weight -= entry.weight
+		random_weight -= _weight(entry, need)
 		if random_weight < 0.0:
 			return entry.pickup_scene
 	return null
