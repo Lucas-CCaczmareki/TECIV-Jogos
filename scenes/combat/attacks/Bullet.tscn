@@ -26,6 +26,6 @@ debug_color = Color(0.8564939, 3.657937e-06, 8.663535e-07, 0.41960785)
 
 [node name="Luz" parent="." instance=ExtResource("luz_proj")]
 light_color = Color(1, 0.82, 0.5, 1)
-intensity = 0.9
-radius = 90.0
+intensity = 0.55
+radius = 45.0
 softness = 1.0

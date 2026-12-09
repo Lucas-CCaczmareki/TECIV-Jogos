@@ -3,9 +3,10 @@
 [ext_resource type="Script" uid="uid://cmv5lekyl12fv" path="res://scripts/interactables/weapon_pickup.gd" id="1_pickup"]
 [ext_resource type="Texture2D" uid="uid://xutl6q3xh0o3" path="res://assets/sprites/weapons/revolver.png" id="2_revolver"]
 [ext_resource type="PackedScene" uid="uid://gu66j5k05lat" path="res://scenes/combat/weapons/Revolver.tscn" id="3_weapon"]
+[ext_resource type="PackedScene" path="res://scenes/ui/InteractionPrompt.tscn" id="prompt_scene"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pickup"]
-radius = 8.0
+radius = 18.0
 
 [node name="RevolverPickup" type="Area2D" unique_id=719245247]
 collision_layer = 256
@@ -18,3 +19,7 @@ texture = ExtResource("2_revolver")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=734143116]
 shape = SubResource("CircleShape2D_pickup")
+
+[node name="InteractionPrompt" parent="." instance=ExtResource("prompt_scene")]
+position = Vector2(0, -16)
+text = "Pegar"

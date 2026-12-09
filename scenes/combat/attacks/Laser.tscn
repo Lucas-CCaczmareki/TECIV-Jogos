@@ -21,6 +21,6 @@ collide_with_areas = true
 
 [node name="Luz" parent="." instance=ExtResource("luz_proj")]
 light_color = Color(1, 0.45, 0.4, 1)
-intensity = 0.9
-radius = 110.0
+intensity = 0.55
+radius = 55.0
 softness = 1.0
