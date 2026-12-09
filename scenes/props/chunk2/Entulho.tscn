@@ -1,8 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cb0i1kdae2ol7"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/Objects 2.png" id="1_m7eki"]
+[ext_resource type="Texture2D" uid="uid://mxdc8aksam5n" path="res://assets/sprites/tiles/Objects 2.png" id="1_m7eki"]
 
-[node name="Entulho" type="Node2D" unique_id=1683427589]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m7eki"]
+size = Vector2(59, 31)
+
+[node name="Entulho" type="Area2D" unique_id=2039571008]
 z_index = -1
 
 [node name="Sprite0" type="Sprite2D" parent="." unique_id=1796455201]
@@ -94,3 +97,7 @@ position = Vector2(24, -8)
 texture = ExtResource("1_m7eki")
 region_enabled = true
 region_rect = Rect2(288, 352, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=363837571]
+position = Vector2(-0.5, -22.5)
+shape = SubResource("RectangleShape2D_m7eki")

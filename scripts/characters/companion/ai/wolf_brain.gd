@@ -41,6 +41,12 @@ class_name WolfBrain
 ## "Chegou perto" do jogador: distância (px) dos pés
 @export var recall_arrive_distance: float = 180.0
 
+@export_group("Alcance")
+## Inimigo que o lobo não alcança andando pela malha (ilha cercada de água, outro lado de um
+## penhasco) fica fora das mordidas, do flanco e do foco. Folga entre o fim do caminho e o inimigo
+@export var reach_tolerance: float = 60.0
+## Quanto tempo (s) a resposta "alcança?" vale antes de recalcular o caminho
+@export var reach_cache_time: float = 0.6
 @export_group("Debug")
 ## Mostra a ação atual e as notas sobre o lobo (só em build de debug)
 @export var show_debug: bool = false
@@ -64,6 +70,7 @@ var focus_target: Enemy
 var _recall_timer := 0.0
 var _decision_timer := 0.0
 var _debug_label: Label
+var _reach_cache := {} # instance_id do inimigo -> [alcança, clock de quando expira]
 
 # ==============================================================================
 # CICLO DE VIDA
@@ -194,6 +201,32 @@ func alert_enemies() -> Array[Enemy]:
 		list.append(enemy)
 	return list
 
+## Os em alerta que o lobo alcança andando (ver can_reach)
+func reachable_enemies() -> Array[Enemy]:
+	var list: Array[Enemy] = []
+	for enemy in alert_enemies():
+		if can_reach(enemy):
+			list.append(enemy)
+	return list
+
+## true se existe caminho na malha do lobo até o inimigo. Sem malha pronta, assume que sim
+func can_reach(enemy: Enemy) -> bool:
+	if not wolf._nav_ready():
+		return true
+	var id := enemy.get_instance_id()
+	var cached: Array = _reach_cache.get(id, [])
+	if not cached.is_empty() and clock < cached[1]:
+		return cached[0]
+	var map := wolf.nav_agent.get_navigation_map()
+	var target := feet_of(enemy)
+	var goal := NavigationServer2D.map_get_closest_point(map, target)
+	var ok := goal.distance_to(target) <= reach_tolerance
+	if ok:
+		var path := NavigationServer2D.map_get_path(map, wolf_feet(), goal, true)
+		ok = not path.is_empty() and path[path.size() - 1].distance_to(goal) <= reach_tolerance
+	_reach_cache[id] = [ok, clock + reach_cache_time]
+	return ok
+
 ## O alvo escolhido ainda vale: vivo, em alerta, não congelado e dentro da coleira.
 ## Senão é esquecido
 func has_focus() -> bool:
@@ -203,7 +236,8 @@ func has_focus() -> bool:
 		and focus_target.health.health > 0 \
 		and focus_target.state != Enemy.State.IDLE and focus_target.state != Enemy.State.DEAD \
 		and focus_target.state != Enemy.State.FREEZE \
-		and leash_ratio(feet_of(focus_target)) <= 1.0
+		and leash_ratio(feet_of(focus_target)) <= 1.0 \
+		and can_reach(focus_target)
 	if not valid:
 		focus_target = null
 	return valid

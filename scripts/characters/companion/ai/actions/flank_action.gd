@@ -43,7 +43,7 @@ func stop(_brain: WolfBrain) -> void:
 func _engaged_enemy(brain: WolfBrain) -> Enemy:
 	var best: Enemy = null
 	var best_dist := INF
-	for enemy in brain.alert_enemies():
+	for enemy in brain.reachable_enemies():
 		if enemy.target != brain.player and not enemy is Tank:
 			continue
 		if brain.player_feet().distance_to(brain.feet_of(enemy)) > engage_distance:

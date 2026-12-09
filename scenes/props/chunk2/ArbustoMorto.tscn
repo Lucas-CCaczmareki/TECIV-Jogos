@@ -1,8 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bql55rxagoilb"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/Objects 2.png" id="1_k60lu"]
+[ext_resource type="Texture2D" uid="uid://mxdc8aksam5n" path="res://assets/sprites/tiles/Objects 2.png" id="1_k60lu"]
 
-[node name="ArbustoMorto" type="Node2D" unique_id=1616842371]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ucufk"]
+size = Vector2(21, 24)
+
+[node name="ArbustoMorto" type="Area2D" unique_id=499253180]
 z_index = -1
 
 [node name="Sprite0" type="Sprite2D" parent="." unique_id=188041860]
@@ -88,3 +91,7 @@ position = Vector2(8, -8)
 texture = ExtResource("1_k60lu")
 region_enabled = true
 region_rect = Rect2(592, 352, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1360446325]
+position = Vector2(-2.5, -14)
+shape = SubResource("RectangleShape2D_ucufk")

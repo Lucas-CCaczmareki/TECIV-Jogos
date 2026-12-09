@@ -1,17 +1,36 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c5glwvhsuk8bg"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/props/houses/casa_em_L.png" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://cyf7a8etsfx85" path="res://assets/sprites/props/houses/casa_em_L.png" id="1_tex"]
 
 [sub_resource type="RectangleShape2D" id="pe"]
-size = Vector2(145.4, 65.5)
+size = Vector2(79.7, 124.049995)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ucufk"]
+size = Vector2(68, 73)
 
 [node name="CasaEmL" type="StaticBody2D" unique_id=1979343459]
+y_sort_enabled = true
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=837608422]
 texture = ExtResource("1_tex")
-offset = Vector2(0, -65.5)
+centered = false
+offset = Vector2(-79, -131)
+region_enabled = true
+region_rect = Rect2(0, 0, 93, 131)
+
+[node name="AlaDeTras" type="Sprite2D" parent="."]
+position = Vector2(0, -48)
+texture = ExtResource("1_tex")
+centered = false
+offset = Vector2(14, -83)
+region_enabled = true
+region_rect = Rect2(93, 0, 65, 83)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1666471824]
-position = Vector2(0.0, -32.7)
+position = Vector2(-32.85, -61.975)
 shape = SubResource("pe")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="." unique_id=721828797]
+position = Vector2(38, -87.5)
+shape = SubResource("RectangleShape2D_ucufk")

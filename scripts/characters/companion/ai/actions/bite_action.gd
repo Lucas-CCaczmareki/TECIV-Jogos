@@ -60,7 +60,7 @@ func _pick_target(brain: WolfBrain) -> Dictionary:
 	var best := {}
 	var wolf_feet := brain.wolf_feet()
 	var focus: Enemy = brain.focus_target if brain.has_focus() else null
-	for enemy in brain.alert_enemies():
+	for enemy in brain.reachable_enemies(): # ilha/água: não tenta morder quem não alcança
 		var feet := brain.feet_of(enemy)
 		var dist := wolf_feet.distance_to(feet)
 		if dist > max_distance or brain.leash_ratio(feet) > 1.0:

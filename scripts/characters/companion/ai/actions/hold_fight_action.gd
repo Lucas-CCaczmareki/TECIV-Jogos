@@ -30,7 +30,7 @@ func _closest_enemy(brain: WolfBrain) -> Enemy:
 	var best: Enemy = null
 	var best_dist := INF
 	var feet := brain.wolf_feet()
-	for enemy in brain.alert_enemies():
+	for enemy in brain.reachable_enemies():
 		if enemy.state == Enemy.State.FREEZE:
 			continue
 		var dist := feet.distance_to(brain.feet_of(enemy))
