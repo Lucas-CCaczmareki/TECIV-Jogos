@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/lights/PointLight.tscn" id="1_base"]
+
+[node name="CrystalLight" instance=ExtResource("1_base")]
+light_color = Color(0.45, 0.75, 1, 1)
+intensity = 0.8
+radius = 240.0
+softness = 0.95
+flicker_amount = 0.25
+flicker_speed = 0.4
+flicker_radius = 0.06

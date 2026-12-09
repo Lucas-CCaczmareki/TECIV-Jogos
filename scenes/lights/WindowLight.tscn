@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/lights/SpotLight.tscn" id="1_base"]
+
+[node name="WindowLight" instance=ExtResource("1_base")]
+rotation = 1.5707964
+light_color = Color(0.75, 0.85, 1, 1)
+intensity = 0.7
+radius = 420.0
+softness = 0.8
+angle = 40.0
+edge_softness = 0.6
+affects_characters = true

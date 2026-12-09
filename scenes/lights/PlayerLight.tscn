@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/lights/PointLight.tscn" id="1_base"]
+
+[node name="PlayerLight" instance=ExtResource("1_base")]
+light_color = Color(1, 0.92, 0.82, 1)
+intensity = 0.55
+radius = 260.0
+softness = 1.0
