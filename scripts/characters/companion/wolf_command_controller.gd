@@ -332,7 +332,13 @@ func _alive(target: Variant) -> bool:
 	if not is_instance_valid(target):
 		return false
 	var health = target.get("health")
-	return health == null or health.health > 0
+	if health == null:
+		return true
+	if health is Object:
+		return health.health > 0
+	if health is int or health is float:
+		return health > 0
+	return false
 
 func _update_queue_markers() -> void:
 	if not is_instance_valid(_queue_markers):
