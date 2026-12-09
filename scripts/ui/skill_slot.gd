@@ -93,4 +93,7 @@ func _reset_border() -> void:
 func _make_custom_tooltip(_for_text: String) -> Object:
 	if skill == null:
 		return null
-	return ItemTooltip.make(skill.display_name, "Custo: %d de Vínculo" % roundi(skill.cost))
+	var body := "Custo: %d de Vínculo" % roundi(skill.cost)
+	if skill.description != "":
+		body = "%s\n\n%s" % [skill.description, body]
+	return ItemTooltip.make(skill.display_name, body)

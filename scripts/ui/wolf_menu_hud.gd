@@ -35,6 +35,8 @@ const CURSOR_TIP_OFFSET := Vector2(22, 14)
 
 var _skill_costs: Array[float] = []
 var _skill_names: Array[String] = []
+var _skill_descriptions: Array[String] = []
+var _skill_tooltip: Control # descrição da skill com o mouse em cima do botão
 var _skill_point: Array[bool] = [] # skill de destino (Atrair): a dica da mira muda
 var _slot_reasons: Array[String] = [] # motivo de cada skill estar indisponível ("" = ok)
 var _hover_cost := 0.0 # custo do que o clique faria (contexto)
@@ -54,8 +56,13 @@ func _ready() -> void:
 	_keys_hint.mouse_exited.connect(func(): _hovering_dodge = false)
 	for i in _skill_buttons.size():
 		_skill_buttons[i].pressed.connect(func(): skill_pressed.emit(i))
-		_skill_buttons[i].mouse_entered.connect(func(): _hovered_button = i)
-		_skill_buttons[i].mouse_exited.connect(func(): if _hovered_button == i: _hovered_button = -1)
+		_skill_buttons[i].mouse_entered.connect(func():
+			_hovered_button = i
+			_show_skill_tooltip(i))
+		_skill_buttons[i].mouse_exited.connect(func():
+			if _hovered_button == i:
+				_hovered_button = -1
+			_hide_skill_tooltip())
 		_skill_buttons[i].hide()
 
 func _process(_delta: float) -> void:
@@ -72,6 +79,7 @@ func _process(_delta: float) -> void:
 func bind(stamina: StaminaComponent, skills: Array) -> void:
 	_skill_costs.clear()
 	_skill_names.clear()
+	_skill_descriptions.clear()
 	_skill_point.clear()
 	_slot_reasons.clear()
 	for i in _skill_buttons.size():
@@ -83,6 +91,7 @@ func bind(stamina: StaminaComponent, skills: Array) -> void:
 		button.icon = skills[i].get("icon")
 		_skill_costs.append(cost)
 		_skill_names.append(skills[i]["name"])
+		_skill_descriptions.append(skills[i].get("description", ""))
 		_skill_point.append(skills[i].get("aims_point", false))
 		_slot_reasons.append("")
 
@@ -168,6 +177,7 @@ func close() -> void:
 	hide_aim()
 	_cursor_tip.visible = false
 	_hovered_button = -1
+	_hide_skill_tooltip()
 	_content.visible = false # some na hora: o jogador já voltou a controlar o personagem
 
 # ==============================================================================
@@ -200,3 +210,37 @@ func show_warning(message := "Vínculo insuficiente") -> void:
 	_warning_tween = create_tween().set_ignore_time_scale(true)
 	_warning_tween.tween_interval(0.9)
 	_warning_tween.tween_property(_warning, "modulate:a", 0.0, 0.4)
+
+# ==============================================================================
+# DESCRIÇÃO DA SKILL (mouse em cima do botão)
+# ==============================================================================
+# feito aqui e não com o tooltip do Godot: o menu roda em câmera lenta
+func _show_skill_tooltip(index: int) -> void:
+	_hide_skill_tooltip()
+	if index >= _skill_names.size():
+		return
+	var key := UIKeys.key_name(SKILL_ACTIONS[index])
+	var body := "Custo: %d de Vínculo   ·   Tecla [%s]" % [roundi(_skill_costs[index]), key]
+	if index < _skill_descriptions.size() and _skill_descriptions[index] != "":
+		body = "%s\n\n%s" % [_skill_descriptions[index], body]
+	_skill_tooltip = ItemTooltip.make(_skill_names[index], body)
+	_skill_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_skill_tooltip.top_level = true
+	add_child(_skill_tooltip)
+	_place_skill_tooltip.call_deferred(_skill_buttons[index])
+
+func _place_skill_tooltip(button: Button) -> void:
+	if not is_instance_valid(_skill_tooltip):
+		return
+	var size := _skill_tooltip.get_combined_minimum_size()
+	var rect := button.get_global_rect()
+	var pos := Vector2(rect.get_center().x - size.x / 2.0, rect.position.y - size.y - 10.0)
+	var screen := get_viewport_rect().size
+	pos.x = clampf(pos.x, 8.0, screen.x - size.x - 8.0)
+	pos.y = maxf(pos.y, 8.0)
+	_skill_tooltip.global_position = pos
+
+func _hide_skill_tooltip() -> void:
+	if is_instance_valid(_skill_tooltip):
+		_skill_tooltip.queue_free()
+	_skill_tooltip = null

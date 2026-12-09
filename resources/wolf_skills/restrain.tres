@@ -6,6 +6,7 @@
 script = ExtResource("1_skill")
 id = &"restrain"
 display_name = "Restringir"
+description = "Escolha um inimigo na mira: ele fica congelado no tempo, sem andar nem atacar, por alguns segundos. O chefe é imune."
 cost = 175.0
 needs_target = true
 max_range = 700.0

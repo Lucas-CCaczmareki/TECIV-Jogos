@@ -6,3 +6,4 @@
 script = ExtResource("1_skill")
 id = &"swap"
 display_name = "Trocar posição"
+description = "O jogador e o lobo trocam de lugar na hora. Serve pra fugir de um cerco ou passar o lobo pro outro lado de uma barreira."

@@ -74,6 +74,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/music/exploracao_chunk1.ogg" id="mus_expl"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/combate.ogg" id="mus_combate"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/calabouco.ogg" id="amb_calabouco"]
+[ext_resource type="Script" path="res://scripts/world/tutorial_zone.gd" id="tut_zone"]
 
 [sub_resource type="RectangleShape2D" id="room_coliseum_0"]
 size = Vector2(318.251, 232.903)
@@ -4667,6 +4668,9 @@ size = Vector2(8.399963, 75.4)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vi683"]
 
+[sub_resource type="RectangleShape2D" id="tut_zone_shape"]
+size = Vector2(80, 80)
+
 [node name="Chunk1" type="Node2D" unique_id=880528380]
 y_sort_enabled = true
 scale = Vector2(5, 5)
@@ -5255,6 +5259,13 @@ position = Vector2(794.60004, -404.80002)
 
 [node name="PlayerSpawnPoint" type="Marker2D" parent="." unique_id=144060010]
 position = Vector2(452.4, -635)
+
+[node name="TutorialMovimento" type="Area2D" parent="." unique_id=1640532001]
+position = Vector2(452.4, -635)
+script = ExtResource("tut_zone")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TutorialMovimento" unique_id=1640532002]
+shape = SubResource("tut_zone_shape")
 
 [node name="RevolverPickup" parent="." unique_id=2143415303 instance=ExtResource("16_pickup")]
 position = Vector2(-240.20001, 71.40001)

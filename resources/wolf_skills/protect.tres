@@ -6,4 +6,5 @@
 script = ExtResource("1_skill")
 id = &"protect"
 display_name = "Proteger aliados"
+description = "Uma barreira no jogador e outra no lobo, que absorvem parte do dano até quebrar ou o tempo acabar."
 cost = 200.0

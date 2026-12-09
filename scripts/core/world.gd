@@ -99,6 +99,14 @@ func _ready() -> void:
 		weapon_manager.unlock_configured_weapons()
 	# só depois de devolver as armas, pra não salvar a lista pela metade
 	weapon_manager.weapon_granted.connect(func(): Game.save_weapons(weapon_manager.get_owned_scenes()))
+	# dicas: primeira arma (atirar/recarregar), segunda (trocar) e primeiro item
+	weapon_manager.weapon_granted.connect(func():
+		Events.tutorial_requested.emit(&"shoot" if weapon_manager.get_owned_scenes().size() <= 1 else &"switch"))
+	var inventory := player.get_node_or_null("Inventory") as Inventory
+	if inventory:
+		inventory.changed.connect(func():
+			if not inventory.items().is_empty():
+				Events.tutorial_requested.emit(&"item"))
 	weapon_manager.weapon_changed.connect($HudManager.bind_weapon)
 	$HudManager.bind_weapon(weapon_manager.get_weapon())
 

@@ -8,6 +8,10 @@ extends Node
 signal camera_bounds_changed(bounds: Rect2)
 
 @warning_ignore("unused_signal")
+# dica de controle (TutorialPopup na HUD). id: move, shoot, switch, wolf, item
+signal tutorial_requested(id: StringName)
+
+@warning_ignore("unused_signal")
 # zoom da câmera do jogador (a Room do chefe pede mais aberto). zoom <= 0: volta ao normal
 signal camera_zoom_requested(zoom: float)
 

@@ -781,7 +781,7 @@ func _load_skills() -> void:
 func equipped_skill_info() -> Array:
 	var info := []
 	for skill in equipped_skills:
-		info.append({"name": skill.display_name, "cost": skill.cost, "icon": skill.icon, "needs_target": skill.needs_target, "aims_point": skill.aims_point})
+		info.append({"name": skill.display_name, "description": skill.description, "cost": skill.cost, "icon": skill.icon, "needs_target": skill.needs_target, "aims_point": skill.aims_point})
 	return info
 
 func get_skill(index: int) -> WolfSkill:

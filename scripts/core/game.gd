@@ -17,6 +17,7 @@ var checkpoint_weapons: Array[PackedScene] = []
 var inventory_state := {}
 ## Chave da cela do lobo (Chunk1, a chave do esgoto): SIM na conversa solta o lobo
 var has_cell_key := false
+var tutorials_seen: Dictionary = {} # dicas de controle já mostradas nesta partida (TutorialPopup)
 
 # Skills do lobo (TDD 08/10): liberadas e equipadas ficam aqui e voltam no respawn.
 # Começa com Trocar posição e Atrair; Restringir e Proteger são liberadas na partida.
@@ -105,6 +106,7 @@ func new_run() -> void:
 	checkpoint_weapons = [] # não usar clear(): o array pode ser o mesmo de quem salvou
 	inventory_state = {}
 	has_cell_key = false
+	tutorials_seen.clear()
 	wolf_skills_unlocked = WOLF_DEFAULT_SKILLS.duplicate()
 	wolf_skills_equipped = WOLF_DEFAULT_SKILLS.duplicate()
 	wolf_extra_slot = false

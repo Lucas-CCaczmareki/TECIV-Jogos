@@ -117,6 +117,8 @@ func _on_wolf_joined(at: Vector2) -> void:
 	if is_instance_valid(_sleeping_wolf):
 		_sleeping_wolf.queue_free()
 	_spawn_companion.call_deferred(scene_root, at if at != Vector2.INF else companion_spawn.global_position)
+	# dica dos comandos do lobo, depois que ele aparece (o timer para nas conversas)
+	get_tree().create_timer(2.0, false).timeout.connect(func(): Events.tutorial_requested.emit(&"wolf"))
 
 func _on_puzzle_2_solved() -> void:
 	if Game.puzzle_2_completed:

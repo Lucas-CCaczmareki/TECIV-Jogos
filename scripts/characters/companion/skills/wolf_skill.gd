@@ -9,6 +9,8 @@ class_name WolfSkill
 
 @export var id: StringName
 @export var display_name: String
+## O que a skill faz (tooltip do menu do lobo e do inventário)
+@export_multiline var description := ""
 @export var icon: Texture2D
 ## Custo em Vínculo (ajustado no playtest)
 @export var cost: float = 100.0

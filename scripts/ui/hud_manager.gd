@@ -70,6 +70,8 @@ func _ready() -> void:
 	companion_hud = _create_character_hud(row, companion_portrait, Color(0.2, 0.62, 0.86), Color(0.5, 0.93, 1.0))
 	companion_hud.hide() # só aparece quando o lobo entra no jogo
 	_game_hud.add_child(BossBar.new()) # some sozinha até um boss começar (Events.boss_started)
+	# dicas de controle: fora da HUD de jogo pra não escurecer junto no menu do lobo
+	add_child(TutorialPopup.new())
 
 	# por cima da HUD de jogo (que fica escurecida) e por baixo das telas
 	wolf_menu_hud = wolf_menu_hud_scene.instantiate()
