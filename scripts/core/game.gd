@@ -20,8 +20,8 @@ var has_cell_key := false
 var tutorials_seen: Dictionary = {} # dicas de controle já mostradas nesta partida (TutorialPopup)
 
 # Skills do lobo (TDD 08/10): liberadas e equipadas ficam aqui e voltam no respawn.
-# Começa com Trocar posição e Proteger; Atrair vem de um baú da Chunk1 (Chest.wolf_skill) e
-# Restringir ainda não tem onde ser liberada.
+# Começa com Trocar posição e Proteger; Atrair vem do Chest2 da Chunk1 e Restringir do
+# Bau_Ilha da Chunk2 (Chest.wolf_skill)
 # 2 slots; a Runa extra (wolf_extra_slot) dá o 3º
 const WOLF_SKILLS := {
 	&"swap": "res://resources/wolf_skills/swap.tres",
@@ -144,7 +144,8 @@ func setup_phase(phase: int) -> void:
 	if phase >= 3:
 		checkpoint_marker = PHASE_3_MARKER
 		solved_puzzles[PHASE_3_PUZZLE] = true
-		weapons.append(load(WEAPON_SMG)) # baú da ilha da Chunk2
+		weapons.append(load(WEAPON_SMG)) # Bau_Lateral da Chunk2
+		unlock_wolf_skill(&"restrain") # Bau_Ilha da Chunk2
 		items = {"cura_a": 3, "cura_b": 2, "cura_c": 2, "veu": 1, "furia": 1}
 		for id in PERMANENTS:
 			add_permanent(id)
