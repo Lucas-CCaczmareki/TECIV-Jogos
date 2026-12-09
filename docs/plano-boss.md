@@ -15,7 +15,7 @@ A sala atual (18×16 tiles, 1440×1280 px de mundo) cabe quase inteira na tela (
 - [x] Etapa 2: boss base, arena, fases, barra e vitória
 - [x] Etapa 3: ataques comuns
 - [x] Etapa 4: especiais da fase 1
-- [ ] Etapa 5: especiais da fase 2
+- [x] Etapa 5: especiais da fase 2
 - [ ] Etapa 6: Cristais de Ancoragem
 - [ ] Etapa 7: balanceamento e documentação (Eco do Rei cortado pelo usuário)
 
@@ -203,6 +203,16 @@ Cada ataque tem um script em `scripts/characters/enemies/boss/attacks/` e um nó
 - **Jogador dentro:** fica lento. Usar o multiplicador de velocidade do player, se existir; senão, criar um `speed_mult` simples.
 - **Balas do player que entram:** param e ficam guardadas. Ao fim da mancha, cada uma volta como bala inimiga na direção oposta.
 - **Mordida do lobo na mancha** (overlap com a hitbox do lobo, layer 16): dissipa a mancha e gasta Vínculo (ver a API do Vínculo no lobo).
+
+**Feito:**
+- `Relogio` (fase 2+, cooldown 8 s): o ponteiro aparece fino por 0,9 s, 70° antes do jogador, e gira uma volta em 4 s (3,2 s na fase 3), em sentido sorteado.
+  - O raycast corta o laser na parede ou pilar.
+  - O dano (25) é checado **todo frame**, com intervalo de 0,25 s por alvo. Com tick fixo, o ponteiro pulava por cima de quem estava longe.
+  - Quem está esquivando não é atingido.
+- `ZonaCongelada` (fase 2+, cooldown 9 s): manchas de 150 px (2/2/3 por fase); a primeira cai perto do jogador.
+  - 0,6 s de aviso antes de agir. Lentidão de 50% via `Character.apply_slow()`, separada do `speed_mult` dos power-ups.
+  - As balas do jogador (máscara com 2048) ficam presas e voltam como balas do boss no fim da mancha.
+  - A mordida do lobo, com a `Hitbox` ligada dentro da mancha, dissipa e gasta 15 de Vínculo. A checagem é por distância, porque a Hitbox não é detectável.
 
 **Pronto quando:** os pilares bloqueiam o laser, as manchas deixam lento e devolvem as balas, e o lobo dissipa as manchas.
 

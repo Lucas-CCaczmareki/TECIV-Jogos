@@ -52,6 +52,9 @@ var modifiers: Dictionary = {
 var fx: CharacterFX
 var _last_health: int = 0
 var _character_stun_timer: float = 0.0
+# lentidão temporária (Zona Congelada do boss). Separada do speed_mult, que é dos power-ups
+var _slow_mult: float = 1.0
+var _slow_timer: float = 0.0
 
 var nav_agent: NavigationAgent2D
 var _nav_anchor: Node2D # ponto que navega: os pés, não a origem do nó
@@ -93,6 +96,7 @@ func _physics_process(delta: float) -> void:
 		_end_stun_visual()
 
 	_path_timer -= delta
+	_slow_timer = maxf(_slow_timer - delta, 0.0)
 	_update_movement(delta) # filhos usam isso pra definir move_velocity
 	_decay_knockback(delta)
 	velocity = move_velocity + knockback_velocity # combina direçãos do vet de movimento e knockback (podem se anular ou somar)
@@ -248,7 +252,13 @@ func _end_stun_visual() -> void:
 # ==============================================================================
 # getter que retorna o valor efetivo da speed
 func get_speed() -> float:
-	return base_speed * modifiers["speed_mult"]
+	var slow := _slow_mult if _slow_timer > 0.0 else 1.0
+	return base_speed * modifiers["speed_mult"] * slow
+
+## Deixa lento por um tempo (mult < 1). Chamar de novo renova; vale o mais forte ativo
+func apply_slow(mult: float, duration: float) -> void:
+	_slow_mult = minf(_slow_mult, mult) if _slow_timer > 0.0 else mult
+	_slow_timer = maxf(_slow_timer, duration)
 
 # TODAS modificações (pra aplicar e pra voltar pro padrão) devem passar pelo set_modifier
 # isso garante que os efeitos dos powerups são repassados pros componentes (nodos filhos)

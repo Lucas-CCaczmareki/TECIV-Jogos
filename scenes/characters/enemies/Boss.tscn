@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://scripts/characters/enemies/boss/attacks/orbs_attack.gd" id="10_orbs"]
 [ext_resource type="Script" path="res://scripts/characters/enemies/boss/attacks/decree_attack.gd" id="11_decree"]
 [ext_resource type="Script" path="res://scripts/characters/enemies/boss/attacks/charge_attack.gd" id="12_charge"]
+[ext_resource type="Script" path="res://scripts/characters/enemies/boss/attacks/clock_attack.gd" id="13_clock"]
+[ext_resource type="Script" path="res://scripts/characters/enemies/boss/attacks/frozen_zone_attack.gd" id="14_frozen"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 9.0
@@ -85,3 +87,14 @@ cooldown = 6.0
 [node name="InvestidaCavaleiro" type="Node" parent="Attacks"]
 script = ExtResource("12_charge")
 cooldown = 5.0
+
+[node name="Relogio" type="Node" parent="Attacks"]
+script = ExtResource("13_clock")
+min_phase = 2
+cooldown = 8.0
+
+[node name="ZonaCongelada" type="Node" parent="Attacks"]
+script = ExtResource("14_frozen")
+min_phase = 2
+weight = 0.8
+cooldown = 9.0
