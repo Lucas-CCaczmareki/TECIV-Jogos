@@ -5,8 +5,9 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_m7eki"]
 size = Vector2(59, 31)
 
-[node name="Entulho" type="Area2D" unique_id=2039571008]
-z_index = -1
+[node name="Entulho" type="StaticBody2D" unique_id=2039571008]
+collision_mask = 0
+z_index = 6
 
 [node name="Sprite0" type="Sprite2D" parent="." unique_id=1796455201]
 position = Vector2(-8, -56)

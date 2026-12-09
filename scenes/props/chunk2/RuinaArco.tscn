@@ -1,11 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dxrtwa5u4k0fa"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/Objects 2.png" id="1_w02a4"]
+[ext_resource type="Texture2D" uid="uid://mxdc8aksam5n" path="res://assets/sprites/tiles/Objects 2.png" id="1_w02a4"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nvy14"]
-size = Vector2(64, 14)
+size = Vector2(64, 17)
 
 [node name="RuinaArco" type="StaticBody2D" unique_id=1750120290]
+z_index = 6
 collision_mask = 0
 
 [node name="Sprite0" type="Sprite2D" parent="." unique_id=1943195919]
@@ -117,5 +118,5 @@ region_enabled = true
 region_rect = Rect2(64, 352, 16, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1438652462]
-position = Vector2(0, -7)
+position = Vector2(0, -22.5)
 shape = SubResource("RectangleShape2D_nvy14")

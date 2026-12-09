@@ -2,8 +2,8 @@
 
 [ext_resource type="Texture2D" path="res://assets/sprites/props/houses/Monks house construction.png" id="1_tex"]
 
-[sub_resource type="RectangleShape2D" id="pe"]
-size = Vector2(38.6, 18.5)
+[sub_resource type="RectangleShape2D" id="telhado0"]
+size = Vector2(42, 37)
 
 [node name="MonksHouseConstruction" type="StaticBody2D" unique_id=486046157]
 collision_mask = 0
@@ -12,6 +12,6 @@ collision_mask = 0
 texture = ExtResource("1_tex")
 offset = Vector2(0, -32.0)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1774671376]
-position = Vector2(0.0, -9.2)
-shape = SubResource("pe")
+[node name="Colisao0" type="CollisionShape2D" parent="."]
+position = Vector2(0.0, -18.5)
+shape = SubResource("telhado0")

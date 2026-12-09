@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c0jvfvc08hr0i"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/props/houses/casa_pequena.png" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://c2t3pc4b87428" path="res://assets/sprites/props/houses/casa_pequena.png" id="1_tex"]
 
 [sub_resource type="RectangleShape2D" id="pe"]
 size = Vector2(86.5, 61.5)
@@ -9,9 +9,10 @@ size = Vector2(86.5, 61.5)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=353544328]
+z_index = -1
 texture = ExtResource("1_tex")
 offset = Vector2(0, -61.5)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1199367390]
-position = Vector2(0.0, -30.7)
+position = Vector2(0, -30.7)
 shape = SubResource("pe")

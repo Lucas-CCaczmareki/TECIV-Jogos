@@ -2,11 +2,11 @@
 
 [ext_resource type="Texture2D" uid="uid://cyf7a8etsfx85" path="res://assets/sprites/props/houses/casa_em_L.png" id="1_tex"]
 
-[sub_resource type="RectangleShape2D" id="pe"]
-size = Vector2(79.7, 124.049995)
+[sub_resource type="RectangleShape2D" id="telhado0"]
+size = Vector2(94, 131)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ucufk"]
-size = Vector2(68, 73)
+[sub_resource type="RectangleShape2D" id="telhado1"]
+size = Vector2(64, 83)
 
 [node name="CasaEmL" type="StaticBody2D" unique_id=1979343459]
 y_sort_enabled = true
@@ -27,10 +27,10 @@ offset = Vector2(14, -83)
 region_enabled = true
 region_rect = Rect2(93, 0, 65, 83)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1666471824]
-position = Vector2(-32.85, -61.975)
-shape = SubResource("pe")
+[node name="Colisao0" type="CollisionShape2D" parent="."]
+position = Vector2(-32.0, -65.5)
+shape = SubResource("telhado0")
 
-[node name="CollisionShape2D2" type="CollisionShape2D" parent="." unique_id=721828797]
-position = Vector2(38, -87.5)
-shape = SubResource("RectangleShape2D_ucufk")
+[node name="Colisao1" type="CollisionShape2D" parent="."]
+position = Vector2(47.0, -89.5)
+shape = SubResource("telhado1")
