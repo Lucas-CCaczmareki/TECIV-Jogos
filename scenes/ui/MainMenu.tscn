@@ -5,6 +5,7 @@
 [ext_resource type="FontFile" uid="uid://byg858c4lqmgb" path="res://assets/fonts/pixel.ttf" id="3_title"]
 [ext_resource type="Texture2D" uid="uid://qvhv38dwhxq2" path="res://assets/ui/menu_background.jpg" id="4_bg"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ControlsScreen.tscn" id="5_controls"]
+[ext_resource type="PackedScene" path="res://scenes/ui/SoundScreen.tscn" id="6_sound"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/exploracao_chunk2.ogg" id="mus_menu"]
 
 [sub_resource type="Gradient" id="shade"]
@@ -102,6 +103,11 @@ custom_minimum_size = Vector2(340, 46)
 layout_mode = 2
 text = "Controles"
 
+[node name="Sound" type="Button" parent="Content"]
+custom_minimum_size = Vector2(340, 46)
+layout_mode = 2
+text = "Som"
+
 [node name="Quit" type="Button" parent="Content" unique_id=1142970347]
 custom_minimum_size = Vector2(340, 46)
 layout_mode = 2
@@ -138,7 +144,7 @@ text = "Fase 1: Calabouço"
 [node name="Phase2" type="Button" parent="PhaseSelect" unique_id=1640531006]
 custom_minimum_size = Vector2(340, 46)
 layout_mode = 2
-text = "Fase 2: Castelo"
+text = "Fase 2: Torre"
 
 [node name="Phase3" type="Button" parent="PhaseSelect" unique_id=1640531007]
 custom_minimum_size = Vector2(340, 46)
@@ -151,4 +157,7 @@ layout_mode = 2
 text = "Voltar"
 
 [node name="ControlsScreen" parent="." unique_id=2053979063 instance=ExtResource("5_controls")]
+layout_mode = 1
+
+[node name="SoundScreen" parent="." instance=ExtResource("6_sound")]
 layout_mode = 1

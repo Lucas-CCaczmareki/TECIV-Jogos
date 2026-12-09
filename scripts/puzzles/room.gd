@@ -23,6 +23,8 @@ enum State { IDLE, ACTIVE, CLEARED }
 @export var room_id: StringName
 ## Música desta sala em combate no lugar da combat_music da chunk (sala do chefe). Vazio: a da chunk
 @export var music_override: AudioStream
+## Desliga o som ambiente da chunk enquanto a sala está em combate (sala do chefe: só a música)
+@export var mute_ambience := false
 ## Zoom da câmera enquanto a sala está em combate (menor = mais aberto; o normal é 0.5). 0: não muda
 @export_range(0.0, 2.0, 0.01) var camera_zoom := 0.0
 ## Esta sala só inicia ao retornar pelo sensor, depois de uma primeira travessia.

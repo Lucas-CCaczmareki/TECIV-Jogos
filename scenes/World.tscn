@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://fjtef7pl0fw0" path="res://assets/ui/crosshair.png" id="10_cross"]
 [ext_resource type="PackedScene" uid="uid://nbdoqwcgx5x5" path="res://scenes/ui/PauseScreen.tscn" id="11_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ControlsScreen.tscn" id="12_controls"]
+[ext_resource type="PackedScene" path="res://scenes/ui/SoundScreen.tscn" id="12_sound"]
 [ext_resource type="PackedScene" path="res://scenes/ui/InventoryScreen.tscn" id="13_inventory"]
 [ext_resource type="PackedScene" path="res://scenes/ui/GameOverScreen.tscn" id="14_gameover"]
 [ext_resource type="PackedScene" path="res://scenes/ui/WolfMenuHUD.tscn" id="15_wolfmenu"]
@@ -32,6 +33,7 @@ ammo_hud_scene = ExtResource("5_1lgw5")
 character_hud_scene = ExtResource("7_charhud")
 pause_screen_scene = ExtResource("11_pause")
 controls_screen_scene = ExtResource("12_controls")
+sound_screen_scene = ExtResource("12_sound")
 inventory_screen_scene = ExtResource("13_inventory")
 game_over_screen_scene = ExtResource("14_gameover")
 wolf_menu_hud_scene = ExtResource("15_wolfmenu")

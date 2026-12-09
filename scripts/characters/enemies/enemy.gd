@@ -121,8 +121,7 @@ func _ready() -> void:
 		hurt_sfx = preload("res://resources/sfx/enemy_hurt.tres")
 	if death_sfx == null:
 		death_sfx = preload("res://resources/sfx/enemy_death.tres")
-	if telegraph_sfx == null:
-		telegraph_sfx = preload("res://resources/sfx/enemy_telegraph.tres")
+	# aviso de ataque sem som padrão (tocava demais); quem quiser põe telegraph_sfx na cena
 	if alert_sfx == null:
 		alert_sfx = preload("res://resources/sfx/enemy_alert.tres")
 	super()

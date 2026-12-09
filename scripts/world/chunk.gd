@@ -248,14 +248,18 @@ func _connect_room_music(node: Node) -> void:
 		if child is Room:
 			var room := child as Room
 			room.started.connect(_on_room_music_started.bind(room))
-			room.cleared.connect(_on_room_music_cleared)
+			room.cleared.connect(_on_room_music_cleared.bind(room))
 		_connect_room_music(child)
 
 func _on_room_music_started(room: Room) -> void:
 	var combat: AudioStream = room.music_override if room.music_override else combat_music
 	if combat:
 		Audio.play_music(combat)
+	if room.mute_ambience:
+		Audio.play_ambience(null)
 
-func _on_room_music_cleared() -> void:
+func _on_room_music_cleared(room: Room) -> void:
 	if music:
 		Audio.play_music(music)
+	if room.mute_ambience and ambience:
+		Audio.play_ambience(ambience)

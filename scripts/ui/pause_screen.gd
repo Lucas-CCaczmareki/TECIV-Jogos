@@ -5,6 +5,7 @@ class_name PauseScreen
 
 signal resume_pressed
 signal controls_pressed
+signal sound_pressed
 signal restart_pressed
 signal quit_pressed
 
@@ -14,6 +15,7 @@ signal quit_pressed
 func _ready() -> void:
 	resume_button.pressed.connect(resume_pressed.emit)
 	$Center/VBox/Controls.pressed.connect(controls_pressed.emit)
+	$Center/VBox/Sound.pressed.connect(sound_pressed.emit)
 	$Center/VBox/Restart.pressed.connect(restart_pressed.emit)
 	$Center/VBox/Quit.pressed.connect(quit_pressed.emit)
 

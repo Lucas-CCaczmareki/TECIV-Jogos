@@ -71,7 +71,8 @@ https://nerijs.itch.io/pvfx-foundry?download
 - 51 UI sound effects, por Kenney: https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks
 - 100 CC0 SFX, por rubberduck: https://opengameart.org/content/100-cc0-sfx
 - 80 CC0 RPG SFX, por rubberduck: https://opengameart.org/content/80-cc0-rpg-sfx
-- 80 CC0 creature SFX, por rubberduck (uivo e latido do lobo): https://opengameart.org/content/80-cc0-creature-sfx
+- 80 CC0 creature SFX, por rubberduck (latido do lobo): https://opengameart.org/content/80-cc0-creature-sfx
+- Uivo do lobo: gravação de lobo em Denali, National Park Service (domínio público), https://www.nps.gov/subjects/sound/sounds-wolf.htm
 - 100 CC0 metal and wood SFX, por rubberduck: https://opengameart.org/content/100-cc0-metal-and-wood-sfx
 - RPG Sound Pack, por artisticdude: https://opengameart.org/content/rpg-sound-pack
 - Swishes sound pack, por artisticdude: https://opengameart.org/content/swishes-sound-pack

@@ -13,6 +13,12 @@ const BUS_WEAPONS := &"Weapons"
 const BUS_CHARACTERS := &"Characters"
 const BUS_WORLD := &"World"
 const BUS_UI := &"UI"
+const BUS_MASTER := &"Master"
+const BUS_SFX := &"SFX"
+
+## Buses que o jogador ajusta no menu de som (Geral, Música, Ambiente, Efeitos)
+const VOLUME_BUSES: Array[StringName] = [BUS_MASTER, BUS_MUSIC, BUS_AMBIENCE, BUS_SFX]
+const SETTINGS_PATH := "user://settings.cfg"
 
 @export var pool_size_2d := 32
 @export var pool_size_ui := 8
@@ -37,6 +43,8 @@ var _pool_ui: Array[AudioStreamPlayer] = []
 var _started := {} # player -> tempo em que começou (o mais antigo é reaproveitado)
 var _music: AudioStreamPlayer
 var _ambience: AudioStreamPlayer
+var _base_db := {} # bus -> volume da mixagem (default_bus_layout.tres); o slider soma em cima
+var _volumes := {} # bus -> volume escolhido pelo jogador (0..1)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -54,6 +62,7 @@ func _ready() -> void:
 		_pool_ui.append(p)
 	_music = _make_loop_player(BUS_MUSIC)
 	_ambience = _make_loop_player(BUS_AMBIENCE)
+	_load_volumes()
 	# clique e hover de todos os botões do jogo, sem precisar ligar um por um
 	get_tree().node_added.connect(_on_node_added)
 
@@ -78,6 +87,42 @@ func play_music(stream: AudioStream) -> void:
 
 func play_ambience(stream: AudioStream) -> void:
 	_crossfade(_ambience, stream)
+
+# ==============================================================================
+# VOLUME (menu de som)
+# ==============================================================================
+## Volume escolhido pelo jogador para o bus (0..1). 1 = a mixagem padrão do jogo
+func get_volume(bus: StringName) -> float:
+	return _volumes.get(bus, 1.0)
+
+## Muda o volume do bus (0..1, por cima da mixagem padrão) e salva em user://settings.cfg
+func set_volume(bus: StringName, value: float, save := true) -> void:
+	var idx := AudioServer.get_bus_index(bus)
+	if idx < 0:
+		return
+	value = clampf(value, 0.0, 1.0)
+	_volumes[bus] = value
+	AudioServer.set_bus_volume_db(idx, _base_db.get(bus, 0.0) + linear_to_db(maxf(value, 0.0001)))
+	AudioServer.set_bus_mute(idx, value <= 0.0)
+	if save:
+		_save_volumes()
+
+func _load_volumes() -> void:
+	for bus in VOLUME_BUSES:
+		var idx := AudioServer.get_bus_index(bus)
+		if idx >= 0:
+			_base_db[bus] = AudioServer.get_bus_volume_db(idx)
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH) # sem arquivo: tudo em 1
+	for bus in VOLUME_BUSES:
+		set_volume(bus, cfg.get_value("audio", String(bus), 1.0), false)
+
+func _save_volumes() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH) # mantém outras seções que existirem
+	for bus in _volumes:
+		cfg.set_value("audio", String(bus), _volumes[bus])
+	cfg.save(SETTINGS_PATH)
 
 func _valid(sfx: SoundFx) -> bool:
 	return sfx != null and sfx.stream != null

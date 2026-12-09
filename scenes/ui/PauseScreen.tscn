@@ -73,6 +73,11 @@ custom_minimum_size = Vector2(320, 46)
 layout_mode = 2
 text = "Controles"
 
+[node name="Sound" type="Button" parent="Center/VBox"]
+custom_minimum_size = Vector2(320, 46)
+layout_mode = 2
+text = "Som"
+
 [node name="Restart" type="Button" parent="Center/VBox" unique_id=735959189]
 custom_minimum_size = Vector2(320, 46)
 layout_mode = 2

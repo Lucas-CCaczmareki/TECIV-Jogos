@@ -7,6 +7,7 @@ extends CanvasLayer
 @export var character_hud_scene: PackedScene
 @export var pause_screen_scene: PackedScene
 @export var controls_screen_scene: PackedScene
+@export var sound_screen_scene: PackedScene
 @export var inventory_screen_scene: PackedScene
 @export var game_over_screen_scene: PackedScene
 @export var wolf_menu_hud_scene: PackedScene
@@ -30,6 +31,7 @@ var player_hud: CharacterHUD
 var companion_hud: CharacterHUD
 var pause_screen: PauseScreen
 var controls_screen: ControlsScreen
+var sound_screen: SoundScreen
 var inventory_screen: InventoryScreen
 var game_over_screen: GameOverScreen
 var wolf_menu_hud: WolfMenuHUD
@@ -82,6 +84,7 @@ func _ready() -> void:
 	add_child(pause_screen)
 	pause_screen.resume_pressed.connect(_resume)
 	pause_screen.controls_pressed.connect(_open_controls)
+	pause_screen.sound_pressed.connect(_open_sound)
 	pause_screen.restart_pressed.connect(Game.restart.bind(true))
 	pause_screen.quit_pressed.connect(Game.go_to_menu)
 
@@ -102,6 +105,9 @@ func _ready() -> void:
 	controls_screen = controls_screen_scene.instantiate()
 	add_child(controls_screen)
 	controls_screen.closed.connect(pause_screen.focus_default)
+	sound_screen = sound_screen_scene.instantiate()
+	add_child(sound_screen)
+	sound_screen.closed.connect(pause_screen.focus_default)
 
 	Events.run_failed.connect(_on_run_failed)
 	_create_notices()
@@ -280,6 +286,9 @@ func _resume() -> void:
 
 func _open_controls() -> void:
 	controls_screen.open()
+
+func _open_sound() -> void:
+	sound_screen.open()
 
 func _open_inventory() -> void:
 	if _game_over or get_tree().paused or _wolf_menu_open or _dialogue_open:
