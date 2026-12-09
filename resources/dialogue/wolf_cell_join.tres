@@ -8,4 +8,4 @@
 script = ExtResource("1_data")
 speaker = "Lobo"
 images = Array[Texture2D]([ExtResource("img_0"), ExtResource("img_1")])
-lines = Array[String](["A chave... Então é verdade. Abra.", "Daqui pra frente, o que ferir você fere a mim também. Vamos."])
+lines = Array[String](["A chave... Muito bem, vejo que você tem o poder necessário para essa jornada.", "Daqui pra frente, o que ferir você fere a mim também. Vamos."])
