@@ -7,17 +7,17 @@
 
 [sub_resource type="Resource" id="nada"]
 script = ExtResource("2")
-weight = 80.0
+weight = 68.0
 
 [sub_resource type="Resource" id="cura"]
 script = ExtResource("2")
 pickup_scene = ExtResource("heal")
-weight = 15.0
+weight = 22.0
 
 [sub_resource type="Resource" id="temporario"]
 script = ExtResource("2")
 pickup_scene = ExtResource("powerup")
-weight = 5.0
+weight = 10.0
 
 [resource]
 script = ExtResource("1")

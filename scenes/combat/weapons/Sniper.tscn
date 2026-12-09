@@ -15,7 +15,7 @@ reload_cooldown = 1.65
 atk_scene = ExtResource("2_wxktd")
 tip = NodePath("Tip")
 atk_cooldown = 1.5
-damage = 7.5
+damage = 60.0
 knockback_force = 165.0
 automatic = false
 
