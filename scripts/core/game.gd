@@ -20,7 +20,8 @@ var has_cell_key := false
 var tutorials_seen: Dictionary = {} # dicas de controle já mostradas nesta partida (TutorialPopup)
 
 # Skills do lobo (TDD 08/10): liberadas e equipadas ficam aqui e voltam no respawn.
-# Começa com Trocar posição e Atrair; Restringir e Proteger são liberadas na partida.
+# Começa com Trocar posição e Proteger; Atrair vem de um baú da Chunk1 (Chest.wolf_skill) e
+# Restringir ainda não tem onde ser liberada.
 # 2 slots; a Runa extra (wolf_extra_slot) dá o 3º
 const WOLF_SKILLS := {
 	&"swap": "res://resources/wolf_skills/swap.tres",
@@ -28,7 +29,7 @@ const WOLF_SKILLS := {
 	&"restrain": "res://resources/wolf_skills/restrain.tres",
 	&"protect": "res://resources/wolf_skills/protect.tres",
 }
-const WOLF_DEFAULT_SKILLS: Array[StringName] = [&"swap", &"taunt"]
+const WOLF_DEFAULT_SKILLS: Array[StringName] = [&"swap", &"protect"]
 const WOLF_BASE_SLOTS := 2
 var wolf_skills_unlocked: Array[StringName] = WOLF_DEFAULT_SKILLS.duplicate()
 var wolf_skills_equipped: Array[StringName] = WOLF_DEFAULT_SKILLS.duplicate() # "" = slot vazio
@@ -136,12 +137,13 @@ func setup_phase(phase: int) -> void:
 	companion_met = true
 	puzzle_2_completed = true
 	has_cell_key = true
-	var weapons: Array[PackedScene] = [load(WEAPON_REVOLVER), load(WEAPON_SHOTGUN)]
+	# o que a Chunk1 dá: escopeta e SMG nos baús, Atrair no Chest2
+	var weapons: Array[PackedScene] = [load(WEAPON_REVOLVER), load(WEAPON_SHOTGUN), load(WEAPON_SMG)]
+	unlock_wolf_skill(&"taunt")
 	var items := {"cura_a": 2, "cura_b": 1, "cura_c": 1}
 	if phase >= 3:
 		checkpoint_marker = PHASE_3_MARKER
 		solved_puzzles[PHASE_3_PUZZLE] = true
-		weapons.append(load(WEAPON_SMG))
 		weapons.append(load(WEAPON_SNIPER))
 		items = {"cura_a": 3, "cura_b": 2, "cura_c": 2, "veu": 1, "furia": 1}
 		for id in PERMANENTS:

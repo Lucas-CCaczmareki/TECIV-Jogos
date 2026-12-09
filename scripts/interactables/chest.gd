@@ -18,6 +18,8 @@ enum RewardType {WEAPON, POWER_UP}
 ## Power-up permanente dado ao abrir: arraste um de resources/items (cartucheira, coldre_extra,
 ## elo_reforcado, runa_extra). Pode vir junto com a arma. Vazio: nenhum
 @export var item: ItemData # só permanentes
+## Habilidade do lobo liberada ao abrir (entra num slot vazio, se houver)
+@export_enum("nenhuma", "swap", "taunt", "restrain", "protect") var wolf_skill: String = "nenhuma"
 @export_group("")
 
 var is_collected := false
@@ -76,6 +78,11 @@ func _grant(actor: Node) -> void:
 			push_error("Chest '%s' não encontrou o WeaponManager do jogador." % name)
 		elif weapon_manager.grant_weapon(weapon_scene):
 			Events.progress_notice.emit("Nova arma: %s" % weapon_name)
+	if wolf_skill != "nenhuma" and wolf_skill != "":
+		var skill := Game.get_wolf_skill(StringName(wolf_skill))
+		Game.unlock_wolf_skill(StringName(wolf_skill))
+		if skill:
+			Events.progress_notice.emit("Habilidade do lobo: %s" % skill.display_name)
 	if item != null:
 		if item.type != ItemData.Type.PERMANENT:
 			push_warning("Chest '%s': só power-up permanente vem de baú." % name)
