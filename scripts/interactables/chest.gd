@@ -12,8 +12,11 @@ enum RewardType {WEAPON, POWER_UP}
 ## Som de abrir (E13)
 @export var open_sfx: SoundFx = preload("res://resources/sfx/chest_open.tres")
 @export_group("Recompensa")
+## Arma dada ao abrir (Revolver, Shotgun, Smg, Sniper em scenes/combat/weapons). Vazio: nenhuma
 @export var weapon_scene: PackedScene
 @export var weapon_name := "" # mostrado no aviso
+## Power-up permanente dado ao abrir: arraste um de resources/items (cartucheira, coldre_extra,
+## elo_reforcado, runa_extra). Pode vir junto com a arma. Vazio: nenhum
 @export var item: ItemData # só permanentes
 @export_group("")
 
