@@ -1,15 +1,15 @@
-[gd_resource type="Resource" script_class="DropTable" format=3]
+[gd_resource type="Resource" script_class="DropTable" format=3 uid="uid://d2xbcg1ahf7kr"]
 
-[ext_resource type="Script" path="res://scripts/interactables/drop_table.gd" id="1_table"]
-[ext_resource type="Script" path="res://scripts/interactables/drop_entry.gd" id="2_entry"]
-[ext_resource type="PackedScene" path="res://scenes/characters/enemies/SoldierA_Sword.tscn" id="e0"]
-[ext_resource type="PackedScene" path="res://scenes/characters/enemies/SoldierA_Hammer.tscn" id="e1"]
-[ext_resource type="PackedScene" path="res://scenes/characters/enemies/SoldierA_Spear.tscn" id="e2"]
-[ext_resource type="PackedScene" path="res://scenes/characters/enemies/SoldierB_Revolver.tscn" id="e3"]
+[ext_resource type="Script" uid="uid://b7grjl1svwi5l" path="res://scripts/interactables/drop_table.gd" id="1_table"]
+[ext_resource type="Script" uid="uid://qas2nn31dy17" path="res://scripts/interactables/drop_entry.gd" id="2_entry"]
+[ext_resource type="PackedScene" uid="uid://balpjudmjcb5b" path="res://scenes/characters/enemies/SoldierA_Sword.tscn" id="e0"]
+[ext_resource type="PackedScene" uid="uid://dutvmva6w5ctg" path="res://scenes/characters/enemies/SoldierA_Hammer.tscn" id="e1"]
+[ext_resource type="PackedScene" uid="uid://bkyw5k5ef71fd" path="res://scenes/characters/enemies/SoldierA_Spear.tscn" id="e2"]
+[ext_resource type="PackedScene" uid="uid://nxryf2h76nqj" path="res://scenes/characters/enemies/SoldierB_Revolver.tscn" id="e3"]
 [ext_resource type="PackedScene" path="res://scenes/characters/enemies/SoldierB_Smg.tscn" id="e4"]
-[ext_resource type="PackedScene" path="res://scenes/characters/enemies/Slime.tscn" id="e5"]
-[ext_resource type="PackedScene" path="res://scenes/characters/enemies/Priest.tscn" id="e6"]
-[ext_resource type="PackedScene" path="res://scenes/characters/enemies/SniperEnemy.tscn" id="e7"]
+[ext_resource type="PackedScene" uid="uid://bniweslcyva8d" path="res://scenes/characters/enemies/Slime.tscn" id="e5"]
+[ext_resource type="PackedScene" uid="uid://dg1iou63qb8y2" path="res://scenes/characters/enemies/Priest.tscn" id="e6"]
+[ext_resource type="PackedScene" uid="uid://4ni2cs5ja3eg" path="res://scenes/characters/enemies/SniperEnemy.tscn" id="e7"]
 
 [sub_resource type="Resource" id="entry_0"]
 script = ExtResource("2_entry")
@@ -44,12 +44,10 @@ weight = 6.0
 [sub_resource type="Resource" id="entry_6"]
 script = ExtResource("2_entry")
 pickup_scene = ExtResource("e6")
-weight = 1.0
 
 [sub_resource type="Resource" id="entry_7"]
 script = ExtResource("2_entry")
 pickup_scene = ExtResource("e7")
-weight = 1.0
 
 [resource]
 script = ExtResource("1_table")

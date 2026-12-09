@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://bvysa0k0565s0" path="res://assets/sprites/props/furniture/mesa_grande.png" id="1_oheww"]
 
 [sub_resource type="RectangleShape2D" id="pe"]
-size = Vector2(24.0, 7.3)
+size = Vector2(28, 15.950001)
 
 [node name="Table" type="Node2D" unique_id=373026630]
 
@@ -14,5 +14,5 @@ texture = ExtResource("1_oheww")
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Colisao" unique_id=184196939]
-position = Vector2(0.0, 12.3)
+position = Vector2(0, 7.9750004)
 shape = SubResource("pe")

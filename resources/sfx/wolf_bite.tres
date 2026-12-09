@@ -1,16 +1,13 @@
-[gd_resource type="Resource" script_class="SoundFx" format=3]
+[gd_resource type="Resource" script_class="SoundFx" format=3 uid="uid://cimws7ktp672i"]
 
-[ext_resource type="Script" path="res://scripts/audio/sound_fx.gd" id="1_sfx"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/characters/wolf_bite.ogg" id="s0"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/characters/wolf_bark.ogg" id="s1"]
+[ext_resource type="Script" uid="uid://df6vgc08qruuc" path="res://scripts/audio/sound_fx.gd" id="1_sfx"]
+[ext_resource type="AudioStream" uid="uid://dk4rkhsd5hnkd" path="res://assets/audio/sfx/characters/wolf_bite.ogg" id="s0"]
+[ext_resource type="AudioStream" uid="uid://c7bhlwd8g4pd0" path="res://assets/audio/sfx/characters/wolf_bark.ogg" id="s1"]
 
 [sub_resource type="AudioStreamRandomizer" id="variacoes"]
-random_pitch = 1.0
 streams_count = 2
 stream_0/stream = ExtResource("s0")
-stream_0/weight = 1.0
 stream_1/stream = ExtResource("s1")
-stream_1/weight = 1.0
 
 [resource]
 script = ExtResource("1_sfx")

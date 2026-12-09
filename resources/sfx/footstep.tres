@@ -1,22 +1,17 @@
-[gd_resource type="Resource" script_class="SoundFx" format=3]
+[gd_resource type="Resource" script_class="SoundFx" format=3 uid="uid://d05o540bx8qvr"]
 
-[ext_resource type="Script" path="res://scripts/audio/sound_fx.gd" id="1_sfx"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/characters/footstep_1.ogg" id="s0"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/characters/footstep_2.ogg" id="s1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/characters/footstep_3.ogg" id="s2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/characters/footstep_4.ogg" id="s3"]
+[ext_resource type="Script" uid="uid://df6vgc08qruuc" path="res://scripts/audio/sound_fx.gd" id="1_sfx"]
+[ext_resource type="AudioStream" uid="uid://b4wnttjo1x2xd" path="res://assets/audio/sfx/characters/footstep_1.ogg" id="s0"]
+[ext_resource type="AudioStream" uid="uid://cdo317vhg5g8w" path="res://assets/audio/sfx/characters/footstep_2.ogg" id="s1"]
+[ext_resource type="AudioStream" uid="uid://bx4v4o2m1i6he" path="res://assets/audio/sfx/characters/footstep_3.ogg" id="s2"]
+[ext_resource type="AudioStream" uid="uid://dbp3cj527g8oi" path="res://assets/audio/sfx/characters/footstep_4.ogg" id="s3"]
 
 [sub_resource type="AudioStreamRandomizer" id="variacoes"]
-random_pitch = 1.0
 streams_count = 4
 stream_0/stream = ExtResource("s0")
-stream_0/weight = 1.0
 stream_1/stream = ExtResource("s1")
-stream_1/weight = 1.0
 stream_2/stream = ExtResource("s2")
-stream_2/weight = 1.0
 stream_3/stream = ExtResource("s3")
-stream_3/weight = 1.0
 
 [resource]
 script = ExtResource("1_sfx")
