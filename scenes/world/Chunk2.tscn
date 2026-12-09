@@ -13433,25 +13433,25 @@ position = Vector2(1072, 1200)
 [node name="CaixasBarril" parent="Objetos" instance=ExtResource("c2p_CaixasBarril")]
 position = Vector2(1152, 1200)
 
-[node name="CaixasBarril2" parent="Objetos" instance=ExtResource("c2p_CaixasBarril")]
+[node name="CaixasBarril_2" parent="Objetos" instance=ExtResource("c2p_CaixasBarril")]
 position = Vector2(1008, 640)
 
-[node name="CaixasBarril3" parent="Objetos" instance=ExtResource("c2p_CaixasBarril")]
+[node name="CaixasBarril_3" parent="Objetos" instance=ExtResource("c2p_CaixasBarril")]
 position = Vector2(1120, 1104)
 
 [node name="Barril3" parent="Objetos" instance=ExtResource("c2p_Barril3")]
 position = Vector2(1128, 1200)
 
-[node name="Barril32" parent="Objetos" instance=ExtResource("c2p_Barril3")]
+[node name="Barril3_2" parent="Objetos" instance=ExtResource("c2p_Barril3")]
 position = Vector2(1080, 368)
 
-[node name="Barril33" parent="Objetos" instance=ExtResource("c2p_Barril3")]
+[node name="Barril3_3" parent="Objetos" instance=ExtResource("c2p_Barril3")]
 position = Vector2(1192, 368)
 
 [node name="Caixa" parent="Objetos" instance=ExtResource("c2p_Caixa")]
 position = Vector2(1016, 1200)
 
-[node name="Caixa2" parent="Objetos" instance=ExtResource("c2p_Caixa")]
+[node name="Caixa_2" parent="Objetos" instance=ExtResource("c2p_Caixa")]
 position = Vector2(728, 736)
 
 [node name="Vasos" parent="Objetos" instance=ExtResource("c2p_Vasos")]
@@ -13466,7 +13466,7 @@ position = Vector2(1152, 1312)
 [node name="BarrilCaixa" parent="Objetos" instance=ExtResource("c2p_BarrilCaixa")]
 position = Vector2(1152, 1344)
 
-[node name="BarrilCaixa2" parent="Objetos" instance=ExtResource("c2p_BarrilCaixa")]
+[node name="BarrilCaixa_2" parent="Objetos" instance=ExtResource("c2p_BarrilCaixa")]
 position = Vector2(1168, 592)
 
 [node name="SuporteArmas" parent="Objetos" instance=ExtResource("c2p_SuporteArmas")]
@@ -13490,10 +13490,10 @@ position = Vector2(1376, 1648)
 [node name="Sacos2" parent="Objetos" instance=ExtResource("c2p_Sacos2")]
 position = Vector2(1136, 1696)
 
-[node name="Sacos22" parent="Objetos" instance=ExtResource("c2p_Sacos2")]
+[node name="Sacos2_2" parent="Objetos" instance=ExtResource("c2p_Sacos2")]
 position = Vector2(736, 496)
 
-[node name="Sacos23" parent="Objetos" instance=ExtResource("c2p_Sacos2")]
+[node name="Sacos2_3" parent="Objetos" instance=ExtResource("c2p_Sacos2")]
 position = Vector2(752, 624)
 
 [node name="SacoPequeno" parent="Objetos" instance=ExtResource("c2p_SacoPequeno")]
@@ -13535,7 +13535,7 @@ position = Vector2(1024, 464)
 [node name="Caixas2" parent="Objetos" instance=ExtResource("c2p_Caixas2")]
 position = Vector2(1168, 640)
 
-[node name="Caixas22" parent="Objetos" instance=ExtResource("c2p_Caixas2")]
+[node name="Caixas2_2" parent="Objetos" instance=ExtResource("c2p_Caixas2")]
 position = Vector2(704, 1104)
 
 [node name="Caixas3" parent="Objetos" instance=ExtResource("c2p_Caixas3")]
@@ -13574,28 +13574,28 @@ position = Vector2(120, 1024)
 [node name="Raizes" parent="Objetos" instance=ExtResource("c2p_Raizes")]
 position = Vector2(120, 736)
 
-[node name="Raizes2" parent="Objetos" instance=ExtResource("c2p_Raizes")]
+[node name="Raizes_2" parent="Objetos" instance=ExtResource("c2p_Raizes")]
 position = Vector2(504, 512)
 
-[node name="Raizes3" parent="Objetos" instance=ExtResource("c2p_Raizes")]
+[node name="Raizes_3" parent="Objetos" instance=ExtResource("c2p_Raizes")]
 position = Vector2(56, 656)
 
-[node name="Raizes4" parent="Objetos" instance=ExtResource("c2p_Raizes")]
+[node name="Raizes_4" parent="Objetos" instance=ExtResource("c2p_Raizes")]
 position = Vector2(312, 368)
 
-[node name="Raizes5" parent="Objetos" instance=ExtResource("c2p_Raizes")]
+[node name="Raizes_5" parent="Objetos" instance=ExtResource("c2p_Raizes")]
 position = Vector2(56, 96)
 
 [node name="Toco" parent="Objetos" instance=ExtResource("c2p_Toco")]
 position = Vector2(288, 624)
 
-[node name="Toco2" parent="Objetos" instance=ExtResource("c2p_Toco")]
+[node name="Toco_2" parent="Objetos" instance=ExtResource("c2p_Toco")]
 position = Vector2(272, 736)
 
 [node name="ArvoreMorta" parent="Objetos" instance=ExtResource("c2p_ArvoreMorta")]
 position = Vector2(192, 1008)
 
-[node name="ArvoreMorta2" parent="Objetos" instance=ExtResource("c2p_ArvoreMorta")]
+[node name="ArvoreMorta_2" parent="Objetos" instance=ExtResource("c2p_ArvoreMorta")]
 position = Vector2(336, 864)
 
 [node name="PedrasEscuras" parent="Objetos" instance=ExtResource("c2p_PedrasEscuras")]
@@ -13604,106 +13604,106 @@ position = Vector2(160, 1216)
 [node name="Planta" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(328, 1216)
 
-[node name="Planta2" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_2" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(264, 1136)
 
-[node name="Planta3" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_3" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(168, 1104)
 
-[node name="Planta4" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_4" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(232, 1152)
 
-[node name="Planta5" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_5" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(184, 944)
 
-[node name="Planta6" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_6" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(152, 784)
 
-[node name="Planta7" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_7" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(264, 784)
 
-[node name="Planta8" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_8" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(248, 832)
 
-[node name="Planta9" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_9" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(312, 944)
 
-[node name="Planta10" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_10" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(312, 928)
 
-[node name="Planta11" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_11" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(200, 912)
 
-[node name="Planta12" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_12" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(408, 560)
 
-[node name="Planta13" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_13" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(344, 528)
 
-[node name="Planta14" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_14" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(168, 480)
 
-[node name="Planta15" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_15" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(104, 576)
 
-[node name="Planta16" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_16" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(104, 448)
 
-[node name="Planta17" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_17" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(72, 368)
 
-[node name="Planta18" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_18" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(232, 384)
 
-[node name="Planta19" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_19" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(344, 416)
 
-[node name="Planta20" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_20" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(360, 432)
 
-[node name="Planta21" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_21" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(296, 544)
 
-[node name="Planta22" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_22" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(88, 544)
 
-[node name="Planta23" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_23" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(344, 608)
 
-[node name="Planta24" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_24" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(216, 688)
 
-[node name="Planta25" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_25" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(120, 368)
 
-[node name="Planta26" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_26" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(56, 176)
 
-[node name="Planta27" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_27" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(88, 128)
 
-[node name="Planta28" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_28" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(168, 192)
 
-[node name="Planta29" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_29" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(40, 224)
 
-[node name="Planta30" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_30" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(72, 240)
 
-[node name="Planta31" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_31" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(136, 128)
 
-[node name="Planta32" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_32" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(200, 96)
 
-[node name="Planta33" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_33" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(232, 112)
 
-[node name="Planta34" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_34" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(-56, 208)
 
-[node name="Planta35" parent="Objetos" instance=ExtResource("c2p_Planta")]
+[node name="Planta_35" parent="Objetos" instance=ExtResource("c2p_Planta")]
 position = Vector2(168, 240)
 
 [node name="Caveira" parent="Objetos" instance=ExtResource("c2p_Caveira")]
@@ -13715,52 +13715,52 @@ position = Vector2(104, 624)
 [node name="Planta2" parent="Objetos" instance=ExtResource("c2p_Planta2")]
 position = Vector2(88, 496)
 
-[node name="Planta22" parent="Objetos" instance=ExtResource("c2p_Planta2")]
+[node name="Planta2_2" parent="Objetos" instance=ExtResource("c2p_Planta2")]
 position = Vector2(232, 432)
 
-[node name="Planta23" parent="Objetos" instance=ExtResource("c2p_Planta2")]
+[node name="Planta2_3" parent="Objetos" instance=ExtResource("c2p_Planta2")]
 position = Vector2(232, 800)
 
-[node name="Planta24" parent="Objetos" instance=ExtResource("c2p_Planta2")]
+[node name="Planta2_4" parent="Objetos" instance=ExtResource("c2p_Planta2")]
 position = Vector2(328, 816)
 
-[node name="Planta25" parent="Objetos" instance=ExtResource("c2p_Planta2")]
+[node name="Planta2_5" parent="Objetos" instance=ExtResource("c2p_Planta2")]
 position = Vector2(344, 816)
 
-[node name="Planta26" parent="Objetos" instance=ExtResource("c2p_Planta2")]
+[node name="Planta2_6" parent="Objetos" instance=ExtResource("c2p_Planta2")]
 position = Vector2(136, 928)
 
-[node name="Planta27" parent="Objetos" instance=ExtResource("c2p_Planta2")]
+[node name="Planta2_7" parent="Objetos" instance=ExtResource("c2p_Planta2")]
 position = Vector2(72, 944)
 
-[node name="Planta28" parent="Objetos" instance=ExtResource("c2p_Planta2")]
+[node name="Planta2_8" parent="Objetos" instance=ExtResource("c2p_Planta2")]
 position = Vector2(216, 976)
 
-[node name="Planta29" parent="Objetos" instance=ExtResource("c2p_Planta2")]
+[node name="Planta2_9" parent="Objetos" instance=ExtResource("c2p_Planta2")]
 position = Vector2(200, 1200)
 
-[node name="Planta210" parent="Objetos" instance=ExtResource("c2p_Planta2")]
+[node name="Planta2_10" parent="Objetos" instance=ExtResource("c2p_Planta2")]
 position = Vector2(184, 1152)
 
-[node name="Planta211" parent="Objetos" instance=ExtResource("c2p_Planta2")]
+[node name="Planta2_11" parent="Objetos" instance=ExtResource("c2p_Planta2")]
 position = Vector2(184, 1264)
 
-[node name="Planta212" parent="Objetos" instance=ExtResource("c2p_Planta2")]
+[node name="Planta2_12" parent="Objetos" instance=ExtResource("c2p_Planta2")]
 position = Vector2(280, 1200)
 
-[node name="Planta213" parent="Objetos" instance=ExtResource("c2p_Planta2")]
+[node name="Planta2_13" parent="Objetos" instance=ExtResource("c2p_Planta2")]
 position = Vector2(200, 1232)
 
-[node name="Planta214" parent="Objetos" instance=ExtResource("c2p_Planta2")]
+[node name="Planta2_14" parent="Objetos" instance=ExtResource("c2p_Planta2")]
 position = Vector2(312, 1136)
 
-[node name="Planta215" parent="Objetos" instance=ExtResource("c2p_Planta2")]
+[node name="Planta2_15" parent="Objetos" instance=ExtResource("c2p_Planta2")]
 position = Vector2(264, 1232)
 
 [node name="Entulho" parent="Objetos" instance=ExtResource("c2p_Entulho")]
 position = Vector2(352, 1152)
 
-[node name="Entulho2" parent="Objetos" instance=ExtResource("c2p_Entulho")]
+[node name="Entulho_2" parent="Objetos" instance=ExtResource("c2p_Entulho")]
 position = Vector2(208, 544)
 
 [node name="Osso" parent="Objetos" instance=ExtResource("c2p_Osso")]
