@@ -12317,8 +12317,10 @@ player_can_open = false
 [node name="checkpoint_boss" type="Marker2D" parent="Puzzle_Boss" unique_id=724574803]
 position = Vector2(664, 1520)
 
-[node name="Puzzle_Boss_controler" type="Node" parent="Puzzle_Boss" unique_id=545191604 node_paths=PackedStringArray("checkpoint_point")]
+[node name="Puzzle_Boss_controler" type="Node" parent="Puzzle_Boss" unique_id=545191604 node_paths=PackedStringArray("elements", "doors", "checkpoint_point")]
 script = ExtResource("puzzle_ctrl")
+elements = [NodePath("../Totem_Torre"), NodePath("../Totem_SalaoNE"), NodePath("../Totem_SalaoOeste"), NodePath("../Totem_SalaL")]
+doors = [NodePath("../Porta_Boss")]
 open_doors_on_solve = false
 checkpoint_point = NodePath("../checkpoint_boss")
 progress_text = "Totens %d/%d"
@@ -12348,9 +12350,10 @@ position = Vector2(232, 232)
 [node name="checkpoint_bau" type="Marker2D" parent="Puzzle_Bau" unique_id=1637963697]
 position = Vector2(120, 200)
 
-[node name="Puzzle_Bau_controler" type="Node" parent="Puzzle_Bau" unique_id=1797601556 node_paths=PackedStringArray("checkpoint_point")]
+[node name="Puzzle_Bau_controler" type="Node" parent="Puzzle_Bau" unique_id=1797601556 node_paths=PackedStringArray("elements", "checkpoint_point")]
 script = ExtResource("puzzle_ctrl")
 rule = 2
+elements = [NodePath("../Totem_Noroeste"), NodePath("../Totem_Sudoeste"), NodePath("../Totem_Sudeste")]
 checkpoint_point = NodePath("../checkpoint_bau")
 complete_on_solve = false
 

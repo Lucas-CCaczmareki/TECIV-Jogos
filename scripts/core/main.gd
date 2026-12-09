@@ -20,6 +20,7 @@ func _ready() -> void:
 func show_menu() -> void:
 	var menu := menu_scene.instantiate() as MainMenu
 	menu.start_pressed.connect(start_game.bind(true), CONNECT_DEFERRED)
+	menu.phase_selected.connect(start_phase, CONNECT_DEFERRED)
 	_swap(menu)
 
 # nova partida: abertura (se houver e for pedida) e depois o mundo
@@ -32,6 +33,12 @@ func start_game(play_opening: bool) -> void:
 		cutscene.play(opening_cutscene)
 	else:
 		start_world()
+
+# seleção de fase no menu: sem a abertura, já com o estado montado pro começo da fase
+func start_phase(phase: int) -> void:
+	Game.new_run()
+	Game.setup_phase(phase)
+	start_world()
 
 # fim da demonstração (boss derrotado): cutscene final e depois o menu
 func show_ending() -> void:

@@ -10,6 +10,7 @@ var objective := "" # mostrado no pause
 # checkpoint (puzzle concluído, sala limpa ou troca de chunk): vazio = chunk inicial
 var checkpoint_chunk := ""
 var checkpoint_position := Vector2.INF # INF = PlayerSpawnPoint da chunk
+var checkpoint_marker := "" # seleção de fase: caminho do nó (na chunk) onde nascer. O World converte em checkpoint_position
 var checkpoint_weapons: Array[PackedScene] = []
 ## Bolsa do Inventory (curas e temporários): {"items": [[ItemData, qtd], ...], "equipped": ItemData}.
 ## Salva a cada mudança, como as armas: o game over não devolve nem tira itens
@@ -100,6 +101,7 @@ func new_run() -> void:
 	objective = ""
 	checkpoint_chunk = ""
 	checkpoint_position = Vector2.INF
+	checkpoint_marker = ""
 	checkpoint_weapons = [] # não usar clear(): o array pode ser o mesmo de quem salvou
 	inventory_state = {}
 	has_cell_key = false
@@ -108,6 +110,47 @@ func new_run() -> void:
 	wolf_extra_slot = false
 	permanents_owned.clear()
 	permanents_equipped = [&"", &""]
+
+# ==============================================================================
+# SELEÇÃO DE FASE (menu principal)
+# ==============================================================================
+# Fase 1: começo da Chunk1. Fase 2: começo da Chunk2, com o lobo e o que o jogador teria até ali.
+# Fase 3: na porta do chefe, com o puzzle dos totens resolvido, as 4 armas, itens e os permanentes
+const PHASE_CHUNK_1 := "res://scenes/world/Chunk1.tscn"
+const PHASE_CHUNK_2 := "res://scenes/world/Chunk2.tscn"
+const PHASE_3_MARKER := "Puzzle_Boss/checkpoint_boss"
+const PHASE_3_PUZZLE := &"res://scenes/world/Chunk2.tscn:Puzzle_Boss/Puzzle_Boss_controler"
+const WEAPON_REVOLVER := "res://scenes/combat/weapons/Revolver.tscn"
+const WEAPON_SHOTGUN := "res://scenes/combat/weapons/Shotgun.tscn"
+const WEAPON_SMG := "res://scenes/combat/weapons/Smg.tscn"
+const WEAPON_SNIPER := "res://scenes/combat/weapons/Sniper.tscn"
+
+## Monta o estado da partida pra começar na fase (chamar depois do new_run)
+func setup_phase(phase: int) -> void:
+	if phase <= 1:
+		checkpoint_chunk = PHASE_CHUNK_1
+		return
+	checkpoint_chunk = PHASE_CHUNK_2
+	companion_met = true
+	puzzle_2_completed = true
+	has_cell_key = true
+	var weapons: Array[PackedScene] = [load(WEAPON_REVOLVER), load(WEAPON_SHOTGUN)]
+	var items := {"cura_a": 2, "cura_b": 1, "cura_c": 1}
+	if phase >= 3:
+		checkpoint_marker = PHASE_3_MARKER
+		solved_puzzles[PHASE_3_PUZZLE] = true
+		weapons.append(load(WEAPON_SMG))
+		weapons.append(load(WEAPON_SNIPER))
+		items = {"cura_a": 3, "cura_b": 2, "cura_c": 2, "veu": 1, "furia": 1}
+		for id in PERMANENTS:
+			add_permanent(id)
+		permanents_equipped = [&"cartucheira", &"coldre_extra"]
+		_permanents_changed()
+	checkpoint_weapons = weapons
+	var saved := []
+	for id in items:
+		saved.append([load("res://resources/items/%s.tres" % id), items[id]])
+	inventory_state = {"items": saved, "equipped": saved[0][0]}
 
 # ==============================================================================
 # POWER-UPS PERMANENTES

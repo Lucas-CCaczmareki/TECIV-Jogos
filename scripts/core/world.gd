@@ -70,6 +70,13 @@ func _ready() -> void:
 		push_error("A chunk inicial precisa de um PlayerSpawnPoint.")
 		return
 
+	# seleção de fase: nasce num nó da chunk (ex.: porta do chefe), que vira o checkpoint
+	if not Game.checkpoint_marker.is_empty():
+		var marker := initial_chunk.get_node_or_null(Game.checkpoint_marker) as Node2D
+		if marker:
+			Game.checkpoint_position = _transform_in(initial_chunk, marker) * Vector2.ZERO
+		Game.checkpoint_marker = ""
+
 	var player := player_scene.instantiate() as Node2D
 	# a chunk ainda está fora da árvore: global_position ignoraria a escala/posição dela
 	player.global_position = initial_chunk.transform * spawn_point.position
@@ -94,6 +101,16 @@ func _ready() -> void:
 	weapon_manager.weapon_granted.connect(func(): Game.save_weapons(weapon_manager.get_owned_scenes()))
 	weapon_manager.weapon_changed.connect($HudManager.bind_weapon)
 	$HudManager.bind_weapon(weapon_manager.get_weapon())
+
+# transform de node até a raiz (chunk ainda fora da árvore, sem global_transform)
+func _transform_in(root: Node2D, node: Node2D) -> Transform2D:
+	var t := node.transform
+	var parent := node.get_parent()
+	while parent != null and parent != root:
+		if parent is Node2D:
+			t = (parent as Node2D).transform * t
+		parent = parent.get_parent()
+	return root.transform * t
 
 # único lugar que salva checkpoint
 func _on_checkpoint_requested(spawn_position: Vector2) -> void:
