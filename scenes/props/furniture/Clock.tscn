@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cqtjjwe6hh30y"]
+
+[ext_resource type="Texture2D" uid="uid://dryrq0gxej03m" path="res://assets/sprites/props/furniture/relogio_gotico.png" id="1_rlhgt"]
+
+[node name="Clock" type="Sprite2D" unique_id=1666641637]
+texture = ExtResource("1_rlhgt")

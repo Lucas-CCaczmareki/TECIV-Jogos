@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://kd8ca50r0141" path="res://assets/sprites/tiles/ground_rocks.png" id="5_2j3js"]
 [ext_resource type="Texture2D" uid="uid://cc1xxlgi1k24v" path="res://assets/sprites/tiles/walls_floor_grades.png" id="5_x223h"]
 [ext_resource type="Script" uid="uid://bw0o1iv6bsdn6" path="res://scripts/world/walls_collision.gd" id="6_54snl"]
+[ext_resource type="Texture2D" uid="uid://gkk78t3cff4r" path="res://assets/sprites/tiles/walls_roofs_doors_demo.png" id="8_dkay6"]
 [ext_resource type="Texture2D" uid="uid://mxdc8aksam5n" path="res://assets/sprites/tiles/Objects 2.png" id="9_85ch8"]
 [ext_resource type="Texture2D" uid="uid://cppxto0xerngy" path="res://assets/sprites/tiles/objects.png" id="11_d06i6"]
 [ext_resource type="Texture2D" uid="uid://dmbi2cg7a2shk" path="res://assets/sprites/tiles/Other_objects.png" id="12_xpbyn"]
@@ -16,7 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://be6pwgk8kaicu" path="res://assets/sprites/tiles/supplies_objects.png" id="14_xpbyn"]
 [ext_resource type="PackedScene" uid="uid://eoaepsylx87k" path="res://scenes/puzzles/SpikeBarrier.tscn" id="20_yc20b"]
 [ext_resource type="PackedScene" uid="uid://4ni2cs5ja3eg" path="res://scenes/characters/enemies/SniperEnemy.tscn" id="29_n7tih"]
-[ext_resource type="PackedScene" path="res://scenes/characters/enemies/Priest.tscn" id="30_lyosw"]
+[ext_resource type="PackedScene" uid="uid://dg1iou63qb8y2" path="res://scenes/characters/enemies/Priest.tscn" id="30_lyosw"]
 [ext_resource type="PackedScene" uid="uid://slgtics50cbx" path="res://scenes/characters/enemies/Tank.tscn" id="31_h64jy"]
 [ext_resource type="PackedScene" uid="uid://c7jk572v27cgx" path="res://scenes/characters/enemies/Charger.tscn" id="32_ctlox"]
 [ext_resource type="PackedScene" uid="uid://ca2cnt77q68ef" path="res://scenes/characters/enemies/Bomber.tscn" id="33_lyosw"]
@@ -41,7 +42,7 @@
 [ext_resource type="PackedScene" uid="uid://bcggnwpp1jtex" path="res://scenes/combat/weapons/Smg.tscn" id="reward_smg"]
 [ext_resource type="PackedScene" uid="uid://7dm1p8334vhx" path="res://scenes/combat/weapons/Sniper.tscn" id="reward_sniper"]
 [ext_resource type="Script" uid="uid://c28bw503hk2pu" path="res://scripts/puzzles/timed_spikes.gd" id="timed_spikes"]
-[ext_resource type="PackedScene" path="res://scenes/puzzles/Totem.tscn" id="totem"]
+[ext_resource type="PackedScene" uid="uid://88bh5gvpsev7" path="res://scenes/puzzles/Totem.tscn" id="totem"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_54snl"]
 texture = ExtResource("3_x223h")
@@ -4615,6 +4616,260 @@ texture = ExtResource("5_2j3js")
 9:85/0 = 0
 9:85/0/probability = 0.0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_d5d67"]
+texture = ExtResource("8_dkay6")
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+10:0/0 = 0
+11:0/0 = 0
+18:0/0 = 0
+19:0/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+7:1/0 = 0
+8:1/0 = 0
+9:1/0 = 0
+10:1/0 = 0
+11:1/0 = 0
+12:1/0 = 0
+14:1/0 = 0
+15:1/0 = 0
+18:1/0 = 0
+19:1/0 = 0
+20:1/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+7:2/0 = 0
+8:2/0 = 0
+9:2/0 = 0
+10:2/0 = 0
+11:2/0 = 0
+12:2/0 = 0
+14:2/0 = 0
+15:2/0 = 0
+16:2/0 = 0
+17:2/0 = 0
+18:2/0 = 0
+19:2/0 = 0
+20:2/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+6:3/0 = 0
+7:3/0 = 0
+8:3/0 = 0
+10:3/0 = 0
+11:3/0 = 0
+12:3/0 = 0
+14:3/0 = 0
+15:3/0 = 0
+16:3/0 = 0
+17:3/0 = 0
+18:3/0 = 0
+19:3/0 = 0
+20:3/0 = 0
+1:4/0 = 0
+2:4/0 = 0
+3:4/0 = 0
+4:4/0 = 0
+5:4/0 = 0
+6:4/0 = 0
+7:4/0 = 0
+8:4/0 = 0
+9:4/0 = 0
+10:4/0 = 0
+11:4/0 = 0
+12:4/0 = 0
+13:4/0 = 0
+14:4/0 = 0
+15:4/0 = 0
+16:4/0 = 0
+17:4/0 = 0
+18:4/0 = 0
+19:4/0 = 0
+1:5/0 = 0
+2:5/0 = 0
+3:5/0 = 0
+4:5/0 = 0
+6:5/0 = 0
+7:5/0 = 0
+2:7/0 = 0
+3:7/0 = 0
+7:7/0 = 0
+8:7/0 = 0
+9:7/0 = 0
+10:7/0 = 0
+12:7/0 = 0
+13:7/0 = 0
+14:7/0 = 0
+15:7/0 = 0
+16:7/0 = 0
+1:8/0 = 0
+2:8/0 = 0
+3:8/0 = 0
+4:8/0 = 0
+6:8/0 = 0
+7:8/0 = 0
+8:8/0 = 0
+9:8/0 = 0
+10:8/0 = 0
+11:8/0 = 0
+12:8/0 = 0
+13:8/0 = 0
+14:8/0 = 0
+15:8/0 = 0
+16:8/0 = 0
+0:9/0 = 0
+1:9/0 = 0
+2:9/0 = 0
+3:9/0 = 0
+4:9/0 = 0
+5:9/0 = 0
+6:9/0 = 0
+8:9/0 = 0
+9:9/0 = 0
+11:9/0 = 0
+12:9/0 = 0
+13:9/0 = 0
+14:9/0 = 0
+15:9/0 = 0
+16:9/0 = 0
+0:10/0 = 0
+1:10/0 = 0
+2:10/0 = 0
+3:10/0 = 0
+4:10/0 = 0
+5:10/0 = 0
+6:10/0 = 0
+8:10/0 = 0
+9:10/0 = 0
+11:10/0 = 0
+12:10/0 = 0
+13:10/0 = 0
+14:10/0 = 0
+0:11/0 = 0
+1:11/0 = 0
+4:11/0 = 0
+5:11/0 = 0
+6:11/0 = 0
+7:11/0 = 0
+8:11/0 = 0
+9:11/0 = 0
+10:11/0 = 0
+11:11/0 = 0
+12:11/0 = 0
+13:11/0 = 0
+14:11/0 = 0
+0:12/0 = 0
+1:12/0 = 0
+2:12/0 = 0
+3:12/0 = 0
+4:12/0 = 0
+5:12/0 = 0
+6:12/0 = 0
+7:12/0 = 0
+8:12/0 = 0
+9:12/0 = 0
+10:12/0 = 0
+11:12/0 = 0
+12:12/0 = 0
+13:12/0 = 0
+14:12/0 = 0
+0:13/0 = 0
+1:13/0 = 0
+2:13/0 = 0
+3:13/0 = 0
+4:13/0 = 0
+5:13/0 = 0
+6:13/0 = 0
+7:13/0 = 0
+8:13/0 = 0
+9:13/0 = 0
+10:13/0 = 0
+11:13/0 = 0
+12:13/0 = 0
+13:13/0 = 0
+14:13/0 = 0
+0:14/0 = 0
+1:14/0 = 0
+2:14/0 = 0
+3:14/0 = 0
+4:14/0 = 0
+5:14/0 = 0
+6:14/0 = 0
+7:14/0 = 0
+8:14/0 = 0
+9:14/0 = 0
+10:14/0 = 0
+11:14/0 = 0
+12:14/0 = 0
+13:14/0 = 0
+14:14/0 = 0
+0:15/0 = 0
+1:15/0 = 0
+2:15/0 = 0
+3:15/0 = 0
+4:15/0 = 0
+5:15/0 = 0
+6:15/0 = 0
+7:15/0 = 0
+8:15/0 = 0
+9:15/0 = 0
+10:15/0 = 0
+11:15/0 = 0
+0:16/0 = 0
+5:16/0 = 0
+6:16/0 = 0
+11:16/0 = 0
+0:17/0 = 0
+1:17/0 = 0
+2:17/0 = 0
+3:17/0 = 0
+4:17/0 = 0
+5:17/0 = 0
+6:17/0 = 0
+7:17/0 = 0
+8:17/0 = 0
+9:17/0 = 0
+10:17/0 = 0
+11:17/0 = 0
+12:17/0 = 0
+13:17/0 = 0
+14:17/0 = 0
+15:17/0 = 0
+16:17/0 = 0
+17:17/0 = 0
+0:18/0 = 0
+1:18/0 = 0
+2:18/0 = 0
+3:18/0 = 0
+4:18/0 = 0
+5:18/0 = 0
+6:18/0 = 0
+7:18/0 = 0
+8:18/0 = 0
+9:18/0 = 0
+10:18/0 = 0
+11:18/0 = 0
+12:18/0 = 0
+13:18/0 = 0
+14:18/0 = 0
+15:18/0 = 0
+16:18/0 = 0
+17:18/0 = 0
+
 [sub_resource type="TileSet" id="TileSet_or78v"]
 terrain_set_0/mode = 0
 terrain_set_0/terrain_0/name = "Ground_floor"
@@ -4622,6 +4877,7 @@ terrain_set_0/terrain_0/color = Color(0.44499496, 0.5918862, 0.37629402, 1)
 sources/0 = SubResource("TileSetAtlasSource_b3j5s")
 sources/1 = SubResource("TileSetAtlasSource_w1qtj")
 sources/2 = SubResource("TileSetAtlasSource_gk5xc")
+sources/3 = SubResource("TileSetAtlasSource_d5d67")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8sbyr"]
 texture = ExtResource("3_gk5xc")
@@ -11888,7 +12144,7 @@ tile_map_data = PackedByteArray("AABDACEABAAFAAAAAAAzACsABAAAAAAAAAA5ACsABAAAAAA
 tile_set = SubResource("TileSet_1qmku")
 
 [node name="PlayerSpawnPoint" type="Marker2D" parent="." unique_id=141556116]
-position = Vector2(683.6, 1651.2001)
+position = Vector2(831.8, 1363.6)
 
 [node name="DivisorAgua" type="Area2D" parent="." unique_id=35738169 node_paths=PackedStringArray("water", "spawn_point")]
 position = Vector2(833.8, 540)
@@ -12016,8 +12272,8 @@ position = Vector2(664, 1520)
 [node name="Puzzle_Boss_controler" type="Node" parent="Puzzle_Boss" unique_id=545191604 node_paths=PackedStringArray("checkpoint_point")]
 script = ExtResource("puzzle_ctrl")
 open_doors_on_solve = false
-progress_text = "Totens %d/%d"
 checkpoint_point = NodePath("../checkpoint_boss")
+progress_text = "Totens %d/%d"
 
 [node name="DicasPortaBoss" type="Area2D" parent="Puzzle_Boss" unique_id=307474444 node_paths=PackedStringArray("puzzle")]
 position = Vector2(664, 1500)
@@ -12047,8 +12303,8 @@ position = Vector2(120, 200)
 [node name="Puzzle_Bau_controler" type="Node" parent="Puzzle_Bau" unique_id=1797601556 node_paths=PackedStringArray("checkpoint_point")]
 script = ExtResource("puzzle_ctrl")
 rule = 2
-complete_on_solve = false
 checkpoint_point = NodePath("../checkpoint_bau")
+complete_on_solve = false
 
 [node name="Espinhos" type="Node2D" parent="Puzzle_Bau" unique_id=1748203561 node_paths=PackedStringArray("controller", "chest")]
 y_sort_enabled = true

@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://d3aj4hkw8mwsc"]
+
+[ext_resource type="Texture2D" uid="uid://bvysa0k0565s0" path="res://assets/sprites/props/furniture/mesa_grande.png" id="1_oheww"]
+
+[node name="Table" type="Node2D" unique_id=373026630]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=578862112]
+texture = ExtResource("1_oheww")
