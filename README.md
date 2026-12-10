@@ -14,6 +14,12 @@ A visão completa (gênero, high concept, personagens, mecânicas, puzzles e nar
 Ainda existem alguns bugs e ajustes de balanceamento apontados no playtest, que podem ser corrigidos numa atualização futura.
 
 ## Como jogar
+### Baixando a build
+A versão jogável usada no playtest está na **[release mais recente](https://github.com/Lucas-CCaczmareki/TECIV-Jogos/releases/latest)**. Baixe o zip do seu sistema (Windows ou Linux), extraia e rode o executável. Não precisa instalar nada.
+
+No Linux, se o arquivo não abrir, dê permissão de execução: `chmod +x Beastbond.x86_64`.
+
+### Rodando pelo código-fonte
 Precisa do **Godot 4.7** (versão padrão, sem .NET).
 
 ```sh
@@ -25,7 +31,7 @@ No editor, abra o projeto e aperte **F5**. No menu principal, a opção **Seleci
 
 Os presets de exportação (Windows, Linux e Web) ficam em `export_presets.cfg`, que é local e não vai para o repositório.
 
-### Controles
+## Controles
 | Ação | Tecla |
 |---|---|
 | Mover | W A S D |
