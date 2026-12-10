@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DialogueData" format=3]
+[gd_resource type="Resource" script_class="DialogueData" format=3 uid="uid://by5mjfgowtdwd"]
 
 [ext_resource type="Script" uid="uid://bjgbyki61574y" path="res://scripts/dialogue/dialogue_data.gd" id="1_data"]
 [ext_resource type="Texture2D" uid="uid://c6owrmumwyvnb" path="res://assets/cutscenes/companion/scene4_frame2.jpg" id="img_0"]
